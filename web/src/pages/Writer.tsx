@@ -5,6 +5,7 @@ import { setParam, useRoute } from '../App';
 import { Empty, ago } from '../ui';
 import { Stat, Tabs, pct, plain } from '../kit';
 import { WriterQuality } from './JobTimeline';
+import { APP_NAME } from '../brand';
 
 type Sort = 'quality' | 'recent';
 
@@ -195,7 +196,7 @@ export function BanditPanel() {
     <div className="split">
       <div className="grid">
         <p className="muted" style={{ fontSize: 'var(--t-sm)' }}>
-          Bureau tries different letter styles and learns from the replies. The bars show the estimated reply rate for each; {pct(data.exploreRate)} of letters try something other than the current best, so it keeps learning. {data.outcomes} applications have an outcome so far.
+          {APP_NAME} tries different letter styles and learns from the replies. The bars show the estimated reply rate for each; {pct(data.exploreRate)} of letters try something other than the current best, so it keeps learning. {data.outcomes} applications have an outcome so far.
         </p>
         <Arms arms={data.strategy} title="Letter strategy" />
         <Arms arms={data.length} title="Letter length" />

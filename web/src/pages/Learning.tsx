@@ -6,6 +6,7 @@ import { setParam, useRoute } from '../App';
 import { Btn, Switch, ago, useToast } from '../ui';
 import { Drawer, PageHead, day } from '../kit';
 import { LearningListEditor } from '../editors';
+import { APP_NAME } from '../brand';
 
 function PlanView({ p }: { p: StoredPlan }) {
   const plan = p.plan;
@@ -106,7 +107,7 @@ function PlanDrawer({ id, listed, onClose }: { id: string; listed?: StoredPlan; 
         ) : null
       }
     >
-      {p ? <PlanView p={p} /> : one.isLoading ? <div className="skeleton" style={{ height: 300 }} /> : <p className="muted">This plan is no longer in Bureau.</p>}
+      {p ? <PlanView p={p} /> : one.isLoading ? <div className="skeleton" style={{ height: 300 }} /> : <p className="muted">This plan is no longer in {APP_NAME}.</p>}
     </Drawer>
   );
 }
@@ -155,7 +156,7 @@ export default function Learning() {
 
   return (
     <>
-      <PageHead title="Learning" lede="When a company shows interest, a crash plan to close that role's gaps before the interview. Each week, the skills most often missing across the jobs Bureau scored." />
+      <PageHead title="Learning" lede={`When a company shows interest, a crash plan to close that role's gaps before the interview. Each week, the skills most often missing across the jobs ${APP_NAME} scored.`} />
       <div className="split">
         <div className="grid">
           <section className="card">

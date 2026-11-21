@@ -23,7 +23,7 @@ const STEPS: StepDef[] = [
     id: 'cv',
     label: 'Your CV',
     title: 'Start with your CV',
-    why: 'Bureau reads it once to build your profile. It is the source of truth: letters may rephrase it, never add to it.',
+    why: `${APP_NAME} reads it once to build your profile. It is the source of truth: letters may rephrase it, never add to it.`,
     body: () => <CvUpload bare />,
   },
   {
@@ -37,7 +37,7 @@ const STEPS: StepDef[] = [
     id: 'github',
     label: 'GitHub',
     title: 'What your GitHub shows',
-    why: 'A preview of what Bureau reads from your public repos. Each fact it records keeps a link to where it came from.',
+    why: `A preview of what ${APP_NAME} reads from your public repos. Each fact it records keeps a link to where it came from.`,
     body: () => <GithubPreview />,
   },
   {
@@ -65,14 +65,14 @@ const STEPS: StepDef[] = [
     id: 'apikey',
     label: 'Claude API key',
     title: 'Connect Claude',
-    why: 'Bureau scores, writes and checks with your own key. It is encrypted on this computer and never shown again.',
+    why: `${APP_NAME} scores, writes and checks with your own key. It is encrypted on this computer and never shown again.`,
     body: () => <ApiKeyCard bare />,
   },
   {
     id: 'mailbox',
     label: 'Mailbox',
     title: 'A mailbox for the hunt',
-    why: 'Use a dedicated job-search address. Bureau sends email applications over SMTP and reads replies over IMAP.',
+    why: `Use a dedicated job-search address. ${APP_NAME} sends email applications over SMTP and reads replies over IMAP.`,
     body: () => (
       <div className="stack" style={{ gap: 'var(--s-6)' }}>
         <SmtpCard bare />

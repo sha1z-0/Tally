@@ -6,6 +6,7 @@ import { CompaniesPanel, HEALTH_LABEL, HEALTH_TONE, HealthPanel } from './Source
 import { setParam, useRoute } from '../App';
 import { PageHead, Tabs } from '../kit';
 import { Btn, Field, ListInput, Switch, ago, useToast } from '../ui';
+import { APP_NAME } from '../brand';
 
 interface SourcesData {
   connectors: { id: string; label: string; kind: string; homepage: string; description: string; enabled: boolean; jobs: number }[];
@@ -211,7 +212,7 @@ export function SourcesSettings() {
               Cadence
             </h2>
             <div className="form-grid">
-              <Field label="Auto-scan every (hours)" help="0 turns it off. Runs while Bureau is open.">
+              <Field label="Auto-scan every (hours)" help={`0 turns it off. Runs while ${APP_NAME} is open.`}>
                 <input className="input" type="number" min={0} max={168} value={form.scan.intervalHours} onChange={(e) => setForm({ ...form, scan: { ...form.scan, intervalHours: Number(e.target.value) } })} />
               </Field>
               <Field label="Ignore postings older than (days)">
@@ -234,7 +235,7 @@ export function SourcesSettings() {
               Add jobs from any page
             </h2>
             <p className="muted" style={{ marginTop: 0, fontSize: '0.875rem' }}>
-              Add this bookmarklet to your browser's bookmarks bar. On any job post (LinkedIn, X, a company page), select the text and click it to send the post to Bureau. It opens Bureau in a new tab and you confirm the capture there, so nothing is sent without your click.
+              Add this bookmarklet to your browser's bookmarks bar. On any job post (LinkedIn, X, a company page), select the text and click it to send the post to {APP_NAME}. It opens {APP_NAME} in a new tab and you confirm the capture there, so nothing is sent without your click.
             </p>
             <div className="row">
               <code style={{ flex: 1, minWidth: 0, fontSize: '0.6875rem', padding: '8px 10px', overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis', display: 'block' }}>
@@ -295,7 +296,7 @@ export default function Sources() {
   const tab = (params.get('tab') as SourcesTab) || 'sources';
   return (
     <>
-      <PageHead title="Sources" lede="Where Bureau looks: company career boards, aggregators through the JobSpy sidecar, remote boards, hiring threads and local boards. Public pages only; Bureau never signs in to LinkedIn or Indeed." />
+      <PageHead title="Sources" lede={`Where ${APP_NAME} looks: company career boards, aggregators through the JobSpy sidecar, remote boards, hiring threads and local boards. Public pages only; ${APP_NAME} never signs in to LinkedIn or Indeed.`} />
       <div style={{ marginBottom: 'var(--s-4)', overflowX: 'auto' }}>
         <Tabs<SourcesTab>
           label="Sources sections"

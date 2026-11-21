@@ -5,6 +5,7 @@ import { api, maybe, optional, post, put, type Application, type FollowUps, type
 import { setParam, useRoute } from '../App';
 import { Btn, Field, ago, useToast } from '../ui';
 import { Drawer, Facts, NotSetUp, PageHead, Tabs, day, pct, plain, stamp } from '../kit';
+import { APP_NAME } from '../brand';
 
 export const CLASS_LABEL: Record<InboxClass, string> = {
   interview_invite: 'Interview',
@@ -89,14 +90,14 @@ function MessageDrawer({ id, onClose }: { id: string; onClose: () => void }) {
             <div className="callout crimson" role="alert">
               <AlertTriangle />
               <span>
-                Held for review: this message looks like an imitation of an employer or an ATS, or tries to give instructions. Bureau took no action on it. Don't follow its links unless you are sure who sent
+                Held for review: this message looks like an imitation of an employer or an ATS, or tries to give instructions. {APP_NAME} took no action on it. Don't follow its links unless you are sure who sent
                 it.
               </span>
             </div>
           ) : m.needsReview ? (
             <div className="callout">
               <AlertTriangle />
-              <span>Bureau wasn't sure about this one. Check the kind and the application below, and correct them if they're wrong.</span>
+              <span>{APP_NAME} wasn't sure about this one. Check the kind and the application below, and correct them if they're wrong.</span>
             </div>
           ) : null}
           <section>
@@ -162,7 +163,7 @@ function MessageDrawer({ id, onClose }: { id: string; onClose: () => void }) {
                 <span className={`tag ${m.draft.status === 'queued' ? 'brass' : ''}`}>{m.draft.status === 'queued' ? 'Waiting for you' : m.draft.status === 'done' ? 'You sent it' : 'Dismissed'}</span>
               </div>
               <p className="muted" style={{ fontSize: 'var(--t-sm)', marginTop: 0 }}>
-                Written from your answer bank. Bureau never sends it: copy it into your mail if it's right.
+                Written from your answer bank. {APP_NAME} never sends it: copy it into your mail if it's right.
               </p>
               <div className="faint" style={{ fontSize: 'var(--t-xs)', marginBottom: 6 }}>
                 To {m.draft.to}, “{m.draft.subject}”
@@ -252,7 +253,7 @@ function MessageDrawer({ id, onClose }: { id: string; onClose: () => void }) {
           </section>
         </div>
       ) : (
-        <p className="muted">This message is no longer in Bureau.</p>
+        <p className="muted">This message is no longer in {APP_NAME}.</p>
       )}
     </Drawer>
   );
@@ -422,7 +423,7 @@ export default function Inbox() {
   const head = (
     <PageHead
       title="Inbox"
-      lede="Every reply to the job-search mailbox, sorted and linked to its application. Interviews, assessments and offers also reach Telegram at once. Bureau never answers them for you."
+      lede={`Every reply to the job-search mailbox, sorted and linked to its application. Interviews, assessments and offers also reach Telegram at once. ${APP_NAME} never answers them for you.`}
       actions={
         data && st?.enabled ? (
           <Btn busy={poll.isPending} onClick={() => poll.mutate()}>
@@ -566,7 +567,7 @@ export default function Inbox() {
             <div className="card">
               <div className="empty">
                 <h3>{cls ? `No ${CLASS_LABEL[cls].toLowerCase()} messages` : view === 'review' ? 'Nothing to check' : view === 'unlinked' ? 'Every reply is linked' : 'No replies yet'}</h3>
-                <p>Bureau checks the mailbox every few minutes while it runs. Replies are matched to the application they answer and move it along.</p>
+                <p>{APP_NAME} checks the mailbox every few minutes while it runs. Replies are matched to the application they answer and move it along.</p>
               </div>
             </div>
           )}

@@ -4,6 +4,7 @@ import { Bell, Cpu, Download, Inbox as InboxIcon, KeyRound, Lock, Mail, Power, R
 import { api, del, optional, post, put, type AutopilotSettings, type InboxSettings, type InboxStatus, type NotifyState, type ScoutHealth } from '../api';
 import { Btn, Field, Modal, Switch, ago, useToast } from '../ui';
 import { PageHead } from '../kit';
+import { APP_NAME } from '../brand';
 
 export interface SettingsData {
   apiKey: { set: boolean; hint: string | null; updatedAt: string | null; fromEnv: boolean };
@@ -131,7 +132,7 @@ export function ApiKeyCard({ bare }: { bare?: boolean }) {
       badge={data.apiKey.set ? <span className="tag olive">Connected, ends {data.apiKey.hint?.replace('…', '')}</span> : data.apiKey.fromEnv ? <span className="tag brass">From environment</span> : <span className="tag crimson">Not set</span>}
     >
       <p className="muted" style={{ marginTop: 0, fontSize: '0.875rem' }}>
-        Get one at console.anthropic.com. Bureau checks it with Anthropic, encrypts it with AES-256-GCM (the master key is sealed with Windows DPAPI), and uses it only from the local server. The browser never sees it again.
+        Get one at console.anthropic.com. {APP_NAME} checks it with Anthropic, encrypts it with AES-256-GCM (the master key is sealed with Windows DPAPI), and uses it only from the local server. The browser never sees it again.
       </p>
       <form
         className="row"
@@ -206,7 +207,7 @@ export function ModelsCard({ data, usage }: { data: SettingsData; usage?: { mont
       </div>
       <div className="card-pad" style={{ borderTop: '1px solid var(--line)' }}>
         <div className="form-grid">
-          <Field label="Monthly budget (USD)" help="Bureau stops calling Claude when it's reached. 0 means no cap.">
+          <Field label="Monthly budget (USD)" help={`${APP_NAME} stops calling Claude when it's reached. 0 means no cap.`}>
             <input className="input" type="number" min={0} value={budget} onChange={(e) => setBudget(Number(e.target.value))} />
           </Field>
           <div className="field">
@@ -272,7 +273,7 @@ export function AutopilotCard() {
         <div>
           <strong>Keep this computer awake during active hours</strong>
           <div className="muted" style={{ fontSize: '0.8125rem' }}>
-            Windows only. The screen may still turn off; it's released outside the hours and when Bureau stops.
+            Windows only. The screen may still turn off; it's released outside the hours and when {APP_NAME} stops.
           </div>
         </div>
         <Switch label="Keep awake" checked={s.keepAwake} onChange={(v) => setS({ ...s, keepAwake: v })} />
@@ -356,7 +357,7 @@ export function TelegramCard({ bare }: { bare?: boolean }) {
     onSuccess: (_r, b) => {
       setToken('');
       if (b.chatId) setChats(null);
-      toast.success(b.chatId ? 'Chat locked in. Only this chat can command Bureau.' : 'Bot token saved.');
+      toast.success(b.chatId ? `Chat locked in. Only this chat can command ${APP_NAME}.` : 'Bot token saved.');
       refresh();
     },
     onError: toast.error,
@@ -505,7 +506,7 @@ export function AutostartCard({ data }: { data: SettingsData }) {
   const { done, toast } = useSaved();
   const m = useMutation({
     mutationFn: (enabled: boolean) => put<{ enabled: boolean }>('/api/settings/autostart', { enabled }),
-    onSuccess: (r) => done(r.enabled ? 'Bureau will start silently when you sign in to Windows.' : 'Bureau will no longer start with Windows.'),
+    onSuccess: (r) => done(r.enabled ? `${APP_NAME} will start silently when you sign in to Windows.` : `${APP_NAME} will no longer start with Windows.`),
     onError: toast.error,
   });
   if (!data.autostart.supported) return null;
@@ -518,7 +519,7 @@ export function AutostartCard({ data }: { data: SettingsData }) {
         <Switch label="Start with Windows" checked={data.autostart.enabled} onChange={(v) => m.mutate(v)} />
       </div>
       <p className="muted" style={{ margin: 0, fontSize: '0.875rem' }}>
-        Campaigns only run while Bureau is running. With this on, Bureau starts quietly in the background when you sign in, with no window. Open it any time at <code>http://127.0.0.1:4317</code>. Its log is in <code>data/bureau.log</code>.
+        Campaigns only run while {APP_NAME} is running. With this on, {APP_NAME} starts quietly in the background when you sign in, with no window. Open it any time at <code>http://127.0.0.1:4317</code>. Its log is in <code>data/bureau.log</code>.
       </p>
     </section>
   );
@@ -616,7 +617,7 @@ export function ImapCard({ bare }: { bare?: boolean }) {
         followUps: { enabled: form!.followUps, perDay: form!.perDay },
       }),
     onSuccess: (r) => {
-      toast.success(r.settings.enabled ? 'Mailbox saved. Bureau checks it every few minutes.' : 'Mailbox saved. Turn on checking when the test passes.');
+      toast.success(r.settings.enabled ? `Mailbox saved. ${APP_NAME} checks it every few minutes.` : 'Mailbox saved. Turn on checking when the test passes.');
       setForm((f) => (f ? { ...f, password: '' } : f));
       qc.invalidateQueries({ queryKey: ['inbox'] });
       qc.invalidateQueries({ queryKey: ['onboarding'] });
@@ -654,7 +655,7 @@ export function ImapCard({ bare }: { bare?: boolean }) {
     <Panel bare={bare} icon={<InboxIcon size={18} color="var(--accent)" />} title="Reading replies (IMAP)" badge={badge}>
       <p className="muted" style={{ marginTop: 0, fontSize: '0.875rem' }}>
         {bare ? <strong style={{ color: 'var(--text)' }}>Reading. </strong> : null}
-        Bureau reads the job-search mailbox to sort replies, spot interviews, catch verification codes and follow up once. It only reads: it never moves, flags or deletes mail, and never answers interview
+        {APP_NAME} reads the job-search mailbox to sort replies, spot interviews, catch verification codes and follow up once. It only reads: it never moves, flags or deletes mail, and never answers interview
         invitations for you. Use a mailbox made for the hunt, with an app password.
       </p>
       {data === null || !form ? (
@@ -684,7 +685,7 @@ export function ImapCard({ bare }: { bare?: boolean }) {
             <div>
               <span>Check this mailbox</span>
               <div className="muted" style={{ fontSize: 'var(--t-xs)' }}>
-                Every few minutes while Bureau runs. Test the connection first.
+                Every few minutes while {APP_NAME} runs. Test the connection first.
               </div>
             </div>
             <Switch label="Check this mailbox" checked={form.enabled} onChange={(v) => setForm({ ...form, enabled: v })} />
@@ -717,7 +718,7 @@ export function ImapCard({ bare }: { bare?: boolean }) {
                 <div>
                   <span>Draft replies to simple recruiter questions</span>
                   <div className="muted" style={{ fontSize: 'var(--t-xs)' }}>
-                    From your answer bank, for you to send. Bureau never sends them.
+                    From your answer bank, for you to send. {APP_NAME} never sends them.
                   </div>
                 </div>
                 <Switch label="Draft replies" checked={form.draftReplies} onChange={(v) => setForm({ ...form, draftReplies: v })} />
@@ -760,7 +761,7 @@ export function SidecarCard() {
         {j ? j.available ? <span className="tag olive">Ready</span> : <span className="tag brass">Not set up</span> : null}
       </div>
       <p className="muted" style={{ marginTop: 0, fontSize: '0.875rem' }}>
-        A small Python helper that searches LinkedIn, Indeed, Glassdoor, Google and ZipRecruiter as a guest. Bureau never signs in to them.
+        A small Python helper that searches LinkedIn, Indeed, Glassdoor, Google and ZipRecruiter as a guest. {APP_NAME} never signs in to them.
       </p>
       {j?.available ? (
         <p style={{ fontSize: 'var(--t-sm)' }}>
@@ -769,7 +770,7 @@ export function SidecarCard() {
       ) : (
         <div className="stack" style={{ gap: 6, fontSize: 'var(--t-sm)' }}>
           {j?.reason ? <span className="muted">{j.reason}</span> : null}
-          <span>To set it up, run this once in the Bureau folder (Python 3.10 or newer):</span>
+          <span>To set it up, run this once in the app's folder (Python 3.10 or newer):</span>
           <code style={{ display: 'block', padding: '8px 10px' }}>powershell -ExecutionPolicy Bypass -File scripts/setup-sidecar.ps1</code>
           <span className="faint">On Linux or macOS: bash scripts/setup-sidecar.sh</span>
         </div>
@@ -794,7 +795,7 @@ export function SecurityCard({ data }: { data: SettingsData }) {
       setPass('');
       setConfirmPass('');
       setCurrent('');
-      done(p ? 'Bureau is now sealed with a passphrase.' : 'Passphrase removed.');
+      done(p ? `${APP_NAME} is now sealed with a passphrase.` : 'Passphrase removed.');
       if (p) setTimeout(() => window.location.reload(), 800);
     },
     onError: toast.error,
@@ -815,7 +816,7 @@ export function SecurityCard({ data }: { data: SettingsData }) {
         <li>Secrets encrypted at rest and redacted from logs.</li>
       </ul>
       <p className="muted" style={{ fontSize: '0.875rem', marginTop: 0 }}>
-        A passphrase seals Bureau behind a login. It's required before Bureau will run anywhere other than this computer.
+        A passphrase seals {APP_NAME} behind a login. It's required before {APP_NAME} will run anywhere other than this computer.
       </p>
       <div className="form-grid">
         {data.security.passphrase ? (
@@ -832,7 +833,7 @@ export function SecurityCard({ data }: { data: SettingsData }) {
       </div>
       <div className="row" style={{ marginTop: 'var(--s-3)' }}>
         <Btn variant="primary" busy={save.isPending} disabled={pass.length < 10 || pass !== confirmPass} onClick={() => save.mutate(pass)}>
-          <ShieldCheck /> {data.security.passphrase ? 'Change passphrase' : 'Seal Bureau'}
+          <ShieldCheck /> {data.security.passphrase ? 'Change passphrase' : `Seal ${APP_NAME}`}
         </Btn>
         {data.security.passphrase ? (
           <Btn variant="ghost" onClick={() => confirm('Remove the passphrase?') && save.mutate('')}>

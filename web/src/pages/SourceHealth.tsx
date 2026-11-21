@@ -4,6 +4,7 @@ import { Plus, Radar, Search } from 'lucide-react';
 import { api, patch, post, type Company, type ScoutHealth } from '../api';
 import { Btn, Field, ago, useToast } from '../ui';
 import { Stat, atsLabel } from '../kit';
+import { APP_NAME } from '../brand';
 
 export const HEALTH_LABEL: Record<string, string> = { ok: 'Healthy', slow: 'Slow', failing: 'Failing', unavailable: 'Not set up', disabled: 'Off', idle: 'Not run yet' };
 export const HEALTH_TONE: Record<string, string> = { ok: 'olive', slow: 'brass', failing: 'crimson', unavailable: 'brass' };
@@ -91,7 +92,7 @@ export function HealthPanel() {
           <span className={`tag ${data.jobspy.available ? 'olive' : 'brass'}`}>{data.jobspy.available ? 'Ready' : 'Not set up'}</span>
         </div>
         <p className="muted" style={{ fontSize: 'var(--t-sm)' }}>
-          Guest searches on LinkedIn, Indeed, Glassdoor, Google, ZipRecruiter, Bayt and Naukri through a small Python helper. Bureau never signs in to them.
+          Guest searches on LinkedIn, Indeed, Glassdoor, Google, ZipRecruiter, Bayt and Naukri through a small Python helper. {APP_NAME} never signs in to them.
         </p>
         {data.jobspy.available ? (
           <p style={{ fontSize: 'var(--t-sm)', marginTop: 'var(--s-2)' }}>
@@ -100,9 +101,9 @@ export function HealthPanel() {
         ) : (
           <div className="stack" style={{ gap: 6, fontSize: 'var(--t-sm)', marginTop: 'var(--s-2)' }}>
             {data.jobspy.reason ? <span className="muted">{data.jobspy.reason}</span> : null}
-            <span>Install Python 3.10 or newer, then run this once in the Bureau folder:</span>
+            <span>Install Python 3.10 or newer, then run this once in the app's folder:</span>
             <code style={{ display: 'block', padding: '8px 10px' }}>powershell -ExecutionPolicy Bypass -File scripts/setup-sidecar.ps1</code>
-            <span className="faint">On Linux or macOS: bash scripts/setup-sidecar.sh. Restart Bureau afterwards.</span>
+            <span className="faint">On Linux or macOS: bash scripts/setup-sidecar.sh. Restart {APP_NAME} afterwards.</span>
           </div>
         )}
       </section>
@@ -155,7 +156,7 @@ export function CompaniesPanel() {
             Add a company
           </h2>
           <p className="muted" style={{ fontSize: 'var(--t-sm)', marginBottom: 'var(--s-3)' }}>
-            Paste its careers page. Bureau works out which applicant system it uses and polls it from then on.
+            Paste its careers page. {APP_NAME} works out which applicant system it uses and polls it from then on.
           </p>
           <div className="form-grid">
             <Field label="Careers page" full>
@@ -181,7 +182,7 @@ export function CompaniesPanel() {
             <Stat label="Hiring signals" value={(reg?.withSignals ?? 0).toLocaleString()} sub="Sudden jumps in open roles, or funding news" />
           </div>
           <p className="muted" style={{ fontSize: 'var(--t-xs)', marginTop: 'var(--s-3)' }}>
-            It grows by itself: every apply link Bureau sees is checked for a known applicant system.
+            It grows by itself: every apply link {APP_NAME} sees is checked for a known applicant system.
           </p>
         </section>
       </div>

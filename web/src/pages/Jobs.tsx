@@ -6,6 +6,7 @@ import { api, patch, post, CATEGORY_LABEL, type Category, type JobDetail, type J
 import { go, useRoute } from '../App';
 import { Btn, Empty, Field, ScoreDial, Seal, ago, money, sourceLabel, useToast } from '../ui';
 import { ScreenHint } from '../kit';
+import { APP_NAME } from '../brand';
 
 
 const CATS = Object.keys(CATEGORY_LABEL) as Category[];
@@ -81,7 +82,7 @@ export default function Jobs() {
       <header className="page-head">
         <div>
           <h1>Jobs</h1>
-          <p>Every tech role Bureau has found, best fit first. The seal is Claude’s grade; unscored roles show the free pre-filter as a thin bar.</p>
+          <p>Every tech role {APP_NAME} has found, best fit first. The seal is Claude’s grade; unscored roles show the free pre-filter as a thin bar.</p>
         </div>
         <div className="page-actions">
           {checked.size ? (
@@ -440,7 +441,7 @@ function CapturePanel({ onClose, onCaptured }: { onClose: () => void; onCaptured
       <Field label="Link to the post" help="A company page, a tweet, a forum post.">
         <input className="input" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://…" autoFocus />
       </Field>
-      <Field label="Or paste the text" help="For posts behind a login, like LinkedIn. Bureau never signs in to your accounts.">
+      <Field label="Or paste the text" help={`For posts behind a login, like LinkedIn. ${APP_NAME} never signs in to your accounts.`}>
         <textarea className="textarea" rows={2} value={text} onChange={(e) => setText(e.target.value)} disabled={!!url} />
       </Field>
       <div className="row" style={{ paddingBottom: 22 }}>

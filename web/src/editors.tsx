@@ -4,6 +4,7 @@ import { Check, Plus, RefreshCw, Trash2 } from 'lucide-react';
 import { api, del, post, put, type AnswerEntry, type GithubSummary, type LearningItem, type Links, type StyleFingerprint, type VoicePassage } from './api';
 import { Btn, Field, ago, useToast } from './ui';
 import { Tabs, words } from './kit';
+import { APP_NAME } from './brand';
 
 /* Editors for the master profile, shared by the setup wizard and Profile. */
 
@@ -39,13 +40,13 @@ export function LinksEditor({ onSaved, compact }: { onSaved?: () => void; compac
       }}
     >
       <div className="form-grid">
-        <Field label="GitHub" help="Your profile page. Bureau reads public repos and READMEs.">
+        <Field label="GitHub" help={`Your profile page. ${APP_NAME} reads public repos and READMEs.`}>
           <input className="input" inputMode="url" value={form.github} onChange={(e) => setForm({ ...form, github: e.target.value })} placeholder="https://github.com/you" />
         </Field>
         <Field label="Portfolio or personal site">
           <input className="input" inputMode="url" value={form.portfolio} onChange={(e) => setForm({ ...form, portfolio: e.target.value })} placeholder="https://you.dev" />
         </Field>
-        <Field label="LinkedIn" full help="Only the address. Bureau never signs in to LinkedIn or reads it; forms just ask for the link.">
+        <Field label="LinkedIn" full help={`Only the address. ${APP_NAME} never signs in to LinkedIn or reads it; forms just ask for the link.`}>
           <input className="input" inputMode="url" value={form.linkedin} onChange={(e) => setForm({ ...form, linkedin: e.target.value })} placeholder="https://www.linkedin.com/in/you" />
         </Field>
       </div>
@@ -362,7 +363,7 @@ export function AnswerBankEditor({ withTest }: { withTest?: boolean }) {
   return (
     <div className="stack" style={{ gap: 'var(--s-4)' }}>
       <p className="muted" style={{ fontSize: 'var(--t-sm)' }}>
-        Forms ask the same questions again and again. Bureau answers them from here word for word, and asks you when a form needs something new. It never guesses a legal answer.{' '}
+        Forms ask the same questions again and again. {APP_NAME} answers them from here word for word, and asks you when a form needs something new. It never guesses a legal answer.{' '}
         <strong className="num" style={{ color: 'var(--text)' }}>
           {filled} of {data.answers.length}
         </strong>{' '}

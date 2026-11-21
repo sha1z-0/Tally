@@ -6,6 +6,7 @@ import { Seal, ago, sourceLabel } from '../ui';
 import { Drawer, Facts, Hint, STATE_LABEL, StateTag, Tabs, atsLabel, plain, stamp } from '../kit';
 import { CLASS_LABEL } from './Inbox';
 import { FormRunBody, RunLine } from './FormRunView';
+import { APP_NAME } from '../brand';
 
 function Head({ icon: Icon, title, right }: { icon: typeof Radar; title: string; right?: React.ReactNode }) {
   return (
@@ -412,7 +413,7 @@ export default function JobTimeline({ jobId, onClose }: { jobId: string; onClose
         <div className="skeleton" style={{ height: 400, marginTop: 'var(--s-4)' }} />
       ) : !f || !j ? (
         <p className="muted" style={{ paddingTop: 'var(--s-4)' }}>
-          This job is no longer in Bureau.
+          This job is no longer in {APP_NAME}.
         </p>
       ) : (
         <div className="tl" data-testid="timeline">

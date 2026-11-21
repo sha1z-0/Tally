@@ -6,6 +6,7 @@ import { setParam, useRoute } from '../App';
 import { Btn, useToast } from '../ui';
 import { PageHead, Stat, usd } from '../kit';
 import { useCampaigns } from './Campaigns';
+import { APP_NAME } from '../brand';
 
 function AppRows({ apps, verb }: { apps: DigestApp[]; verb: string }) {
   return (
@@ -150,7 +151,7 @@ export function DigestView({ d }: { d: DigestContent }) {
         </Section>
       ) : null}
       {d.recipesPromoted.length ? (
-        <Section title="Forms Bureau learned">
+        <Section title={`Forms ${APP_NAME} learned`}>
           <ul className="list-dash good">
             {d.recipesPromoted.map((r, i) => (
               <li key={i}>

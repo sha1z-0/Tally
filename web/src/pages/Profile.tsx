@@ -6,6 +6,7 @@ import { go, setParam, useRoute } from '../App';
 import { Btn, Field, ListInput, Switch, ago, useToast } from '../ui';
 import { PageHead, Tabs, plain } from '../kit';
 import { AnswerBankEditor, GithubPreview, LearningListEditor, LinksEditor, VoiceBankEditor } from '../editors';
+import { APP_NAME } from '../brand';
 
 const CATS = Object.keys(CATEGORY_LABEL) as Category[];
 
@@ -377,7 +378,7 @@ function FactsPanel() {
           <section className="card">
             <div className="empty">
               <h3>No facts yet</h3>
-              <p>Upload your CV and read your GitHub. Every fact Bureau records keeps its source, and nothing reaches a letter without one.</p>
+              <p>Upload your CV and read your GitHub. Every fact {APP_NAME} records keeps its source, and nothing reaches a letter without one.</p>
             </div>
           </section>
         ) : null}
@@ -419,7 +420,7 @@ function FactsPanel() {
             Daily refresh
           </h2>
           <p className="muted" style={{ fontSize: 'var(--t-sm)', marginBottom: 'var(--s-3)' }}>
-            Every morning Bureau re-reads a new CV upload, your GitHub and your portfolio. Facts that disappear from a source stop being used.
+            Every morning {APP_NAME} re-reads a new CV upload, your GitHub and your portfolio. Facts that disappear from a source stop being used.
           </p>
           {last ? (
             <p style={{ fontSize: 'var(--t-sm)', marginBottom: 'var(--s-3)' }}>
@@ -477,7 +478,7 @@ export default function ProfilePage() {
     <>
       <PageHead
         title="Profile"
-        lede="What Bureau knows about you, and where each fact came from. Your CV is the source of truth: letters may rephrase and reorder it, never add to it."
+        lede={`What ${APP_NAME} knows about you, and where each fact came from. Your CV is the source of truth: letters may rephrase and reorder it, never add to it.`}
         actions={
           <Btn variant="ghost" busy={reopen.isPending} onClick={() => reopen.mutate()}>
             Open the setup guide

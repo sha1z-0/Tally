@@ -5,6 +5,7 @@ import { api, del, post, put, CATEGORY_LABEL, type AutopilotStatus, type Campaig
 import { go, KillSwitch, setParam, useRoute, useShell } from '../App';
 import { Btn, Empty, Field, ListInput, Switch, ago, useToast } from '../ui';
 import { CAMPAIGN_LABEL, Facts, Meter, ScreenHint, PageHead, STATE_LABEL, Stat, clock, day, plain, stamp, until, usd } from '../kit';
+import { APP_NAME } from '../brand';
 
 export interface CampaignList {
   campaigns: Campaign[];
@@ -101,7 +102,7 @@ export function CampaignBand({ compact }: { compact?: boolean }) {
         <div className="hunt-main">
           <div style={{ minWidth: 0 }}>
             <h2 className="hunt-title">No campaign yet.</h2>
-            <p className="hunt-lede">A campaign tells Bureau what to look for, how picky to be, how many to send a day and when to stop. It rehearses first, then goes live on its own.</p>
+            <p className="hunt-lede">A campaign tells {APP_NAME} what to look for, how picky to be, how many to send a day and when to stop. It rehearses first, then goes live on its own.</p>
           </div>
           <a className="btn primary" href="#/campaigns?new=1">
             <Plus /> New campaign
@@ -369,7 +370,7 @@ export function CampaignEditor({ campaign, onDone, onCancel, startLabel = 'Save 
           How far to stretch
         </h2>
         <p className="muted" style={{ fontSize: 'var(--t-sm)', marginBottom: 'var(--s-4)' }}>
-          Entry-level postings list far more than the job needs. Bureau applies anyway when your real experience makes a strong case, and never claims what you don't have. Hard blockers (a licence, clearance, citizenship, a degree required by law) always rule a role out.
+          Entry-level postings list far more than the job needs. {APP_NAME} applies anyway when your real experience makes a strong case, and never claims what you don't have. Hard blockers (a licence, clearance, citizenship, a degree required by law) always rule a role out.
         </p>
         <div className="choice-grid" role="radiogroup" aria-label="Stretch level">
           {STRETCH.map((s) => (

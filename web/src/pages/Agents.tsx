@@ -4,13 +4,14 @@ import { KeyRound, Plus } from 'lucide-react';
 import { API_SCOPES, del, optional, post, put, type ApiKeyInfo, type ApiScope, type AuditEntry, type ConnectInfo, type RateLimits } from '../api';
 import { Btn, Field, Modal, ago, useToast } from '../ui';
 import { CopyButton, NotSetUp, PageHead, Tabs, stamp } from '../kit';
+import { APP_NAME } from '../brand';
 
 const SCOPE_LINE: Record<ApiScope, string> = {
   'jobs:read': 'See the jobs ready to apply to',
   'packets:read': 'Download the CV, letter and prepared answers for a job',
   'answers:read': 'Ask for the answer to any form question',
   'recipes:read': 'Fetch a learned form recipe',
-  'traces:write': 'Report what it did on a form, so Bureau can learn it',
+  'traces:write': `Report what it did on a form, so ${APP_NAME} can learn it`,
   'applications:write': 'Claim a job and mark it sent (with proof) or failed',
 };
 
@@ -37,7 +38,7 @@ function CreateKey({ onClose }: { onClose: () => void }) {
   if (created) {
     return (
       <Modal title="Your new key" onClose={onClose} footer={<Btn variant="primary" onClick={onClose}>I've stored it</Btn>}>
-        <p style={{ margin: 0 }}>Copy it now. Bureau keeps only a hash, so this is the only time it can be shown.</p>
+        <p style={{ margin: 0 }}>Copy it now. {APP_NAME} keeps only a hash, so this is the only time it can be shown.</p>
         <code style={{ display: 'block', padding: '10px 12px', overflowWrap: 'anywhere', fontSize: 'var(--t-sm)' }} data-testid="new-key">
           {created.key}
         </code>
@@ -87,7 +88,7 @@ function Snippets({ info }: { info: ConnectInfo }) {
   const blocks: Record<typeof tab, { title: string; text: string }[]> = {
     desktop: [{ title: 'Add to claude_desktop_config.json', text: json(info.snippets.claudeDesktop) }],
     code: [
-      { title: 'Over HTTP (Bureau must be running)', text: info.snippets.claudeCodeHttp },
+      { title: `Over HTTP (${APP_NAME} must be running)`, text: info.snippets.claudeCodeHttp },
       { title: 'Over stdio', text: info.snippets.claudeCodeStdio },
     ],
     generic: [
@@ -171,7 +172,7 @@ export default function Agents() {
   const head = (
     <PageHead
       title="Agents and API"
-      lede="Other agents, such as Muse or Claude in Chrome, can use Bureau: find jobs, pull an application packet, ask for form answers, report what they learned and mark jobs sent with proof."
+      lede={`Other agents, such as Muse or Claude in Chrome, can use ${APP_NAME}: find jobs, pull an application packet, ask for form answers, report what they learned and mark jobs sent with proof.`}
       actions={
         keys.data ? (
           <Btn onClick={() => setCreating(true)}>
@@ -318,7 +319,7 @@ export default function Agents() {
               How an agent applies
             </h2>
             <p className="muted" style={{ fontSize: 'var(--t-sm)' }}>
-              Claim the job, pull the packet, open the employer's form, ask Bureau for each answer, upload the files, check every field, submit, then report the trace and mark the job sent with a screenshot. The step-by-step guide with curl examples is in <code>{connect.data?.docs ?? 'docs/AGENT_API.md'}</code> in the Bureau folder.
+              Claim the job, pull the packet, open the employer's form, ask {APP_NAME} for each answer, upload the files, check every field, submit, then report the trace and mark the job sent with a screenshot. The step-by-step guide with curl examples is in <code>{connect.data?.docs ?? 'docs/AGENT_API.md'}</code> in the {APP_NAME} folder.
             </p>
           </section>
           <section className="card card-pad">
@@ -329,7 +330,7 @@ export default function Agents() {
               <Field label="Calls a minute, per key">
                 <input className="input" type="number" min={1} value={l.perMinute} onChange={(e) => setLimits({ ...l, perMinute: Number(e.target.value) })} />
               </Field>
-              <Field label="Writing calls an hour, per key" help="Calls that make Bureau write with Claude.">
+              <Field label="Writing calls an hour, per key" help={`Calls that make ${APP_NAME} write with Claude.`}>
                 <input className="input" type="number" min={0} value={l.aiPerHour} onChange={(e) => setLimits({ ...l, aiPerHour: Number(e.target.value) })} />
               </Field>
             </div>

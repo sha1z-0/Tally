@@ -1,10 +1,10 @@
 /*
- * Bureau's service worker: caches the app shell only, so the installed app
- * opens instantly and shows a clear "can't reach Bureau" state offline.
+ * The service worker: caches the app shell only, so the installed app
+ * opens instantly and shows a clear "cannot reach the app" state offline.
  * It never touches /api (live data, sessions and the event stream always go
  * to the server) and never caches anything cross-origin.
  */
-const VERSION = 'bureau-shell-v1';
+const VERSION = 'bureau-shell-v2';
 const SHELL = ['/', '/manifest.webmanifest', '/favicon.svg', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/maskable-512.png', '/icons/apple-touch-icon.png', '/icons/icon.svg'];
 
 self.addEventListener('install', (event) => {
@@ -44,7 +44,7 @@ self.addEventListener('fetch', (event) => {
           }
           return res;
         })
-        .catch(() => caches.match('/').then((r) => r || new Response('Bureau is offline.', { status: 503, headers: { 'content-type': 'text/plain' } }))),
+        .catch(() => caches.match('/').then((r) => r || new Response('Tally is offline.', { status: 503, headers: { 'content-type': 'text/plain' } }))),
     );
     return;
   }

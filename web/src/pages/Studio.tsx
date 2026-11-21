@@ -7,6 +7,7 @@ import { PageHead, Tabs } from '../kit';
 import { BanditPanel, WrittenPanel } from './Writer';
 import { VoiceBankEditor } from '../editors';
 import { Btn, Empty, Field, Modal, Seal, ago, useToast } from '../ui';
+import { APP_NAME } from '../brand';
 
 type Tab = 'letter' | 'message' | 'cv' | 'lock';
 
@@ -257,7 +258,7 @@ function Editor({ id }: { id: string }) {
         <div className="form-grid">
           <Field label="How will this be sent?">
             <select className="select" value={form.channel} onChange={(e) => set('channel', e.target.value as Application['channel'])}>
-              <option value="email">Email from Bureau</option>
+              <option value="email">Email from {APP_NAME}</option>
               <option value="ats">Company application form</option>
               <option value="dm">Direct message</option>
               <option value="manual">Other / manual</option>

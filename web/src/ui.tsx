@@ -4,7 +4,7 @@ import { ApiError } from './api';
 
 /* ── Insignia ──────────────────────────────────────────────────────── */
 
-/** Bureau's own mark: a hooded arch split by a blade, over a leather strap. */
+/** The previous design's mark: a hooded arch split by a blade, over a leather strap. */
 export function Insignia({ size = 34 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">

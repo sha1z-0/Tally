@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Bot, Check, CircleAlert, Copy, Download, ExternalLink, Image, Mail, MessageSquare, MousePointerClick, Send, Undo2, X } from 'lucide-react';
 import { api, del, post, put, type Application } from '../api';
 import { Btn, Empty, Modal, Seal, ago, useToast } from '../ui';
+import { APP_NAME } from '../brand';
 
 export default function Dispatch() {
   const { data } = useQuery({ queryKey: ['applications', 'all'], queryFn: () => api<{ applications: Application[] }>('/api/applications'), refetchInterval: 20_000 });
@@ -134,7 +135,7 @@ export default function Dispatch() {
 
       {sending ? <SendModal app={sending} onClose={() => setSending(null)} /> : null}
       {shot ? (
-        <Modal title={`What Bureau filled in for ${shot.job?.company}`} onClose={() => setShot(null)}>
+        <Modal title={`What ${APP_NAME} filled in for ${shot.job?.company}`} onClose={() => setShot(null)}>
           <img className="shot-thumb" style={{ maxHeight: 'none' }} src={`/api/applications/${shot.id}/shot.png?v=${encodeURIComponent(shot.updatedAt)}`} alt="Screenshot of the filled application form" />
           {shot.answers.length ? (
             <table className="table">

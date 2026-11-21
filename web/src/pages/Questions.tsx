@@ -5,6 +5,7 @@ import { api, post, type UnknownQuestion } from '../api';
 import { setParam, useRoute } from '../App';
 import { Btn, ago, useToast } from '../ui';
 import { PageHead, Tabs, plain } from '../kit';
+import { APP_NAME } from '../brand';
 
 type Status = 'open' | 'answered' | 'ignored';
 
@@ -113,7 +114,7 @@ export default function Questions() {
   const list = data?.questions ?? [];
   return (
     <>
-      <PageHead title="Questions" lede="Things a form asked that Bureau couldn't answer truthfully on its own. Answer once: it goes into your answer bank, every later form that asks the same thing gets it, and the job goes back in the queue." />
+      <PageHead title="Questions" lede={`Things a form asked that ${APP_NAME} couldn't answer truthfully on its own. Answer once: it goes into your answer bank, every later form that asks the same thing gets it, and the job goes back in the queue.`} />
       <div style={{ marginBottom: 'var(--s-4)' }}>
         <Tabs<Status>
           label="Question status"

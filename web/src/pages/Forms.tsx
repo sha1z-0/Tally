@@ -22,6 +22,7 @@ import { setParam, useRoute } from '../App';
 import { Btn, Field, ago, useToast } from '../ui';
 import { Drawer, Facts, NotSetUp, PageHead, Stat, Tabs, atsLabel, pct, plain, stamp, usd } from '../kit';
 import { FillTag, FormRunBody, VIA_LABEL, reasonText } from './FormRunView';
+import { APP_NAME } from '../brand';
 
 type Tab = 'recipes' | 'coverage' | 'fills' | 'runs' | 'traces' | 'accounts';
 
@@ -276,7 +277,7 @@ function Coverage({ summary, recipes }: { summary: FormsSummary; recipes: Recipe
   );
 }
 
-/** The dedicated job-search email for ATS accounts, and the accounts Bureau has made with it. */
+/** The dedicated job-search email for ATS accounts, and the accounts the app has made with it. */
 function Accounts() {
   const toast = useToast();
   const qc = useQueryClient();
@@ -302,7 +303,7 @@ function Accounts() {
           Email for ATS accounts
         </h2>
         <p className="muted" style={{ marginTop: 0, fontSize: 'var(--t-sm)' }}>
-          Some employers (Workday, iCIMS, Taleo, SuccessFactors) ask for an account before the form. Bureau makes one with this address and a strong password of its own, kept in the encrypted vault. It never
+          Some employers (Workday, iCIMS, Taleo, SuccessFactors) ask for an account before the form. {APP_NAME} makes one with this address and a strong password of its own, kept in the encrypted vault. It never
           signs in with Google, LinkedIn or any other social login. Leave it empty to use the job-search mailbox, else the address on your profile.
         </p>
         {settings.isLoading || email === null ? (
@@ -383,7 +384,7 @@ function TraceDrawer({ id, onClose }: { id: string; onClose: () => void }) {
               rows={[
                 ['Outcome', plain(t.outcome)],
                 ['Form', t.ats ? atsLabel(t.ats) : 'Unknown'],
-                ['From', t.origin === 'internal' ? 'Bureau' : 'An outside agent'],
+                ['From', t.origin === 'internal' ? APP_NAME : 'An outside agent'],
                 ['Steps', String(t.steps.length)],
                 ['Started', stamp(t.startedAt)],
                 ['Page', <a href={t.url} target="_blank" rel="noopener noreferrer">{t.url.replace(/^https?:\/\//, '').slice(0, 60)}</a>],
@@ -471,7 +472,7 @@ function RunsChart({ m }: { m: AgentMetrics }) {
             <span>{m.daily[m.daily.length - 1].day}</span>
           </div>
           <p className="muted" style={{ fontSize: 'var(--t-sm)' }}>
-            As Bureau learns, the green share grows: recipes are fast, cheap and checked, and the agent is only needed for forms it hasn't seen.
+            As {APP_NAME} learns, the green share grows: recipes are fast, cheap and checked, and the agent is only needed for forms it hasn't seen.
           </p>
         </>
       ) : (
@@ -487,7 +488,7 @@ function FillsList({ runs, jobFilter }: { runs: FormRun[]; jobFilter: string | n
       <div className="card">
         <div className="empty">
           <h3>{jobFilter ? 'No form runs for this job' : 'No forms filled yet'}</h3>
-          <p>Each time Bureau opens an employer's form, the run is kept here: a screenshot of every page and what each field read back.</p>
+          <p>Each time {APP_NAME} opens an employer's form, the run is kept here: a screenshot of every page and what each field read back.</p>
         </div>
       </div>
     );
@@ -538,7 +539,7 @@ export default function Forms() {
   const metrics = useQuery({ queryKey: ['forms', 'metrics'], queryFn: () => optional<AgentMetrics>('/api/agent/metrics?days=30'), enabled: tab === 'runs' });
   const traces = useQuery({ queryKey: ['forms', 'traces'], queryFn: () => optional<{ traces: TraceSummary[] }>('/api/agent/traces?limit=100'), enabled: tab === 'traces' });
 
-  const head = <PageHead title="Forms" lede="Every employer form Bureau has learned. Known forms run from recipes; new ones go to an adapter or the browser agent, and a run that checks out becomes a recipe." />;
+  const head = <PageHead title="Forms" lede={`Every employer form ${APP_NAME} has learned. Known forms run from recipes; new ones go to an adapter or the browser agent, and a run that checks out becomes a recipe.`} />;
   const tabs = (
     <div style={{ marginBottom: 'var(--s-4)', overflowX: 'auto' }}>
       <Tabs<Tab>
@@ -628,7 +629,7 @@ export default function Forms() {
             <div className="card">
               <div className="empty">
                 <h3>{all.length ? 'No recipes match' : 'No recipes yet'}</h3>
-                <p>{all.length ? 'Try another ATS or status.' : "The first one appears after Bureau fills a form it hasn't seen and every field checks out."}</p>
+                <p>{all.length ? 'Try another ATS or status.' : `The first one appears after ${APP_NAME} fills a form it hasn't seen and every field checks out.`}</p>
               </div>
             </div>
           )}
@@ -685,7 +686,7 @@ export default function Forms() {
                 <div className="meta">
                   <span>{t.ats ? atsLabel(t.ats) : 'Unknown form'}</span>
                   <span>{t.steps} steps</span>
-                  <span>{t.origin === 'internal' ? 'Bureau' : 'Outside agent'}</span>
+                  <span>{t.origin === 'internal' ? APP_NAME : 'Outside agent'}</span>
                   <span>{ago(t.createdAt)}</span>
                 </div>
               </div>

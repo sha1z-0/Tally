@@ -1,14 +1,14 @@
 {
-  "name": "Bureau",
-  "short_name": "Bureau",
-  "description": "Your job-hunt autopilot: campaigns, the pipeline, questions, replies and the daily digest.",
+  "name": "Tally",
+  "short_name": "Tally",
+  "description": "Your job-hunt autopilot: what it found, what needs you, and what went out.",
   "id": "/",
-  "start_url": "/#/campaigns",
+  "start_url": "/#/today",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#F3ECDF",
-  "theme_color": "#2B1D15",
+  "background_color": "#ffffff",
+  "theme_color": "#0b0b0b",
   "categories": ["productivity", "business"],
   "icons": [
     { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
@@ -17,8 +17,8 @@
     { "src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
   ],
   "shortcuts": [
-    { "name": "Campaigns", "url": "/#/campaigns", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
-    { "name": "Questions", "url": "/#/questions", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Today", "url": "/#/today", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Applications", "url": "/#/applications", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
     { "name": "Inbox", "url": "/#/inbox", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
   ]
 }
