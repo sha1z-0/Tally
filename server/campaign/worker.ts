@@ -12,6 +12,7 @@ import { lastOutcome, loadPacket, openSubmitIntent, recordStep, savePacket } fro
 import { pipelineState, transition } from './pipeline.ts';
 import { ruledOutNow } from './refilter.ts';
 import { backoffMs } from './settings.ts';
+import { applyTarget, hasApplyEmail, unreachableLink } from '../match/reach.ts';
 
 /**
  * One application, start to finish: write → route → fill → verify → submit.
@@ -87,25 +88,12 @@ function updateApplication(appId: string | null, status: string, fields: { reaso
   emit({ type: 'application', id: appId, status });
 }
 
-const EMAIL_RE = /^[^\s@<>()"',;:]+@[^\s@<>()"',;:]+\.[a-z]{2,}$/i;
-
-/** Sites Bureau never applies on (logged-in automation breaks their terms); the form engine refuses them too. */
-const NOT_AUTOMATED = /^https?:\/\/([a-z0-9-]+\.)*(linkedin|indeed)\.[a-z.]+\//i;
-/** A discussion thread (HN "Who is hiring", Reddit) holds no form; with no email in it, there is nothing to send. */
-const THREAD_PAGE = /^https?:\/\/(news\.ycombinator\.com\/item|(www\.|old\.)?reddit\.com\/r\/)/i;
-/**
- * Remote-job boards whose listing pages only link out to the employer (first live night: none of seven went through;
- * Cloudflare walls or an off-site apply button). Used when the resolver found no employer form for the listing.
- */
-const LINK_OUT_BOARD = /^https?:\/\/(www\.)?(remoteok\.com|weworkremotely\.com|himalayas\.app|jobicy\.com|4dayweek\.io|workingnomads\.com|remotive\.com|jobspresso\.co|python\.org\/jobs|larajobs\.com)\//i;
-
 export type Route ={ kind: 'email'; to: string } | { kind: 'form'; url: string } | { kind: 'none'; reason: string };
 
 export function chooseRoute(j: JobRow, c: Campaign, emailReady: boolean): Route {
   const ch = c.config.channels;
-  if (ch.email && j.apply_email && EMAIL_RE.test(j.apply_email) && emailReady) return { kind: 'email', to: j.apply_email };
-  // Canonical links stored before the case fix lowercased Ashby slugs: when the two differ only in case, the original works.
-  const url = j.apply_url_canonical && j.apply_url_canonical.toLowerCase() === j.url.toLowerCase() ? j.url : j.apply_url_canonical || j.url;
+  if (ch.email && j.apply_email && hasApplyEmail(j.apply_email) && emailReady) return { kind: 'email', to: j.apply_email };
+  const url = applyTarget(j.url, j.apply_url_canonical);
   if (ch.forms && url && /^https?:\/\//i.test(url)) return { kind: 'form', url };
   if (ch.email && j.apply_email && !emailReady) return { kind: 'none', reason: 'This role applies by email and no email account is connected.' };
   return { kind: 'none', reason: 'No automatic route: no form this campaign may use and no email address.' };
@@ -213,16 +201,7 @@ export async function applyOne(ctx: WorkerCtx, item: QueueItem): Promise<JobResu
         return 'quick';
       }
       const pre = chooseRoute(j, item.campaign, deps.emailReady());
-      const why =
-        pre.kind === 'none'
-          ? pre.reason
-          : pre.kind === 'form' && NOT_AUTOMATED.test(pre.url)
-            ? `It applies only through ${new URL(pre.url).hostname}, which Bureau never automates. Apply there yourself if you want it.`
-            : pre.kind === 'form' && THREAD_PAGE.test(pre.url)
-              ? 'The posting is a discussion thread with no form and no email to apply to. Use the link in the post yourself if you want it.'
-              : pre.kind === 'form' && LINK_OUT_BOARD.test(pre.url)
-                ? `${new URL(pre.url).hostname} only links out to the employer, and Bureau found no employer form for it. Apply from the listing yourself if you want it.`
-                : null;
+      const why = pre.kind === 'none' ? pre.reason : pre.kind === 'form' ? unreachableLink(pre.url) : null;
       if (why) {
         transition(jobId, 'skipped', { reason: why });
         recordStep(clock.now(), { campaignId, jobId, step: 'skip', status: 'no_route', detail: { reason: why } });

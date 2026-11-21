@@ -131,6 +131,8 @@ export default async function scout({ check, section }: Harness) {
     log: () => {},
     targets: (ats) => (TARGETS[ats] ? [{ companyId: null, name: null, token: TARGETS[ats]! }] : []),
     roles: ['software engineer'],
+    // The recorded pages carry apply-by dates; pin the clock to when they were recorded.
+    now: Date.parse('2026-11-05T00:00:00Z'),
     ...over,
   });
 

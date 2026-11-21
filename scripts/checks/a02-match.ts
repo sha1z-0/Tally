@@ -3,8 +3,42 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { Harness } from '../lib/harness.ts';
 
+/**
+ * The matcher's sample jobs and recordings are dated around FIXTURE_NOW, while pipeline rows are stamped with the real
+ * clock. Left alone, the samples go stale a fortnight after they were recorded and these checks fail on the calendar.
+ * So "now" is pinned to an hour after FIXTURE_NOW for this module (still ticking), and restored afterwards.
+ */
+function pinClock(iso: string): () => void {
+  const Real = Date;
+  const offset = Real.parse(iso) + 3_600_000 - Real.now();
+  class Pinned extends Real {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    constructor(...args: any[]) {
+      if (args.length) super(...(args as [any]));
+      else super(Real.now() + offset);
+    }
+    static override now() {
+      return Real.now() + offset;
+    }
+  }
+  globalThis.Date = Pinned as DateConstructor;
+  return () => {
+    globalThis.Date = Real;
+  };
+}
+
 /** A02 matcher: scoring, normalisation, hard filters, similarity, recorded assessments, prompt caching, cost, selection, routes, v1 compatibility. */
-export default async function a02Match({ check, section }: Harness) {
+export default async function a02Match(h: Harness) {
+  const { FIXTURE_NOW } = await import('../../server/match/fixtures.ts');
+  const restore = pinClock(FIXTURE_NOW);
+  try {
+    await a02Checks(h);
+  } finally {
+    restore();
+  }
+}
+
+async function a02Checks({ check, section }: Harness) {
   const { now, run, get, all } = await import('../../server/db.ts');
   const { transition, pipelineState } = await import('../../server/campaign/pipeline.ts');
   const { CampaignConfigSchema } = await import('../../server/contracts/campaign.ts');
@@ -353,12 +387,28 @@ export default async function a02Match({ check, section }: Harness) {
     assert.match(verdict({ title: "https://www.scento.com/careersScento is Europe's largest perfume decant website" }).reason ?? '', /readable job title/);
     const seeker = 'Location: Estonia Remote:Yes\nWilling to relocate: No\nTechnologies: React, Vue\nContact info: someone [at] gmail [dot] com';
     assert.match(verdict({ descriptionText: seeker }).reason ?? '', /job seeker/);
+    assert.match(verdict({ title: '[ForHire] Game UI/UX Designer Looking For Work' }).reason ?? '', /job seeker/);
+    assert.equal(verdict({ title: '[Hiring] Unity Developer for a mobile puzzle game' }).pass, true);
     const { toMatchJob } = await import('../../server/match/jobs.ts');
     const { normalizeJob } = await import('../../server/scout/normalize.ts');
     assert.equal(toMatchJob({ remote: 1, tags: '["mode:hybrid","level:mid"]' } as never).remote, false);
     assert.equal(toMatchJob({ remote: 1, tags: '["mode:remote"]' } as never).remote, true);
     assert.equal(normalizeJob({ source: 'ashby', externalId: 'x', title: 'Engineer', company: 'Faculty', location: 'London', url: 'https://x', remote: true, tags: ['mode:hybrid'] }).remote, false);
     assert.equal(normalizeJob({ source: 'jobspresso', externalId: 'y', title: 'Happiness Engineer, Support &#038; Success', company: 'A &amp; B', location: '', url: 'https://y', remote: true }).title, 'Happiness Engineer, Support & Success');
+  });
+  await check('jobs no route can reach are filtered before scoring: bot-walled boards, threads without email, LinkedIn-only, link-out boards', () => {
+    const rozee = verdict({ url: 'https://www.rozee.pk/software-development-intern-jobs-1958614', applyUrl: 'https://rozee.pk/software-development-intern-jobs-1958614', applyEmail: null });
+    assert.equal(rozee.code, 'unreachable');
+    assert.match(rozee.reason ?? '', /bot check/);
+    assert.equal(verdict({ url: 'https://www.reddit.com/r/forhire/comments/1xwsin6/hiring_backend', applyUrl: null, applyEmail: null }).code, 'unreachable');
+    assert.equal(verdict({ url: 'https://news.ycombinator.com/item?id=1', applyUrl: null, applyEmail: null }).code, 'unreachable');
+    assert.equal(verdict({ url: 'https://www.linkedin.com/jobs/view/123', applyUrl: null, applyEmail: null }).code, 'unreachable');
+    assert.equal(verdict({ url: 'https://remoteok.com/remote-jobs/1', applyUrl: null, applyEmail: null }).code, 'unreachable');
+    // An email in the post, or an employer form found behind the listing, makes it reachable.
+    assert.equal(verdict({ url: 'https://news.ycombinator.com/item?id=2', applyUrl: null, applyEmail: 'jobs@example.com' }).pass, true);
+    assert.equal(verdict({ url: 'https://www.linkedin.com/jobs/view/124', applyUrl: 'https://boards.greenhouse.io/acme/jobs/9', applyEmail: null }).pass, true);
+    assert.equal(verdict({ url: 'https://remoteok.com/remote-jobs/2', applyUrl: 'https://jobs.lever.co/acme/abc', applyEmail: null }).pass, true);
+    assert.equal(verdict({ url: 'https://jobs.ashbyhq.com/acme/1', applyUrl: null, applyEmail: null }).pass, true);
   });
   await check('excluded companies and keywords; ghost and scam listings; stale posts; other categories', () => {
     assert.equal(verdict({ company: 'Shadyco Inc' }).code, 'excluded_company');

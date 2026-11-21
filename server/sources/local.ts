@@ -101,7 +101,7 @@ export const rozee: Connector = {
     const urls = searchTerms(ctx, 4).flatMap((t) => [0, 20].map((fpn) => `https://www.rozee.pk/job/jsearch/q/${encodeURIComponent(t)}${fpn ? `/fpn/${fpn}` : ''}`));
     const pages = await pool(urls, 1, (u) => getText(u, { robots: true, accept: 'text/html', maxBytes: 4 * 1024 * 1024, timeoutMs: 45_000 }));
     if (pages.every((p) => p === null)) throw new Error('Rozee: every search page failed');
-    return pages.flatMap((p) => (p ? parseRozeePage(p) : []));
+    return pages.flatMap((p) => (p ? parseRozeePage(p, ctx.now ?? Date.now()) : []));
   },
 };
 

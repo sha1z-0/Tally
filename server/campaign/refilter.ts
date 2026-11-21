@@ -1,4 +1,4 @@
-import { all, now as nowIso } from '../db.ts';
+import { all, now as nowIso, run } from '../db.ts';
 import type { CampaignConfig } from '../contracts/campaign.ts';
 import { buildFilterContext, hardFilter, type FilterCode } from '../match/filters.ts';
 import { loadJobs } from '../match/jobs.ts';
@@ -6,6 +6,7 @@ import { loadMatchProfile } from '../match/profile.ts';
 import { matchSettings } from '../match/settings.ts';
 import { activeClaim } from './claims.ts';
 import { transition } from './pipeline.ts';
+import './schema.ts';
 
 /**
  * The owner changed what a campaign is looking for (roles, fields, places,
@@ -120,4 +121,50 @@ export function refilterCampaign(campaignId: string, cfg: CampaignConfig): Refil
     out.reopened++;
   }
   return out;
+}
+
+/** Skips that only mean "not what that campaign is looking for": another campaign may want the job. */
+const HANDOVER_CODES: FilterCode[] = ['category', 'location', 'remote_only', 'remote_region', 'stale'];
+
+/**
+ * A job sits in one campaign's pipeline, and the first campaign to sort it keeps it. When that campaign set it aside
+ * only for its own settings (a game job in a web campaign, an on-site job in a remote-only one, too old for it), the
+ * other campaigns get a look: the free filters run in process and a job that fits moves here as found. Each job is
+ * looked at once per campaign, so nothing passes back and forth. Returns how many jobs moved.
+ */
+export function handOverSkipped(campaignId: string, cfg: CampaignConfig, limit = 400): number {
+  const profile = loadMatchProfile();
+  if (!profile) return 0;
+  const since = new Date(Date.now() - cfg.maxAgeDays * 86_400_000).toISOString();
+  const cats = cfg.categories;
+  const rows = all<{ job_id: string; code: string }>(
+    `SELECT p.job_id, json_extract(j.match, '$.explain.filter.code') AS code
+       FROM pipeline p JOIN jobs j ON j.id = p.job_id
+      WHERE p.state = 'skipped' AND p.campaign_id IS NOT ?
+        AND json_extract(j.match, '$.explain.filter.code') IN (${HANDOVER_CODES.map(() => '?').join(', ')})
+        AND COALESCE(j.posted_at, j.found_at) >= ?
+        ${cats.length ? `AND j.category IN (${cats.map(() => '?').join(', ')})` : ''}
+        ${cfg.remoteOnly ? "AND (j.remote = 1 OR lower(COALESCE(j.location, '')) LIKE '%remote%' OR lower(COALESCE(j.location, '')) LIKE '%anywhere%')" : ''}
+        AND NOT EXISTS (SELECT 1 FROM campaign_handover_checks h WHERE h.campaign_id = ? AND h.job_id = p.job_id)
+      ORDER BY COALESCE(j.posted_at, j.found_at) DESC
+      LIMIT ?`,
+    campaignId,
+    ...HANDOVER_CODES,
+    since,
+    ...cats,
+    campaignId,
+    limit,
+  );
+  if (!rows.length) return 0;
+  const fctx = buildFilterContext(cfg, profile, nowIso(), matchSettings().legitimacyFloor);
+  const codeOf = new Map(rows.map((r) => [r.job_id, r.code]));
+  const at = nowIso();
+  let moved = 0;
+  for (const j of loadJobs(rows.map((r) => r.job_id))) {
+    run('INSERT OR IGNORE INTO campaign_handover_checks (campaign_id, job_id, checked_at) VALUES (?, ?, ?)', campaignId, j.id, at);
+    if (activeClaim(j.id) || !hardFilter(j, fctx).pass) continue;
+    transition(j.id, 'found', { campaignId, reason: `Handed over: another campaign set it aside (${codeOf.get(j.id)}), and it fits this one` });
+    moved++;
+  }
+  return moved;
 }

@@ -5,3 +5,5 @@
 *.ico binary
 *.woff2 binary
 *.eml text eol=lf
+*.cmd text eol=crlf
+*.bat text eol=crlf

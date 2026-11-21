@@ -15,6 +15,7 @@ import { db } from '../db.ts';
  *   never re-runs the writer.
  * - campaign_tasks: when each scheduled task last ran, so restarts keep cadence.
  * - campaign_question_notices: which unknown questions went to Telegram.
+ * - campaign_handover_checks: jobs another campaign set aside that this one has already looked at.
  */
 db.exec(`
   CREATE TABLE IF NOT EXISTS campaign_meta (
@@ -62,6 +63,13 @@ db.exec(`
     short_id    TEXT NOT NULL,
     message_id  INTEGER,
     sent_at     TEXT NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS campaign_handover_checks (
+    campaign_id TEXT NOT NULL,
+    job_id      TEXT NOT NULL,
+    checked_at  TEXT NOT NULL,
+    PRIMARY KEY (campaign_id, job_id)
   );
 `);
 

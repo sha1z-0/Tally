@@ -28,4 +28,14 @@ echo.
 echo  Bureau is running at http://127.0.0.1:4317  -  close this window to stop it.
 echo.
 set BUREAU_OPEN=1
+:run
 call npx tsx server/index.ts
+rem A crash (exit code other than 0) restarts Bureau, so one bad moment doesn't stop the hunt.
+if errorlevel 1 (
+  echo.
+  echo  Bureau stopped unexpectedly. Restarting in 15 seconds. Close this window to stop it.
+  echo  Details are in data\bureau-crash.log
+  timeout /t 15 /nobreak >nul
+  set BUREAU_OPEN=
+  goto run
+)

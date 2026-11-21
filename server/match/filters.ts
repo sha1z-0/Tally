@@ -6,6 +6,7 @@ import type { MatchJob } from './jobs.ts';
 import type { MatchProfile } from './profile.ts';
 import { parseSalaryText, annualise as annualiseFor } from '../scout/normalize.ts';
 import { looksLikeSeekerPost } from '../sources/util.ts';
+import { unreachable } from './reach.ts';
 
 /**
  * Hard filters: free, code-only, and run before any token is spent. A filter
@@ -29,6 +30,7 @@ export type FilterCode =
   | 'salary'
   | 'language'
   | 'cooldown'
+  | 'unreachable'
   | 'weak_match';
 
 export interface FilterVerdict {
@@ -252,12 +254,19 @@ export function hardFilter(job: MatchJob, ctx: FilterContext): FilterVerdict {
 
   if (prefs.needsSponsorship && NO_SPONSOR.some((re) => re.test(job.descriptionText))) return reject('visa', 'the posting says it does not sponsor visas');
 
-  if (looksLikeSeekerPost(job.descriptionText)) return reject('legitimacy', "a job seeker's own post, not a job");
+  // "[ForHire]" on Reddit's hiring boards is someone offering their services; "[Hiring]" is the job.
+  if (looksLikeSeekerPost(job.descriptionText) || /\[\s*for\s*hire\s*\]|\blooking for (work|a job|gigs|clients|projects)\b/i.test(job.title)) {
+    return reject('legitimacy', "a job seeker's own post, not a job");
+  }
   // A link or a run-on sentence where the title should be: the listing was mis-read, and a letter would quote it.
   if (/https?:\/\/|www\./i.test(job.title) || job.title.length > 120) return reject('legitimacy', 'the listing has no readable job title');
 
   const language = missingLanguage(job, profile);
   if (language) return reject('language', language);
+
+  // No route Bureau may use (a bot-walled board, a thread with no email, a LinkedIn-only link): scoring it would be wasted.
+  const noRoute = unreachable(job);
+  if (noRoute) return reject('unreachable', noRoute);
 
   if (prefs.minSalary > 0) {
     // Structured pay first; some boards only put it in the title ("… - $15,000/year USD").

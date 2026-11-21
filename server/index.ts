@@ -7,7 +7,7 @@ import helmet from '@fastify/helmet';
 import multipart from '@fastify/multipart';
 import rateLimit from '@fastify/rate-limit';
 import fastifyStatic from '@fastify/static';
-import { HOST, IS_LOOPBACK, PORT, WEB_DIST } from './config.ts';
+import { DATA_DIR, HOST, IS_LOOPBACK, PORT, WEB_DIST } from './config.ts';
 import { AppError, redact } from './errors.ts';
 import { passphraseSet, registerGuard } from './security/guard.ts';
 import { initVault } from './security/vault.ts';
@@ -31,6 +31,33 @@ import { inboxRoutes } from './inbox/routes.ts';
 import { learningRoutes } from './learning/routes.ts';
 
 initVault();
+
+// A desktop autopilot has to outlive a dropped connection: a mail server resetting the socket after the PC wakes,
+// a job site timing out mid-scout. Every stray error is written to data/bureau-crash.log so it leaves a trace.
+// A network error or an unhandled promise rejection is logged and Bureau carries on; any other uncaught exception
+// still ends the process (its state can't be trusted), and Bureau.cmd starts it again.
+const CRASH_LOG = path.join(DATA_DIR, 'bureau-crash.log');
+const NETWORK_ERROR = /\b(ECONNRESET|ETIMEDOUT|ECONNREFUSED|ECONNABORTED|EPIPE|ENOTFOUND|EAI_AGAIN|ENETUNREACH|EHOSTUNREACH|UND_ERR_\w+)\b|socket hang up|Connection not available|Socket timeout/i;
+const noteCrash = (kind: string, err: unknown) => {
+  const e = err as { stack?: string; message?: string; code?: string } | null;
+  const text = redact(`${e?.code ?? ''} ${e?.stack ?? e?.message ?? String(err)}`.trim());
+  try {
+    fs.appendFileSync(CRASH_LOG, `${new Date().toISOString()} ${kind}: ${text}\n`);
+  } catch {
+    /* the log is best effort */
+  }
+  console.error(`  ${kind}: ${text.split('\n')[0]}`);
+  return `${e?.code ?? ''} ${e?.message ?? ''}`;
+};
+process.on('unhandledRejection', (err) => {
+  noteCrash('unhandledRejection (kept running)', err);
+});
+process.on('uncaughtException', (err) => {
+  const what = noteCrash('uncaughtException', err);
+  if (NETWORK_ERROR.test(what)) return;
+  process.exit(1);
+});
+
 
 if (!IS_LOOPBACK && !passphraseSet() && process.env.BUREAU_ALLOW_UNLOCKED !== '1') {
   console.error(

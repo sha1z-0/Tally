@@ -12,6 +12,7 @@ import { sourceHealth as scoutHealth } from '../scout/index.ts';
 import { secretHint } from '../security/vault.ts';
 import { sendApplicationEmail, smtpSettings } from '../services/mailer.ts';
 import { batchMatcher, matchViaBatch } from './batchMatch.ts';
+import { handOverSkipped } from './refilter.ts';
 import { realClock, type Clock } from './clock.ts';
 import { autopilotSettings } from './settings.ts';
 import { createKeepAwake, type KeepAwake } from './awake.ts';
@@ -91,7 +92,12 @@ export function realDeps(over: Partial<EngineDeps> = {}): EngineDeps {
     // With batch matching on, assessments go through the Message Batches API (half price, answers within the hour).
     match: (ids, cfg, opts) => (autopilotSettings().batchMatching ? matchViaBatch(batchMatcher(), (seams) => matchJobs(ids, cfg, { ...opts, ...seams })) : matchJobs(ids, cfg, opts)),
     batchReady: () => autopilotSettings().batchMatching && batchMatcher().ready(),
-    pendingForMatch: (id) => pendingForMatch(id),
+    pendingForMatch: (id) => {
+      // Jobs other campaigns set aside only for their own settings get a look first (free, in process).
+      const c = get<{ config: string }>('SELECT config FROM campaigns WHERE id = ?', id);
+      if (c) handOverSkipped(id, JSON.parse(c.config) as CampaignConfig);
+      return pendingForMatch(id);
+    },
     selectForCampaign: (cfg, id, slots) => selectForCampaign(cfg, id, slots),
     syncProfile: async () => (await import('../profile/index.ts')).syncProfile(),
     pollInbox: async () => (await import('../inbox/index.ts')).pollInbox(),
