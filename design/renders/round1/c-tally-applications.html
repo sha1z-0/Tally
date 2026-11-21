@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tally: Applications</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ground: #ffffff; --ink: #0b0b0b; --ink-2: #454545; --ink-3: #6a6a6a; --line: #e4e4e4; --line-strong: #0b0b0b;
+    --fill: #f4f4f4; --signal: #d83a00; --signal-fill: #ff4d00; --signal-soft: #ffe9df; --faint: #c9c9c9;
+  }
+  [data-theme="dark"] {
+    --ground: #0b0b0b; --ink: #f4f4f4; --ink-2: #bdbdbd; --ink-3: #909090; --line: #262626; --line-strong: #f4f4f4;
+    --fill: #161616; --signal: #ff7a45; --signal-fill: #ff5a14; --signal-soft: #2e1509; --faint: #3d3d3d;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { font: 400 15px/1.5 Geist, system-ui, sans-serif; color: var(--ink); background: var(--ground); -webkit-font-smoothing: antialiased; }
+  ::selection { background: var(--ink); color: var(--ground); }
+  .m { font-family: 'Geist Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  ul { padding: 0; list-style: none; }
+  svg { display: block; }
+
+  .app { display: grid; grid-template-columns: 208px 1fr; min-height: 100vh; }
+  .side { border-right: 1px solid var(--line); padding: 24px 0 20px; display: flex; flex-direction: column; }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 0 24px 28px; font-weight: 700; font-size: 19px; letter-spacing: -.02em; }
+  .nav a { display: flex; align-items: center; justify-content: space-between; height: 38px; padding: 0 24px; color: var(--ink-3); text-decoration: none; font-weight: 500; position: relative; }
+  .nav a.on { color: var(--ink); font-weight: 600; background: var(--fill); }
+  .nav a.on::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 1px; background: var(--line-strong); box-shadow: 1px 0 0 var(--line-strong); }
+  .nav a span { font-size: 12.5px; }
+  .nav a span.hot { color: #fff; background: var(--signal-fill); padding: 0 7px; border-radius: 3px; font-weight: 600; }
+  .side .foot { margin-top: auto; padding: 18px 24px 0; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--ink-3); }
+  .side .foot b { display: flex; align-items: center; gap: 8px; color: var(--ink); font-weight: 600; font-size: 14px; }
+  .sq { width: 8px; height: 8px; background: var(--ink); }
+  .stop { margin-top: 30px; width: 100%; height: 34px; border: 1px solid var(--line); background: none; border-radius: 4px; color: var(--ink-2); font-size: 13.5px; font-weight: 500; }
+
+  main { padding: 26px 40px 40px; max-width: 1232px; width: 100%; }
+  .top { display: flex; justify-content: space-between; align-items: flex-end; }
+  h1 { font-size: 28px; font-weight: 700; letter-spacing: -.03em; line-height: 1.1; }
+  .top p { color: var(--ink-3); margin-top: 5px; }
+  .btn { height: 36px; padding: 0 14px; border-radius: 4px; border: 1px solid var(--line-strong); background: var(--ground); font-weight: 600; font-size: 14px; }
+  .btn.primary { background: var(--ink); color: var(--ground); }
+  .btn.quiet { border-color: var(--line); color: var(--ink-2); font-weight: 500; }
+  .btn.sm { height: 30px; padding: 0 11px; font-size: 13.5px; }
+
+  /* The count */
+  .count { margin-top: 22px; border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line); padding: 16px 0 12px; }
+  .count .head { display: flex; align-items: baseline; gap: 26px; margin-bottom: 12px; }
+  .count .head div { font-size: 13.5px; color: var(--ink-3); }
+  .count .head b { font-size: 22px; font-weight: 600; color: var(--ink); margin-right: 7px; letter-spacing: -.02em; }
+  .count .head .hot b { color: var(--signal); }
+  .count .head small { margin-left: auto; color: var(--ink-3); font-size: 13px; }
+  .axis { display: flex; justify-content: space-between; color: var(--ink-3); font-size: 12px; margin-top: 6px; }
+
+  .cols { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, .82fr); margin-top: 26px; }
+  .cols > section { padding: 0 28px; border-left: 1px solid var(--line); }
+  .cols > section:first-child { padding-left: 0; border-left: 0; }
+  .cols > section:last-child { padding-right: 0; }
+  h2 { font-size: 14px; font-weight: 600; margin-bottom: 14px; display: flex; gap: 10px; align-items: baseline; }
+  h2 span { font-weight: 400; color: var(--ink-3); font-size: 13.5px; }
+
+  .q h3 { font-size: 19px; font-weight: 600; line-height: 1.3; letter-spacing: -.02em; max-width: 30ch; text-wrap: balance; }
+  .q .who { color: var(--ink-3); font-size: 13.5px; margin-top: 8px; }
+  .kind { display: inline-block; font-size: 12px; font-weight: 600; color: var(--signal); border: 1px solid currentColor; border-radius: 3px; padding: 0 6px; line-height: 18px; margin-right: 8px; }
+  .kind.plain { color: var(--ink); }
+  .answer { display: flex; gap: 8px; margin-top: 16px; }
+  .seg { display: inline-grid; grid-auto-flow: column; border: 1px solid var(--line-strong); border-radius: 4px; overflow: hidden; }
+  .seg button { height: 36px; padding: 0 16px; border: 0; background: none; font-weight: 600; font-size: 14px; }
+  .seg button.on { background: var(--ink); color: var(--ground); }
+  .field { flex: 1; height: 36px; border: 1px solid var(--line); border-radius: 4px; padding: 0 12px; color: var(--ink-3); display: flex; align-items: center; font-size: 14px; min-width: 0; white-space: nowrap; overflow: hidden; }
+  .q .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 12px; }
+  .q .row small { color: var(--ink-3); font-size: 13px; }
+  .next { margin-top: 20px; border-top: 1px solid var(--line); }
+  .next li { display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .next b { font-weight: 600; display: block; }
+  .next p { color: var(--ink-3); font-size: 13.5px; }
+
+  .prog { border-top: 1px solid var(--line); }
+  .prog li { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 11px 0; border-bottom: 1px solid var(--line); align-items: center; }
+  .prog b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .prog small { color: var(--ink-3); font-size: 13.5px; }
+  .prog small.hot { color: var(--signal); font-weight: 600; }
+  .steps { display: flex; gap: 3px; justify-self: end; }
+  .steps i { width: 4px; height: 16px; background: var(--faint); display: block; }
+  .steps i.d { background: var(--ink); }
+  .steps i.h { background: var(--signal-fill); }
+
+  .figs div { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14.5px; }
+  .figs { border-top: 1px solid var(--line); }
+  .figs span { color: var(--ink-2); }
+  .figs b { font-weight: 500; }
+  .log { margin-top: 26px; }
+  .log ul { border-top: 1px solid var(--line); }
+  .log li { padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 13.5px; line-height: 1.45; }
+  .log time { color: var(--ink-3); margin-right: 10px; font-size: 12.5px; }
+  .log span { color: var(--ink-3); display: block; }
+
+  /* Applications */
+  main { max-width: none; padding-right: 0; display: grid; grid-template-columns: minmax(0, 1fr) 470px; gap: 0; padding-bottom: 0; }
+  .list { padding-right: 32px; padding-bottom: 40px; }
+  .bar { display: flex; gap: 10px; align-items: center; margin-top: 20px; }
+  .lanes { display: inline-grid; grid-auto-flow: column; border: 1px solid var(--line-strong); border-radius: 4px; overflow: hidden; }
+  .lanes button { height: 34px; padding: 0 13px; border: 0; background: none; font-weight: 500; font-size: 14px; color: var(--ink-2); display: flex; gap: 7px; align-items: center; white-space: nowrap; }
+  .lanes button + button { border-left: 1px solid var(--line); }
+  .lanes button.on { background: var(--ink); color: var(--ground); font-weight: 600; }
+  .lanes span { font-size: 12.5px; opacity: .75; }
+  .search { flex: 1; height: 34px; border: 1px solid var(--line); border-radius: 4px; padding: 0 12px; color: var(--ink-3); display: flex; align-items: center; font-size: 14px; min-width: 0; white-space: nowrap; overflow: hidden; }
+  table { width: 100%; border-collapse: collapse; margin-top: 18px; font-size: 14.5px; }
+  th { text-align: left; font-weight: 500; color: var(--ink-3); font-size: 12.5px; padding: 0 12px 9px 0; border-bottom: 1px solid var(--line-strong); white-space: nowrap; }
+  td { padding: 11px 12px 11px 0; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  td b { font-weight: 600; display: block; }
+  td small { color: var(--ink-3); font-size: 13.5px; }
+  tr.sel td { background: var(--fill); }
+  tr.sel td:first-child { box-shadow: inset 2px 0 0 var(--line-strong); }
+  td:first-child, th:first-child { padding-left: 12px; }
+  .lane { font-size: 12.5px; font-weight: 600; border: 1px solid var(--line); border-radius: 3px; padding: 0 6px; line-height: 18px; white-space: nowrap; color: var(--ink-2); display: inline-block; }
+  .lane.hand { border-color: var(--line-strong); color: var(--ink); }
+  .r { text-align: right; }
+  .dim { color: var(--ink-3); }
+  td .steps { justify-self: start; }
+  .panel { border-left: 1px solid var(--line); padding: 26px 32px 32px; min-height: 100vh; }
+  .panel h3 { font-size: 21px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; }
+  .panel .sub { color: var(--ink-3); margin-top: 4px; font-size: 14px; }
+  .tabs { display: flex; gap: 20px; border-bottom: 1px solid var(--line); margin-top: 20px; }
+  .tabs a { padding: 0 0 10px; color: var(--ink-3); text-decoration: none; font-size: 14px; font-weight: 500; white-space: nowrap; }
+  .tabs a.on { color: var(--ink); font-weight: 600; box-shadow: inset 0 -2px 0 var(--line-strong); }
+  .verdict { display: flex; align-items: baseline; gap: 12px; margin-top: 20px; }
+  .verdict b { font-size: 34px; font-weight: 600; letter-spacing: -.03em; line-height: 1; }
+  .verdict span { font-size: 14.5px; font-weight: 600; }
+  .verdict small { margin-left: auto; color: var(--ink-3); font-size: 13px; }
+  .rows { margin-top: 16px; border-top: 1px solid var(--line); }
+  .rows div { display: grid; grid-template-columns: 112px 1fr; gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; line-height: 1.45; }
+  .rows div div { display: block; padding: 0; border: 0; }
+  .rows span { color: var(--ink-3); }
+  .note { margin-top: 18px; border: 1px solid var(--line); border-radius: 4px; padding: 14px 16px; font-size: 14px; line-height: 1.5; }
+  .note header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .note header b { font-weight: 600; }
+  .note p { color: var(--ink-2); }
+  .acts { display: flex; gap: 8px; margin-top: 18px; }
+  .fine { margin-top: 14px; color: var(--ink-3); font-size: 13px; line-height: 1.45; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <svg width="26" height="22" viewBox="0 0 26 22" aria-hidden="true" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M4 3v16M9.500 3v16M15 3v16M20.500 3v16"/><path d="M1 17 24 5" stroke="#ff4d00"/></svg>
+      Tally
+    </div>
+    <nav class="nav" aria-label="Main">
+      <a href="#">Today <span class="m hot">4</span></a>
+      <a class="on" href="#">Applications <span class="m">31</span></a>
+      <a href="#">Campaigns <span class="m">2</span></a>
+      <a href="#">Inbox <span class="m">2</span></a>
+      <a href="#">Profile</a>
+      <a href="#">Settings</a>
+    </nav>
+    <div class="foot">
+      <b><i class="sq"></i>Running</b>2 campaigns<br>Next scout <span class="m">14:40</span>
+      <button class="stop">Stop everything</button>
+    </div>
+  </aside>
+  <main>
+    <div class="list">
+      <div class="top"><div><h1>Applications</h1><p>Every job that passed the checks, in one list.</p></div></div>
+      <div class="bar">
+        <div class="lanes"><button class="on">All <span class="m">31</span></button><button>Applies itself <span class="m">24</span></button><button>By hand <span class="m">7</span></button><button>Needs you <span class="m">4</span></button><button>Sent <span class="m">12</span></button></div>
+        <div class="search">Search role or company</div>
+      </div>
+      <table>
+        <thead><tr><th>Role</th><th>Progress</th><th class="r">Match</th><th class="r">Deep review, of 5</th><th>Lane</th><th>Now</th></tr></thead>
+        <tbody>
+<tr><td><b>Software Engineer, New Grad</b><small>Lattice Schools, Remote</small></td><td><div class="steps"><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i></div></td><td class="m r">88</td><td class="m r">4.7</td><td><span class="lane">Applies itself</span></td><td><small>Replied: interview invite</small></td></tr>
+<tr><td><b>Junior Frontend Engineer</b><small>Orbital Maps, Remote</small></td><td><div class="steps"><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i></i></div></td><td class="m r">84</td><td class="m r">4.4</td><td><span class="lane">Applies itself</span></td><td><small>Sent 11:42</small></td></tr>
+<tr class="sel"><td><b>Product Engineer</b><small>Northwind Retail, Remote, worldwide</small></td><td><div class="steps"><i class="d"></i><i class="d"></i><i class="h"></i><i></i><i></i></div></td><td class="m r">81</td><td class="m r">4.6</td><td><span class="lane hand">By hand</span></td><td><small>Listed on LinkedIn only</small></td></tr>
+<tr><td><b>Frontend Engineer</b><small>Tessellate Labs, Remote</small></td><td><div class="steps"><i class="d"></i><i class="d"></i><i class="d"></i><i class="h"></i><i></i></div></td><td class="m r">78</td><td class="m r">4.1</td><td><span class="lane">Applies itself</span></td><td><small>Waiting on your answer</small></td></tr>
+<tr><td><b>Flutter Developer</b><small>Harbor Grid, Remote, Europe</small></td><td><div class="steps"><i class="d"></i><i class="d"></i><i class="d"></i><i></i><i></i></div></td><td class="m r">74</td><td class="m r"><span class="dim">–</span></td><td><span class="lane">Applies itself</span></td><td><small>Filling the form</small></td></tr>
+<tr><td><b>React Developer</b><small>Bramble Commerce, Remote</small></td><td><div class="steps"><i class="d"></i><i class="d"></i><i class="d"></i><i class="h"></i><i></i></div></td><td class="m r">73</td><td class="m r"><span class="dim">–</span></td><td><span class="lane">Applies itself</span></td><td><small>CAPTCHA needs your click</small></td></tr>
+<tr><td><b>Full-Stack Developer</b><small>Cobalt Rail, Remote</small></td><td><div class="steps"><i class="d"></i><i class="d"></i><i class="h"></i><i></i><i></i></div></td><td class="m r">72</td><td class="m r">4.2</td><td><span class="lane hand">By hand</span></td><td><small>Site blocks automated forms</small></td></tr>
+<tr><td><b>React Developer</b><small>Quill Analytics, Remote</small></td><td><div class="steps"><i class="d"></i><i class="d"></i><i></i><i></i><i></i></div></td><td class="m r">71</td><td class="m r"><span class="dim">–</span></td><td><span class="lane">Applies itself</span></td><td><small>Writing the letter</small></td></tr>
+<tr><td><b>Web Developer</b><small>Paper Crane, Remote, worldwide</small></td><td><div class="steps"><i class="d"></i><i class="d"></i><i></i><i></i><i></i></div></td><td class="m r">71</td><td class="m r"><span class="dim">–</span></td><td><span class="lane">Applies itself</span></td><td><small>Scored, next in line</small></td></tr>
+<tr><td><b>Junior Full-Stack Developer</b><small>Kestrel Freight, Remote</small></td><td><div class="steps"><i class="d"></i><i class="d"></i><i class="d"></i><i class="h"></i><i></i></div></td><td class="m r">69</td><td class="m r"><span class="dim">–</span></td><td><span class="lane">Applies itself</span></td><td><small>Draft ready to approve</small></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <aside class="panel">
+      <h3>Product Engineer</h3>
+      <p class="sub">Northwind Retail, remote worldwide. Found 2 hours ago.</p>
+      <div class="tabs"><a href="#">Why</a><a href="#">Letter and CV</a><a href="#">Form</a><a href="#">History</a><a class="on" href="#">Deep review</a></div>
+      <div class="verdict"><b>4.6</b><span>of 5. Worth applying.</span><small>by career-ops, 12:04</small></div>
+      <div class="rows">
+        <div><span>CV match</span><div>8 of 10 requirements backed by your CV. The two gaps are Next.js in production and A/B testing.</div></div>
+        <div><span>Posting</span><div>Open, first posted 3 days ago, not a repost.</div></div>
+        <div><span>Pay</span><div>Not stated. Similar remote roles pay $2,400 to $3,200 a month (estimate).</div></div>
+        <div><span>Why by hand</span><div>The only apply link is LinkedIn, which this app never automates.</div></div>
+      </div>
+      <div class="note">
+        <header><b>Someone to write to</b><button class="btn sm quiet">Copy note</button></header>
+        <p>Engineering manager on the storefront team. A 280-character note is drafted that mentions your bookkeeping API project. Nothing is sent for you.</p>
+      </div>
+      <div class="acts"><button class="btn primary">Fill the form with me</button><button class="btn">Open full report</button></div>
+      <p class="fine">The tailored CV and draft answers are ready. The form is filled in front of you and stops before Submit. You press it.</p>
+    </aside>
+  </main>
+</div>
+</body>
+</html>

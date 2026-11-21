@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relay: Today</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ground: #f3f4f8; --surface: #ffffff; --sunk: #f8f9fc;
+    --ink: #12142e; --ink-2: #474a66; --ink-3: #6b6e88; --line: #dcdfea; --line-2: #e9ebf2;
+    --bar: #171a4a; --bar-ink: #ffffff; --bar-ink-2: #b4b8dc; --bar-on: #2b2f73;
+    --indigo: #2d33a8; --indigo-ink: #ffffff;
+    --l1: #d93a26; --l2: #00857a;
+    --signal: #ffcc1a; --signal-ink: #2b2200; --signal-soft: #fff4c7; --signal-text: #7a5b00;
+    --ok: #0b7a52; --ok-soft: #daf1e7;
+    --map: #ffffff; --station: #ffffff; --station-stroke: #12142e;
+    --shadow: 0 1px 2px rgba(18,20,46,.05), 0 10px 26px -14px rgba(18,20,46,.2);
+  }
+  [data-theme="dark"] {
+    --ground: #0c0d1a; --surface: #14162a; --sunk: #101224;
+    --ink: #eceef8; --ink-2: #b6b9d2; --ink-3: #8b8fad; --line: #262a47; --line-2: #1d2038;
+    --bar: #080912; --bar-ink: #ffffff; --bar-ink-2: #9a9ec4; --bar-on: #1e2150;
+    --indigo: #8f96ff; --indigo-ink: #0c0d1a;
+    --l1: #ff6a55; --l2: #2fc4b5;
+    --signal: #ffcc1a; --signal-ink: #2b2200; --signal-soft: #3a2f08; --signal-text: #ffd95a;
+    --ok: #5fd3a4; --ok-soft: #10301f;
+    --map: #14162a; --station: #14162a; --station-stroke: #eceef8;
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 14px 30px -16px rgba(0,0,0,.8);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { font: 400 15.5px/1.5 Barlow, system-ui, sans-serif; color: var(--ink); background: var(--ground); -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
+  ::selection { background: var(--signal); color: var(--signal-ink); }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  ul { padding: 0; list-style: none; }
+  svg { display: block; }
+  .sep { display: inline-block; width: 3px; height: 3px; border-radius: 50%; background: currentColor; opacity: .55; margin: 0 8px; vertical-align: middle; }
+
+  /* Top bar */
+  header { background: var(--bar); color: var(--bar-ink); height: 60px; display: flex; align-items: center; padding: 0 32px; gap: 36px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; letter-spacing: -.005em; }
+  nav { display: flex; gap: 4px; height: 100%; align-items: center; }
+  nav a { color: var(--bar-ink-2); text-decoration: none; font-weight: 500; height: 36px; padding: 0 14px; border-radius: 8px; display: inline-flex; align-items: center; gap: 8px; }
+  nav a.on { background: var(--bar-on); color: #fff; }
+  nav a em { font-style: normal; font-size: 12.5px; font-weight: 700; background: var(--signal); color: var(--signal-ink); border-radius: 999px; padding: 0 7px; line-height: 19px; }
+  nav a i { font-style: normal; font-size: 13px; color: var(--bar-ink-2); }
+  .right { margin-left: auto; display: flex; align-items: center; gap: 14px; font-size: 14.5px; color: var(--bar-ink-2); }
+  .right b { color: #fff; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #46d18f; }
+  .hbtn { height: 34px; padding: 0 14px; border-radius: 8px; border: 1px solid #3a3e7d; background: none; color: #fff; font-weight: 600; font-size: 14px; }
+  .hbtn.icon { width: 34px; padding: 0; display: grid; place-items: center; }
+  [data-theme="dark"] .hbtn { border-color: #2a2d55; }
+
+  main { max-width: 1240px; margin: 0 auto; padding: 30px 32px 44px; }
+  .top { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 22px; }
+  h1 { font-size: 30px; font-weight: 700; letter-spacing: -.015em; line-height: 1.1; }
+  .top p { color: var(--ink-3); margin-top: 5px; }
+  .btn { height: 38px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); font-weight: 600; font-size: 14.5px; display: inline-flex; align-items: center; gap: 8px; }
+  .btn.primary { background: var(--indigo); border-color: var(--indigo); color: var(--indigo-ink); }
+  .btn.quiet { border-color: transparent; background: none; color: var(--ink-2); font-weight: 500; }
+  .btn.sm { height: 32px; padding: 0 12px; font-size: 14px; }
+
+  /* The line map */
+  .map { background: var(--map); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); padding: 20px 28px 18px; }
+  .map .keys { display: flex; gap: 22px; align-items: center; font-size: 14px; color: var(--ink-2); margin-bottom: 6px; }
+  .map .keys span { display: inline-flex; align-items: center; gap: 8px; font-weight: 500; }
+  .map .keys i { width: 22px; height: 5px; border-radius: 3px; display: block; }
+  .map .keys small { margin-left: auto; color: var(--ink-3); font-size: 13.5px; }
+  .map text { font-family: Barlow, sans-serif; }
+
+  .cols { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 32px; margin-top: 30px; align-items: start; }
+  h2 { font-size: 16px; font-weight: 700; margin-bottom: 12px; display: flex; gap: 10px; align-items: baseline; }
+  h2 span { font-weight: 500; color: var(--ink-3); font-size: 14px; }
+  section + section { margin-top: 30px; }
+
+  .needs { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .needs > li { padding: 14px 20px; display: grid; grid-template-columns: 92px 1fr auto; gap: 14px; align-items: center; }
+  .needs > li + li { border-top: 1px solid var(--line-2); }
+  .needs > li.open { display: block; padding: 20px 20px 18px; background: var(--surface); }
+  .kind { font-size: 12.5px; font-weight: 700; height: 22px; padding: 0 8px; border-radius: 5px; background: var(--signal-soft); color: var(--signal-text); display: inline-flex; align-items: center; justify-self: start; }
+  .kind.ok { background: var(--ok-soft); color: var(--ok); }
+  .needs b { font-weight: 600; }
+  .needs p { color: var(--ink-3); font-size: 14px; }
+  .open h3 { font-size: 19px; font-weight: 600; line-height: 1.3; letter-spacing: -.005em; margin-top: 10px; max-width: 36ch; text-wrap: balance; }
+  .open .who { display: flex; align-items: center; gap: 10px; color: var(--ink-3); font-size: 14px; }
+  .answer { display: flex; gap: 10px; margin-top: 16px; }
+  .seg { display: inline-grid; grid-auto-flow: column; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .seg button { height: 38px; padding: 0 18px; border: 0; background: var(--sunk); font-weight: 600; color: var(--ink-2); }
+  .seg button + button { border-left: 1px solid var(--line); }
+  .seg button.on { background: var(--ink); color: var(--ground); }
+  .field { flex: 1; height: 38px; border: 1px solid var(--line); border-radius: 8px; background: var(--sunk); padding: 0 12px; color: var(--ink-3); display: flex; align-items: center; font-size: 14.5px; }
+  .open .row { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; }
+  .open .row small { color: var(--ink-3); font-size: 14px; }
+
+  .prog li { display: grid; grid-template-columns: 14px 1fr auto; gap: 12px; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--line-2); }
+  .prog { border-top: 1px solid var(--line); }
+  .prog i { width: 12px; height: 12px; border-radius: 50%; border: 3px solid var(--l1); background: var(--station); display: block; }
+  .prog i.l2 { border-color: var(--l2); }
+  .prog i.held { border-color: var(--signal); background: var(--signal); border-radius: 3px; transform: rotate(45deg) scale(.82); }
+  .prog b { font-weight: 600; display: block; line-height: 1.3; }
+  .prog small { color: var(--ink-3); font-size: 14px; }
+  .prog span { font-size: 14px; color: var(--ink-2); text-align: right; }
+  .prog span.hot { color: var(--signal-text); font-weight: 600; }
+  .log { border-top: 1px solid var(--line); }
+  .log li { display: grid; grid-template-columns: 46px 1fr; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line-2); font-size: 14.5px; }
+  .log time { color: var(--ink-3); font-size: 14px; }
+  .log span { color: var(--ink-3); }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg width="34" height="20" viewBox="0 0 34 20" aria-hidden="true"><rect x="0" y="5" width="34" height="10" rx="5" fill="#ffcc1a"/><circle cx="8" cy="10" r="3" fill="#171a4a"/><circle cx="26" cy="10" r="3" fill="#171a4a"/></svg>
+    Relay
+  </div>
+  <nav aria-label="Main">
+    <a class="on" href="#">Today <em>4</em></a>
+    <a href="#">Applications <i>31</i></a>
+    <a href="#">Campaigns <i>2</i></a>
+    <a href="#">Inbox <i>2</i></a>
+    <a href="#">Profile</a>
+  </nav>
+  <div class="right">
+    <b><i class="dot"></i>Running</b><span>next scout 14:40</span>
+    <button class="hbtn">Pause</button>
+    <button class="hbtn icon" aria-label="Settings"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2.500 5h6M12.500 5h3M2.500 13h3M9.500 13h6"/><circle cx="10.500" cy="5" r="2"/><circle cx="7.500" cy="13" r="2"/></svg></button>
+  </div>
+</header>
+
+<main>
+  <div class="top">
+    <div><h1>Thursday, 19 November</h1><p>6 applications sent today<i class="sep"></i>4 waiting on you<i class="sep"></i>$1.82 spent</p></div>
+    <div style="display:flex;gap:8px"><button class="btn quiet">Stop everything</button><button class="btn">Run a scout now</button></div>
+  </div>
+
+  <div class="map">
+    <div class="keys">
+      <span><i style="background:var(--l1)"></i>Remote React roles</span>
+      <span><i style="background:var(--l2)"></i>Game dev, entry level</span>
+      <small>Jobs at each stop today</small>
+    </div>
+    <svg viewBox="0 0 1180 136" width="100%" role="img" aria-label="Today's jobs at each stage, per campaign">
+      <g font-size="14" font-weight="600" fill="var(--ink)" text-anchor="middle">
+        <text x="60" y="22">Found</text><text x="272" y="22">Scored</text><text x="484" y="22">Picked</text><text x="696" y="22">Written</text><text x="908" y="22">Sent</text><text x="1120" y="22">Replied</text>
+      </g>
+      <path d="M60 64H1120" stroke="var(--l1)" stroke-width="8" stroke-linecap="round" fill="none"/>
+      <path d="M60 84H908" stroke="var(--l2)" stroke-width="8" stroke-linecap="round" fill="none"/>
+      <path d="M908 84H1120" stroke="var(--l2)" stroke-width="8" stroke-linecap="round" stroke-dasharray="1 16" opacity=".55" fill="none"/>
+      <g fill="var(--station)" stroke="var(--station-stroke)" stroke-width="3">
+        <rect x="51" y="53" width="18" height="42" rx="9"/><rect x="263" y="53" width="18" height="42" rx="9"/><rect x="475" y="53" width="18" height="42" rx="9"/><rect x="687" y="53" width="18" height="42" rx="9"/><rect x="899" y="53" width="18" height="42" rx="9"/>
+        <circle cx="1120" cy="64" r="9"/>
+      </g>
+      <!-- held between Written and Sent -->
+      <g>
+        <rect x="789" y="61" width="26" height="26" rx="5" transform="rotate(45 802 74)" fill="var(--signal)"/>
+        <text x="802" y="79.500" text-anchor="middle" font-size="15" font-weight="700" fill="var(--signal-ink)">4</text>
+        <text x="802" y="124" text-anchor="middle" font-size="13.500" font-weight="600" fill="var(--signal-text)">held for you</text>
+      </g>
+      <g font-size="15" font-weight="700" text-anchor="middle">
+        <g fill="var(--l1)"><text x="96" y="52">152</text><text x="304" y="52">22</text><text x="512" y="52">6</text><text x="724" y="52">5</text><text x="936" y="52">4</text><text x="1146" y="52">1</text></g>
+        <g fill="var(--l2)"><text x="92" y="110">62</text><text x="302" y="110">9</text><text x="512" y="110">3</text><text x="724" y="110">2</text><text x="936" y="110">2</text></g>
+      </g>
+    </svg>
+  </div>
+
+  <div class="cols">
+    <section>
+      <h2>Needs you <span>4 things only you can do</span></h2>
+      <ul class="needs">
+        <li class="open">
+          <div class="who"><span class="kind">Form question</span>Tessellate Labs<i class="sep" style="margin:0"></i>Frontend Engineer</div>
+          <h3>Will you now or in the future require visa sponsorship to work in the EU?</h3>
+          <div class="answer"><div class="seg"><button class="on">Yes</button><button>No</button></div><div class="field">Add a note the form can use (optional)</div></div>
+          <div class="row"><small>Also unblocks 3 other applications. Saved to your answer bank.</small><div style="display:flex;gap:8px"><button class="btn quiet sm">Skip this job</button><button class="btn primary sm">Save and continue</button></div></div>
+        </li>
+        <li><span class="kind">CAPTCHA</span><div><b>Bramble Commerce<i class="sep"></i>React Developer</b><p>Form filled and checked. It needs one click from you.</p></div><button class="btn sm">Finish in browser</button></li>
+        <li><span class="kind">Draft</span><div><b>Kestrel Freight<i class="sep"></i>Junior Full-Stack Developer</b><p>Letter and CV are written. Waiting for your approval.</p></div><button class="btn sm">Review draft</button></li>
+        <li><span class="kind ok">Reply</span><div><b>Lattice Schools</b><p>They'd like a 30-minute call this week. A prep plan is ready.</p></div><button class="btn sm">Open reply</button></li>
+      </ul>
+    </section>
+
+    <div>
+      <section>
+        <h2>Moving now <span>5 applications</span></h2>
+        <ul class="prog">
+          <li><i></i><div><b>Junior Frontend Engineer</b><small>Orbital Maps</small></div><span>Sent 11:42</span></li>
+          <li><i></i><div><b>Flutter Developer</b><small>Harbor Grid</small></div><span>Filling the form</span></li>
+          <li><i class="held"></i><div><b>Frontend Engineer</b><small>Tessellate Labs</small></div><span class="hot">Held for your answer</span></li>
+          <li><i></i><div><b>React Developer</b><small>Quill Analytics</small></div><span>Writing the letter</span></li>
+          <li><i class="l2"></i><div><b>Gameplay Programmer</b><small>Paper Crane</small></div><span>Scored 71, next</span></li>
+        </ul>
+      </section>
+      <section>
+        <h2>Recent</h2>
+        <ul class="log">
+          <li><time>13:58</time><div>Set aside 183 jobs <span>not remote, or locked to another country</span></div></li>
+          <li><time>13:41</time><div>Scouted 52,300 postings <span>214 new</span></div></li>
+          <li><time>12:20</time><div>Lattice Schools replied <span>interview invite</span></div></li>
+          <li><time>11:05</time><div>Skipped Northwind Retail <span>asks for 5+ years</span></div></li>
+        </ul>
+      </section>
+    </div>
+  </div>
+</main>
+</body>
+</html>

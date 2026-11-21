@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tally: Today</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ground: #ffffff; --ink: #0b0b0b; --ink-2: #454545; --ink-3: #6a6a6a; --line: #e4e4e4; --line-strong: #0b0b0b;
+    --fill: #f4f4f4; --signal: #d83a00; --signal-fill: #ff4d00; --signal-soft: #ffe9df; --faint: #c9c9c9;
+  }
+  [data-theme="dark"] {
+    --ground: #0b0b0b; --ink: #f4f4f4; --ink-2: #bdbdbd; --ink-3: #909090; --line: #262626; --line-strong: #f4f4f4;
+    --fill: #161616; --signal: #ff7a45; --signal-fill: #ff5a14; --signal-soft: #2e1509; --faint: #3d3d3d;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { font: 400 15px/1.5 Geist, system-ui, sans-serif; color: var(--ink); background: var(--ground); -webkit-font-smoothing: antialiased; }
+  ::selection { background: var(--ink); color: var(--ground); }
+  .m { font-family: 'Geist Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  ul { padding: 0; list-style: none; }
+  svg { display: block; }
+
+  .app { display: grid; grid-template-columns: 208px 1fr; min-height: 100vh; }
+  .side { border-right: 1px solid var(--line); padding: 24px 0 20px; display: flex; flex-direction: column; }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 0 24px 28px; font-weight: 700; font-size: 19px; letter-spacing: -.02em; }
+  .nav a { display: flex; align-items: center; justify-content: space-between; height: 38px; padding: 0 24px; color: var(--ink-3); text-decoration: none; font-weight: 500; position: relative; }
+  .nav a.on { color: var(--ink); font-weight: 600; background: var(--fill); }
+  .nav a.on::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 1px; background: var(--line-strong); box-shadow: 1px 0 0 var(--line-strong); }
+  .nav a span { font-size: 12.5px; }
+  .nav a span.hot { color: #fff; background: var(--signal-fill); padding: 0 7px; border-radius: 3px; font-weight: 600; }
+  .side .foot { margin-top: auto; padding: 18px 24px 0; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--ink-3); }
+  .side .foot b { display: flex; align-items: center; gap: 8px; color: var(--ink); font-weight: 600; font-size: 14px; }
+  .sq { width: 8px; height: 8px; background: var(--ink); }
+  .stop { margin-top: 30px; width: 100%; height: 34px; border: 1px solid var(--line); background: none; border-radius: 4px; color: var(--ink-2); font-size: 13.5px; font-weight: 500; }
+
+  main { padding: 26px 40px 40px; max-width: 1232px; width: 100%; }
+  .top { display: flex; justify-content: space-between; align-items: flex-end; }
+  h1 { font-size: 28px; font-weight: 700; letter-spacing: -.03em; line-height: 1.1; }
+  .top p { color: var(--ink-3); margin-top: 5px; }
+  .btn { height: 36px; padding: 0 14px; border-radius: 4px; border: 1px solid var(--line-strong); background: var(--ground); font-weight: 600; font-size: 14px; }
+  .btn.primary { background: var(--ink); color: var(--ground); }
+  .btn.quiet { border-color: var(--line); color: var(--ink-2); font-weight: 500; }
+  .btn.sm { height: 30px; padding: 0 11px; font-size: 13.5px; }
+
+  /* The count */
+  .count { margin-top: 22px; border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line); padding: 16px 0 12px; }
+  .count .head { display: flex; align-items: baseline; gap: 26px; margin-bottom: 12px; }
+  .count .head div { font-size: 13.5px; color: var(--ink-3); }
+  .count .head b { font-size: 22px; font-weight: 600; color: var(--ink); margin-right: 7px; letter-spacing: -.02em; }
+  .count .head .hot b { color: var(--signal); }
+  .count .head small { margin-left: auto; color: var(--ink-3); font-size: 13px; }
+  .axis { display: flex; justify-content: space-between; color: var(--ink-3); font-size: 12px; margin-top: 6px; }
+
+  .cols { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, .82fr); margin-top: 26px; }
+  .cols > section { padding: 0 28px; border-left: 1px solid var(--line); }
+  .cols > section:first-child { padding-left: 0; border-left: 0; }
+  .cols > section:last-child { padding-right: 0; }
+  h2 { font-size: 14px; font-weight: 600; margin-bottom: 14px; display: flex; gap: 10px; align-items: baseline; }
+  h2 span { font-weight: 400; color: var(--ink-3); font-size: 13.5px; }
+
+  .q h3 { font-size: 19px; font-weight: 600; line-height: 1.3; letter-spacing: -.02em; max-width: 30ch; text-wrap: balance; }
+  .q .who { color: var(--ink-3); font-size: 13.5px; margin-top: 8px; }
+  .kind { display: inline-block; font-size: 12px; font-weight: 600; color: var(--signal); border: 1px solid currentColor; border-radius: 3px; padding: 0 6px; line-height: 18px; margin-right: 8px; }
+  .kind.plain { color: var(--ink); }
+  .answer { display: flex; gap: 8px; margin-top: 16px; }
+  .seg { display: inline-grid; grid-auto-flow: column; border: 1px solid var(--line-strong); border-radius: 4px; overflow: hidden; }
+  .seg button { height: 36px; padding: 0 16px; border: 0; background: none; font-weight: 600; font-size: 14px; }
+  .seg button.on { background: var(--ink); color: var(--ground); }
+  .field { flex: 1; height: 36px; border: 1px solid var(--line); border-radius: 4px; padding: 0 12px; color: var(--ink-3); display: flex; align-items: center; font-size: 14px; min-width: 0; white-space: nowrap; overflow: hidden; }
+  .q .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 12px; }
+  .q .row small { color: var(--ink-3); font-size: 13px; }
+  .next { margin-top: 20px; border-top: 1px solid var(--line); }
+  .next li { display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .next b { font-weight: 600; display: block; }
+  .next p { color: var(--ink-3); font-size: 13.5px; }
+
+  .prog { border-top: 1px solid var(--line); }
+  .prog li { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 11px 0; border-bottom: 1px solid var(--line); align-items: center; }
+  .prog b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .prog small { color: var(--ink-3); font-size: 13.5px; }
+  .prog small.hot { color: var(--signal); font-weight: 600; }
+  .steps { display: flex; gap: 3px; justify-self: end; }
+  .steps i { width: 4px; height: 16px; background: var(--faint); display: block; }
+  .steps i.d { background: var(--ink); }
+  .steps i.h { background: var(--signal-fill); }
+
+  .figs div { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14.5px; }
+  .figs { border-top: 1px solid var(--line); }
+  .figs span { color: var(--ink-2); }
+  .figs b { font-weight: 500; }
+  .log { margin-top: 26px; }
+  .log ul { border-top: 1px solid var(--line); }
+  .log li { padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 13.5px; line-height: 1.45; }
+  .log time { color: var(--ink-3); margin-right: 10px; font-size: 12.5px; }
+  .log span { color: var(--ink-3); display: block; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <svg width="26" height="22" viewBox="0 0 26 22" aria-hidden="true" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M4 3v16M9.500 3v16M15 3v16M20.500 3v16"/><path d="M1 17 24 5" stroke="#ff4d00"/></svg>
+      Tally
+    </div>
+    <nav class="nav" aria-label="Main">
+      <a class="on" href="#">Today <span class="m hot">4</span></a>
+      <a href="#">Applications <span class="m">31</span></a>
+      <a href="#">Campaigns <span class="m">2</span></a>
+      <a href="#">Inbox <span class="m">2</span></a>
+      <a href="#">Profile</a>
+      <a href="#">Settings</a>
+    </nav>
+    <div class="foot">
+      <b><i class="sq"></i>Running</b>2 campaigns<br>Next scout <span class="m">14:40</span>
+      <button class="stop">Stop everything</button>
+    </div>
+  </aside>
+
+  <main>
+    <div class="top">
+      <div><h1>Today</h1><p>Thursday 19 November</p></div>
+      <div style="display:flex;gap:8px"><button class="btn quiet">Run a scout now</button><button class="btn">Pause</button></div>
+    </div>
+
+    <div class="count">
+      <div class="head">
+        <div><b class="m">214</b>found</div>
+        <div><b class="m">31</b>scored</div>
+        <div><b class="m">9</b>picked</div>
+        <div><b class="m">6</b>sent</div>
+        <div class="hot"><b class="m">4</b>need you</div>
+        <small>One line per job found today. Taller means it got further.</small>
+      </div>
+      <svg id="bars" viewBox="0 0 1150 96" width="100%" height="96" preserveAspectRatio="none" aria-label="Every job found today"></svg>
+      <div class="axis m"><span>09:00</span><span>10:00</span><span>11:00</span><span>12:00</span><span>13:00</span><span>14:00</span></div>
+    </div>
+
+    <div class="cols">
+      <section class="q">
+        <h2>Needs you <span>4 things only you can do</span></h2>
+        <h3>Will you now or in the future require visa sponsorship to work in the EU?</h3>
+        <p class="who"><span class="kind">Form question</span>Tessellate Labs, Frontend Engineer</p>
+        <div class="answer"><div class="seg"><button class="on">Yes</button><button>No</button></div><div class="field">Add a note the form can use (optional)</div></div>
+        <div class="row"><small>Also unblocks 3 other applications.</small><div style="display:flex;gap:8px"><button class="btn quiet sm">Skip this job</button><button class="btn primary sm">Save and continue</button></div></div>
+        <ul class="next">
+          <li><div><b>Bramble Commerce, React Developer</b><p><span class="kind">CAPTCHA</span>Form filled and checked. One click from you.</p></div><button class="btn sm">Finish in browser</button></li>
+          <li><div><b>Kestrel Freight, Junior Full-Stack Developer</b><p><span class="kind">Draft</span>Letter and CV are written.</p></div><button class="btn sm">Review draft</button></li>
+          <li><div><b>Lattice Schools replied</b><p><span class="kind plain">Reply</span>A 30-minute call this week. Prep plan ready.</p></div><button class="btn sm">Open reply</button></li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>In progress <span>5</span></h2>
+        <ul class="prog">
+          <li><b>Junior Frontend Engineer</b><div class="steps"><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i></i></div><small>Orbital Maps</small><small style="justify-self:end">Sent <span class="m">11:42</span></small></li>
+          <li><b>Flutter Developer</b><div class="steps"><i class="d"></i><i class="d"></i><i class="d"></i><i></i><i></i></div><small>Harbor Grid</small><small style="justify-self:end">Filling the form</small></li>
+          <li><b>Frontend Engineer</b><div class="steps"><i class="d"></i><i class="d"></i><i class="d"></i><i class="h"></i><i></i></div><small>Tessellate Labs</small><small class="hot" style="justify-self:end">Waiting on you</small></li>
+          <li><b>React Developer</b><div class="steps"><i class="d"></i><i class="d"></i><i></i><i></i><i></i></div><small>Quill Analytics</small><small style="justify-self:end">Writing the letter</small></li>
+          <li><b>Web Developer</b><div class="steps"><i class="d"></i><i class="d"></i><i></i><i></i><i></i></div><small>Paper Crane</small><small style="justify-self:end">Scored <span class="m">71</span>, next</small></li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Spend</h2>
+        <div class="figs">
+          <div><span>Today</span><b class="m">$1.82</b></div>
+          <div><span>November</span><b class="m">$11.40</b></div>
+          <div><span>Budget</span><b class="m">$20.00</b></div>
+          <div><span>Per application sent</span><b class="m">$0.30</b></div>
+        </div>
+        <div class="log">
+          <h2>Recent</h2>
+          <ul>
+            <li><time class="m">13:58</time>Set aside 183 jobs<span>Not remote, or locked to another country</span></li>
+            <li><time class="m">13:41</time>Scouted 52,300 postings<span>214 new</span></li>
+            <li><time class="m">12:20</time>Lattice Schools replied<span>Interview invite</span></li>
+          </ul>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+<script>
+  // One line per job found today, in the order found. A fixed seed keeps the picture stable.
+  let s = 20261119;
+  const rnd = () => (s = (s * 1664525 + 1013904223) % 4294967296) / 4294967296;
+  const N = 214, W = 1150, H = 96, kinds = [];
+  for (let i = 0; i < N; i++) kinds.push('found');
+  const pick = (k, n) => { let c = 0; while (c < n) { const i = Math.floor(rnd() * N); if (kinds[i] === 'found') { kinds[i] = k; c++; } } };
+  pick('sent', 6); pick('held', 4); pick('written', 1); pick('picked', 2); pick('scored', 18);
+  const hs = { found: 22, scored: 46, picked: 62, written: 76, held: 96, sent: 96 };
+  const ws = { found: 1.2, scored: 1.6, picked: 2, written: 2.4, held: 3.4, sent: 3.4 };
+  let out = '';
+  for (let i = 0; i < N; i++) {
+    const k = kinds[i], x = 2 + (i / (N - 1)) * (W - 6) + (rnd() - .5) * 1.6, h = hs[k] - (k === 'found' ? rnd() * 8 : 0);
+    const fill = k === 'held' ? 'var(--signal-fill)' : k === 'found' ? 'var(--faint)' : 'var(--ink)';
+    out += `<rect x="${x.toFixed(1)}" y="${(H - h).toFixed(1)}" width="${ws[k]}" height="${h.toFixed(1)}" fill="${fill}"/>`;
+  }
+  document.getElementById('bars').innerHTML = out;
+</script>
+</body>
+</html>
