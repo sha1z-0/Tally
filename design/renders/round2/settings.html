@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tally: Settings</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tally.css">
+<style>
+  main { max-width: 1120px; }
+  .form { margin-top: 24px; }
+  .key { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+  .key b { font-weight: 600; display: flex; align-items: center; gap: 8px; }
+  .key p { color: var(--ink-3); font-size: 13.5px; margin-top: 2px; }
+  .models { font-size: 14px; }
+  .models th { font-size: 12.5px; }
+  .models td { padding: 7px 12px 7px 0; }
+  .models td:first-child { padding-left: 0; }
+  .models th:first-child { padding-left: 0; }
+  .models td .field { height: 32px; font-size: 13.5px; }
+  .models td small { display: block; font-size: 12.5px; }
+  .models tfoot td { color: var(--ink-3); font-size: 13.5px; border-bottom: 0; padding-top: 10px; }
+  .spend { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .spend div { padding: 10px 16px 10px 0; font-size: 13.5px; color: var(--ink-3); }
+  .spend div + div { padding-left: 16px; border-left: 1px solid var(--line); }
+  .spend b { display: block; color: var(--ink); font-size: 20px; font-weight: 600; letter-spacing: -.02em; }
+  .save { display: flex; justify-content: space-between; align-items: center; padding-top: 20px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <svg width="26" height="22" viewBox="0 0 26 22" aria-hidden="true" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M4 3v16M9.500 3v16M15 3v16M20.500 3v16"/><path d="M1 17 24 5" stroke="#ff4d00"/></svg>
+      Tally
+    </div>
+    <nav class="nav" aria-label="Main">
+      <a href="#">Today <span class="m hot">4</span></a>
+      <a href="#">Applications <span class="m">31</span></a>
+      <a href="#">Campaigns <span class="m">2</span></a>
+      <a href="#">Inbox <span class="m">2</span></a>
+      <a href="#">Profile</a>
+      <a class="on" href="#">Settings</a>
+    </nav>
+    <div class="foot">
+      <b><i class="sq"></i>Running</b>2 campaigns<br>Next scout <span class="tn">14:40</span>
+      <button class="stop">Stop everything</button>
+    </div>
+  </aside>
+
+  <main>
+    <div class="top"><div><h1>Settings</h1><p>Saved on this computer. Keys are kept in the encrypted vault.</p></div></div>
+    <div class="tabs"><a class="on" href="#">Claude and budget</a><a href="#">Email</a><a href="#">Sources <span class="m">14</span></a><a href="#">Forms</a><a href="#">API and agents</a><a href="#">System</a></div>
+
+    <div class="form">
+      <section>
+        <header><h2>Claude key</h2><p>Every letter, score and answer is written with your own key. You pay Anthropic directly.</p></header>
+        <div class="ctl">
+          <div class="key"><div><b><i class="sq"></i>Working</b><p>Saved in the vault, ends in <span class="tn">…4f2a</span>. Last used <span class="tn">14:02</span>.</p></div><div class="acts"><button class="btn sm quiet">Check now</button><button class="btn sm">Replace key</button></div></div>
+        </div>
+      </section>
+
+      <section>
+        <header><h2>Models</h2><p>Which model does each job. By-hand jobs are few and you read them, so they get the strongest writer.</p></header>
+        <div class="ctl">
+          <table class="models">
+            <thead><tr><th>Task</th><th>Jobs that apply themselves</th><th>Jobs you do by hand</th></tr></thead>
+            <tbody>
+              <tr><td>Scoring jobs<small class="dim">every job found</small></td><td><div class="field">Haiku 5.5<i class="chev"></i></div></td><td><div class="field">Haiku 5.5<i class="chev"></i></div></td></tr>
+              <tr><td>Finding evidence<small class="dim">matching your facts to the posting</small></td><td><div class="field">Sonnet 5.5<i class="chev"></i></div></td><td><div class="field">Opus 5.5<i class="chev"></i></div></td></tr>
+              <tr><td>CV</td><td><div class="field">Sonnet 5.5<i class="chev"></i></div></td><td><div class="field">Opus 5.5<i class="chev"></i></div></td></tr>
+              <tr><td>Letter</td><td><div class="field">Sonnet 5.5<i class="chev"></i></div></td><td><div class="field">Opus 5.5<i class="chev"></i></div></td></tr>
+              <tr><td>Review and rewrite</td><td><div class="field">Sonnet 5.5<i class="chev"></i></div></td><td><div class="field">Opus 5.5<i class="chev"></i></div></td></tr>
+              <tr><td>Form answers</td><td><div class="field">Sonnet 5.5<i class="chev"></i></div></td><td><div class="field">Opus 5.5<i class="chev"></i></div></td></tr>
+            </tbody>
+            <tfoot><tr><td>Typical cost per job</td><td class="tn">$0.12 to $0.30</td><td class="tn">$0.35 to $0.60</td></tr></tfoot>
+          </table>
+        </div>
+      </section>
+
+      <section>
+        <header><h2>Budget</h2><p>One limit across all campaigns, on top of each campaign's own.</p></header>
+        <div class="ctl">
+          <div class="spend">
+            <div>November so far<b class="tn">$13.35</b></div>
+            <div>Applies itself<b class="tn">$9.40</b></div>
+            <div>By hand<b class="tn">$3.95</b></div>
+          </div>
+          <div class="pair">
+            <div><label>Limit a month</label><div class="field tn">$40.00</div></div>
+            <div><label>Warn me at</label><div class="field tn">80% of the limit<i class="chev"></i></div></div>
+          </div>
+          <div class="line"><div><b>Stop everything when the limit is reached</b><p>Nothing is written or sent until the 1st, or until you raise it.</p></div><span class="switch on"></span></div>
+        </div>
+      </section>
+
+      <section>
+        <header><h2>Rehearsal</h2><p>Practise without spending or sending.</p></header>
+        <div class="ctl">
+          <div class="line"><div><b>Rehearsal mode</b><p>Uses recorded answers instead of Claude, and stops every form before Submit.</p></div><span class="switch"></span></div>
+        </div>
+      </section>
+    </div>
+    <div class="save"><span class="fine">1 unsaved change.</span><button class="btn primary">Save changes</button></div>
+  </main>
+</div>
+</body>
+</html>

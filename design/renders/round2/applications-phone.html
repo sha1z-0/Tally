@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tally: Applications, phone</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tally.css">
+<style>
+  .filters { margin: 14px -16px 0; padding: 0 16px; overflow-x: auto; scrollbar-width: none; }
+  .filters .seg { display: inline-grid; }
+  .search { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 10px; }
+  .search .field { height: 40px; }
+  .search .btn { height: 40px; }
+  .under { display: flex; justify-content: space-between; margin-top: 12px; font-size: 13px; color: var(--ink-3); }
+  .apps { margin-top: 10px; border-top: 1px solid var(--line-strong); }
+  .apps li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding: 12px 0; border-bottom: 1px solid var(--line); align-items: center; }
+  .apps b { font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .apps .score { font-size: 15px; font-weight: 500; justify-self: end; }
+  .apps small { color: var(--ink-3); font-size: 13px; }
+  .apps .meta { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; margin-top: 4px; font-size: 13px; color: var(--ink-2); }
+  .apps .meta .now { margin-left: auto; text-align: right; }
+  .apps .meta .hot { font-weight: 600; }
+</style>
+</head>
+<body>
+<header class="ptop">
+  <div class="brand"><svg width="22" height="19" viewBox="0 0 26 22" aria-hidden="true" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M4 3v16M9.500 3v16M15 3v16M20.500 3v16"/><path d="M1 17 24 5" stroke="#ff4d00"/></svg>Tally</div>
+  <small><i class="sq"></i>Running. Next scout <span class="tn">14:40</span></small>
+</header>
+<div class="app">
+  <main>
+    <h1>Applications</h1>
+    <div class="filters"><div class="seg"><button class="on">All <span class="tn">31</span></button><button>By hand <span class="tn">7</span></button><button>Needs you <span class="tn">4</span></button><button>Applies itself <span class="tn">24</span></button><button>Sent <span class="tn">12</span></button></div></div>
+    <div class="search"><div class="field ph">Search role or company</div><button class="btn quiet">All campaigns</button></div>
+    <div class="under"><span>Newest first. Match out of 100.</span><a class="link" href="#">Skipped <span class="tn">1,204</span></a></div>
+    <ul class="apps">
+      <li><b>Software Engineer, New Grad</b><span class="score tn">88</span><small>Lattice Schools</small><span></span>
+        <div class="meta"><div class="steps"><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i></div><span class="now">Replied: interview invite</span></div></li>
+      <li><b>Junior Frontend Engineer</b><span class="score tn">84</span><small>Orbital Maps</small><span></span>
+        <div class="meta"><div class="steps"><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i></i></div><span class="now">Sent <span class="tn">11:42</span></span></div></li>
+      <li><b>Product Engineer</b><span class="score tn">81</span><small>Northwind Retail</small><span></span>
+        <div class="meta"><div class="steps"><i class="d"></i><i class="d"></i><i class="h"></i><i></i><i></i></div><span class="tag strong">By hand</span><span class="dim tn">41h left</span><span class="now">Ready to paste</span></div></li>
+      <li><b>Junior Full-Stack Developer</b><span class="score tn">79</span><small>Kestrel Freight</small><span></span>
+        <div class="meta"><div class="steps"><i class="d"></i><i class="d"></i><i class="h"></i><i></i><i></i></div><span class="tag strong">By hand</span><span class="dim tn">46h left</span><span class="now hot">Draft ready for you</span></div></li>
+      <li><b>Frontend Engineer</b><span class="score tn">76</span><small>Tessellate Labs</small><span></span>
+        <div class="meta"><div class="steps"><i class="d"></i><i class="d"></i><i class="d"></i><i class="h"></i><i></i></div><span class="now hot">Waiting on your answer</span></div></li>
+      <li><b>Flutter Developer</b><span class="score tn">74</span><small>Harbor Grid</small><span></span>
+        <div class="meta"><div class="steps"><i class="d"></i><i class="d"></i><i class="d"></i><i></i><i></i></div><span class="now">Filling the form</span></div></li>
+      <li><b>React Developer</b><span class="score tn">73</span><small>Bramble Commerce</small><span></span>
+        <div class="meta"><div class="steps"><i class="d"></i><i class="d"></i><i class="d"></i><i class="h"></i><i></i></div><span class="now hot">CAPTCHA needs your click</span></div></li>
+      <li><b>React Developer</b><span class="score tn">71</span><small>Quill Analytics</small><span></span>
+        <div class="meta"><div class="steps"><i class="d"></i><i class="d"></i><i></i><i></i><i></i></div><span class="now">Writing the letter</span></div></li>
+    </ul>
+  </main>
+</div>
+<nav class="pbar" aria-label="Main">
+  <a href="#"><span class="hot tn">4</span>Today</a>
+  <a class="on" href="#"><span class="tn">31</span>Applications</a>
+  <a href="#"><span class="tn">2</span>Campaigns</a>
+  <a href="#"><span class="tn">2</span>Inbox</a>
+  <a href="#"><span></span>Profile</a>
+</nav>
+</body>
+</html>

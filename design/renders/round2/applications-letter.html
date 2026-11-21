@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tally: Applications</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tally.css">
+<style>
+  main { max-width: none; padding-right: 0; padding-bottom: 0; padding-top: 0; display: grid; grid-template-columns: minmax(0, 1fr) 470px; }
+  .list { padding-right: 32px; padding-bottom: 40px; padding-top: 26px; }
+  .bar { display: flex; gap: 10px; align-items: center; margin-top: 20px; }
+  .bar .field { flex: 1; }
+  .under { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; font-size: 13.5px; color: var(--ink-3); }
+  table { margin-top: 12px; }
+  .lanecell { display: flex; gap: 8px; align-items: baseline; white-space: nowrap; }
+  .lanecell small { font-size: 12.5px; }
+
+  .lanebar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 16px; padding: 10px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); font-size: 13.5px; color: var(--ink-2); }
+  .lanebar b { color: var(--ink); font-weight: 600; }
+  .doc-switch { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; }
+  .state { margin-top: 16px; display: flex; gap: 10px; align-items: baseline; font-size: 14px; }
+  .state b { font-weight: 600; }
+  .letter { margin-top: 12px; border: 1px solid var(--line); border-radius: 4px; padding: 16px 18px 18px; font-size: 14.5px; line-height: 1.6; }
+  .letter .subj { font-size: 13.5px; color: var(--ink-3); padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--line); }
+  .letter .subj b { color: var(--ink); font-weight: 500; }
+  .letter p + p { margin-top: 10px; }
+  .letter mark { background: none; color: inherit; text-decoration: underline; text-decoration-color: var(--faint); text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+  .checks { margin-top: 18px; }
+  .checks > div { grid-template-columns: 96px 1fr; }
+  .checks .m { font-size: 13px; color: var(--ink-3); }
+  .notes { display: flex; gap: 8px; margin-top: 18px; }
+  .notes .field { flex: 1; }
+  .final { display: flex; gap: 8px; margin-top: 12px; }
+  .final .btn.primary { flex: 1; justify-content: center; }
+  .fine { margin-top: 12px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <svg width="26" height="22" viewBox="0 0 26 22" aria-hidden="true" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M4 3v16M9.500 3v16M15 3v16M20.500 3v16"/><path d="M1 17 24 5" stroke="#ff4d00"/></svg>
+      Tally
+    </div>
+    <nav class="nav" aria-label="Main">
+      <a href="#">Today <span class="m hot">4</span></a>
+      <a class="on" href="#">Applications <span class="m">31</span></a>
+      <a href="#">Campaigns <span class="m">2</span></a>
+      <a href="#">Inbox <span class="m">2</span></a>
+      <a href="#">Profile</a>
+      <a href="#">Settings</a>
+    </nav>
+    <div class="foot">
+      <b><i class="sq"></i>Running</b>2 campaigns<br>Next scout <span class="tn">14:40</span>
+      <button class="stop">Stop everything</button>
+    </div>
+  </aside>
+
+  <main>
+    <div class="list">
+      <div class="top">
+        <div><h1>Applications</h1><p>Every job that passed the checks, in one list.</p></div>
+        <div class="acts"><div class="field sm" style="width:168px">All campaigns<i class="chev"></i></div><div class="seg sm"><button class="on">Table</button><button>Board</button></div></div>
+      </div>
+      <div class="bar">
+        <div class="seg"><button class="on">All <span class="m">31</span></button><button>Applies itself <span class="m">24</span></button><button>By hand <span class="m">7</span></button><button>Needs you <span class="m">4</span></button><button>Sent <span class="m">12</span></button></div>
+        <div class="field ph">Search role or company</div>
+      </div>
+      <div class="under"><span>Newest first. Match is out of 100.</span><a class="link" href="#">Skipped <span class="tn">1,204</span>, with reasons</a></div>
+      <table>
+        <thead><tr><th>Role</th><th>Progress</th><th class="r">Match</th><th>Lane</th><th>Now</th></tr></thead>
+        <tbody>
+          <tr><td><b>Software Engineer, New Grad</b><small>Lattice Schools, Remote</small></td><td><div class="steps"><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i></div></td><td class="m r">88</td><td><span class="tag">Applies itself</span></td><td><small>Replied: interview invite</small></td></tr>
+          <tr><td><b>Junior Frontend Engineer</b><small>Orbital Maps, Remote</small></td><td><div class="steps"><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i></i></div></td><td class="m r">84</td><td><span class="tag">Applies itself</span></td><td><small>Sent <span class="tn">11:42</span></small></td></tr>
+          <tr><td><b>Product Engineer</b><small>Northwind Retail, Remote</small></td><td><div class="steps"><i class="d"></i><i class="d"></i><i class="h"></i><i></i><i></i></div></td><td class="m r">81</td><td><div class="lanecell"><span class="tag strong">By hand</span><small class="tn dim">41h left</small></div></td><td><small>Ready to paste: LinkedIn only</small></td></tr>
+          <tr class="sel"><td><b>Junior Full-Stack Developer</b><small>Kestrel Freight, Remote</small></td><td><div class="steps"><i class="d"></i><i class="d"></i><i class="h"></i><i></i><i></i></div></td><td class="m r">79</td><td><div class="lanecell"><span class="tag strong">By hand</span><small class="tn dim">46h left</small></div></td><td><small class="hot">Draft ready for you</small></td></tr>
+          <tr><td><b>Frontend Engineer</b><small>Tessellate Labs, Remote</small></td><td><div class="steps"><i class="d"></i><i class="d"></i><i class="d"></i><i class="h"></i><i></i></div></td><td class="m r">76</td><td><span class="tag">Applies itself</span></td><td><small class="hot">Waiting on your answer</small></td></tr>
+          <tr><td><b>Flutter Developer</b><small>Harbor Grid, Remote, Europe</small></td><td><div class="steps"><i class="d"></i><i class="d"></i><i class="d"></i><i></i><i></i></div></td><td class="m r">74</td><td><span class="tag">Applies itself</span></td><td><small>Filling the form</small></td></tr>
+          <tr><td><b>React Developer</b><small>Bramble Commerce, Remote</small></td><td><div class="steps"><i class="d"></i><i class="d"></i><i class="d"></i><i class="h"></i><i></i></div></td><td class="m r">73</td><td><span class="tag">Applies itself</span></td><td><small class="hot">CAPTCHA needs your click</small></td></tr>
+          <tr><td><b>React Developer</b><small>Quill Analytics, Remote</small></td><td><div class="steps"><i class="d"></i><i class="d"></i><i></i><i></i><i></i></div></td><td class="m r">71</td><td><span class="tag">Applies itself</span></td><td><small>Writing the letter</small></td></tr>
+          <tr><td><b>Web Developer</b><small>Paper Crane, Remote, worldwide</small></td><td><div class="steps"><i class="d"></i><i class="d"></i><i></i><i></i><i></i></div></td><td class="m r">71</td><td><span class="tag">Applies itself</span></td><td><small>Scored, next in line</small></td></tr>
+          <tr><td><b>Backend Developer, Node</b><small>Cobalt Rail, Remote</small></td><td><div class="steps"><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i></i></div></td><td class="m r">70</td><td><span class="tag">Applies itself</span></td><td><small>Sent yesterday</small></td></tr>
+          <tr><td><b>Support Engineer</b><small>Fernhill Health, Remote</small></td><td><div class="steps"><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i></div></td><td class="m r">67</td><td><span class="tag">Applies itself</span></td><td><small>Replied: not moving forward</small></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <aside class="panel">
+      <h3>Junior Full-Stack Developer</h3>
+      <p class="sub">Kestrel Freight, remote. Picked 2 hours ago.</p>
+      <div class="tabs"><a href="#">Why</a><a class="on" href="#">Letter and CV</a><a href="#">Form</a><a href="#">History</a></div>
+
+      <div class="lanebar"><span><b>By hand.</b> You submit this one. <span class="m">46h</span> left, then it applies itself.</span><button class="btn sm quiet">Let it apply itself</button></div>
+
+      <div class="doc-switch">
+        <div class="seg sm"><button class="on">Letter</button><button>CV</button><button>Form answers <span class="m">6</span></button></div>
+        <button class="btn sm quiet">Edit</button>
+      </div>
+
+      <div class="letter">
+        <div class="subj">Subject <b>Junior Full-Stack Developer: Rania Haroon</b></div>
+        <p>Dear Kestrel Freight team,</p>
+        <p>For the last two years I have looked after an <mark>invoicing service that issues about 9,000 invoices a month</mark> for logistics clients. It runs on Node.js, TypeScript and PostgreSQL, the same stack your posting lists.</p>
+        <p>The part I enjoyed most was slow. Our nightly reconciliation took 41 minutes, so I replaced the row-by-row updates with set-based SQL and two partial indexes. <mark>It now takes 6.</mark> I also built the React admin screens for refunds, with the access checks on the API side, not only in the browser.</p>
+        <p>Your shipment-tracking work is close to what I want to do next. I would be glad to talk.</p>
+        <p>Rania Haroon</p>
+      </div>
+
+      <div class="rows checks">
+        <div><span>Fact check</span><span>All 7 claims are in your CV. Underlined ones are the numbers.</span></div>
+        <div><span>Style</span><span>Passes. Sentence length varies, no banned phrases, no dashes.</span></div>
+        <div><span>Voice</span><span>Opening borrows the rhythm of 1 of your own passages.</span></div>
+        <div><span>Written by</span><span>Opus 5.5 in quality mode, <span class="tn">$0.38</span> so far.</span></div>
+      </div>
+
+      <div class="notes"><div class="field ph">Notes for a rewrite, like "shorter"</div><button class="btn sm">Rewrite</button></div>
+      <div class="final"><button class="btn primary">Approve and open the filled form</button></div>
+      <p class="fine">The form is filled in front of you and stops before Submit. You read it and press Submit yourself.</p>
+    </aside>
+  </main>
+</div>
+</body>
+</html>

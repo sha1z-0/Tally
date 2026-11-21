@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tally: Profile</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tally.css">
+<style>
+  .lock { margin-top: 18px; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 14px; color: var(--ink-2); }
+  .lock b { color: var(--ink); font-weight: 600; }
+  .cols { display: grid; grid-template-columns: minmax(0, 1fr) 330px; margin-top: 24px; }
+  .cols > aside { border-left: 1px solid var(--line); padding-left: 28px; margin-left: 28px; }
+  .group + .group { margin-top: 26px; }
+  .facts { border-top: 1px solid var(--line-strong); }
+  .facts li { display: grid; grid-template-columns: minmax(0, 1fr) 118px 32px; gap: 16px; align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14.5px; line-height: 1.45; }
+  .facts li small { color: var(--ink-3); font-size: 13px; }
+  .facts li .ed { color: var(--ink-3); font-size: 13px; text-align: right; }
+  .facts li.head-row { font-weight: 600; }
+  .facts .from-you { color: var(--ink); }
+  .file { display: flex; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line); }
+  .file .doc { width: 30px; height: 38px; border: 1px solid var(--line-strong); border-radius: 2px; position: relative; flex: none; }
+  .file .doc::after { content: ""; position: absolute; left: 6px; right: 6px; top: 9px; height: 1.5px; background: var(--faint); box-shadow: 0 4.5px 0 var(--faint), 0 9px 0 var(--faint), 0 13.5px 0 var(--faint); }
+  .file b { font-weight: 600; display: block; font-size: 14px; }
+  .file small { color: var(--ink-3); font-size: 13px; }
+  aside .acts { margin-top: 12px; }
+  aside h2 { margin-top: 28px; }
+  .skills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .skills .tag { font-weight: 500; color: var(--ink); font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <svg width="26" height="22" viewBox="0 0 26 22" aria-hidden="true" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M4 3v16M9.500 3v16M15 3v16M20.500 3v16"/><path d="M1 17 24 5" stroke="#ff4d00"/></svg>
+      Tally
+    </div>
+    <nav class="nav" aria-label="Main">
+      <a href="#">Today <span class="m hot">4</span></a>
+      <a href="#">Applications <span class="m">31</span></a>
+      <a href="#">Campaigns <span class="m">2</span></a>
+      <a href="#">Inbox <span class="m">2</span></a>
+      <a class="on" href="#">Profile</a>
+      <a href="#">Settings</a>
+    </nav>
+    <div class="foot">
+      <b><i class="sq"></i>Running</b>2 campaigns<br>Next scout <span class="tn">14:40</span>
+      <button class="stop">Stop everything</button>
+    </div>
+  </aside>
+
+  <main>
+    <div class="top">
+      <div><h1>Rania Haroon</h1><p>Junior software engineer. Two years of TypeScript, Node.js and PostgreSQL.</p></div>
+      <div class="acts"><button class="btn quiet">Preview a letter</button></div>
+    </div>
+    <div class="tabs"><a class="on" href="#">CV and facts</a><a href="#">Answers <span class="m">46</span></a><a href="#">Voice <span class="m">7</span></a><a href="#">Links</a><a href="#">Skills</a></div>
+
+    <div class="lock"><span><b>Truth lock is on.</b> Letters, CVs and answers may only claim what is listed here. Anything else is cut before it is sent.</span><button class="btn sm">Add a fact</button></div>
+
+    <div class="cols">
+      <section>
+        <div class="group">
+          <h2>Experience <span>9 facts</span></h2>
+          <ul class="facts">
+            <li class="head-row"><span>Junior Software Engineer, Tessellate Labs</span><small>Jul 2023 to now</small><span class="ed">Edit</span></li>
+            <li><span>Built and maintains the invoicing service (Node.js, TypeScript, PostgreSQL) that issues about 9,000 invoices a month.</span><small>from CV</small><span class="ed">Edit</span></li>
+            <li><span>Cut the nightly reconciliation job from 41 minutes to 6 with set-based SQL and two partial indexes.</span><small>from CV</small><span class="ed">Edit</span></li>
+            <li><span>Moved four services to Docker Compose with health checks; wrote the on-call runbook.</span><small>from CV</small><span class="ed">Edit</span></li>
+            <li><span>Built the React admin screens for refunds and credit notes, with role checks on the API.</span><small>from CV</small><span class="ed">Edit</span></li>
+            <li><span>Paired with two interns through their first month.</span><small class="from-you">added by you</small><span class="ed">Edit</span></li>
+            <li class="head-row"><span>Software Engineering Intern, Kestrel Analytics</span><small>Jun to Sep 2022</small><span class="ed">Edit</span></li>
+            <li><span>Wrote Python loaders for about 2 million rows of sales data a week into PostgreSQL.</span><small>from CV</small><span class="ed">Edit</span></li>
+            <li><span>Raised test coverage of the loader module from 0 to 71% with pytest.</span><small>from CV</small><span class="ed">Edit</span></li>
+          </ul>
+        </div>
+        <div class="group">
+          <h2>Projects <span>3 facts</span></h2>
+          <ul class="facts">
+            <li><span>ledger-lite: a double-entry bookkeeping API in TypeScript (Fastify, PostgreSQL) with balance enforced by a database constraint. 140 GitHub stars.</span><small>from CV</small><span class="ed">Edit</span></li>
+            <li><span>chai-check: a browser extension that flags insecure form actions.</span><small>from CV</small><span class="ed">Edit</span></li>
+            <li><span>Bus Tracker: a React and Leaflet map of bus stops and arrival gaps, about 300 users a month.</span><small>from CV</small><span class="ed">Edit</span></li>
+          </ul>
+        </div>
+      </section>
+
+      <aside>
+        <h2 style="margin-top:0">CV file</h2>
+        <div class="file"><i class="doc"></i><div><b>Rania-Haroon-CV.pdf</b><small>2 pages. Read on 3 November, 36 facts found.</small></div></div>
+        <div class="acts"><button class="btn sm">Replace CV</button><button class="btn sm quiet">Download</button></div>
+
+        <h2>Education</h2>
+        <div class="figs">
+          <div><span>BS Computer Science</span><b>2019–2023</b></div>
+          <div><span>CGPA</span><b class="tn">3.4 / 4.0</b></div>
+        </div>
+
+        <h2>Skills from your CV <span>20</span></h2>
+        <div class="skills"><span class="tag">TypeScript</span><span class="tag">Node.js</span><span class="tag">React</span><span class="tag">PostgreSQL</span><span class="tag">SQL</span><span class="tag">Python</span><span class="tag">Docker</span><span class="tag">Fastify</span><span class="tag">Express</span><span class="tag">Git</span><span class="tag">Linux</span><span class="tag">Jest</span><span class="tag">pytest</span><span class="tag dim">and 7 more</span></div>
+
+        <h2>Languages</h2>
+        <div class="figs">
+          <div><span>English</span><b>Fluent</b></div>
+          <div><span>Urdu</span><b>Native</b></div>
+        </div>
+      </aside>
+    </div>
+  </main>
+</div>
+</body>
+</html>

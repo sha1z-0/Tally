@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tally: Inbox</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tally.css">
+<style>
+  main { max-width: none; padding-right: 0; padding-bottom: 0; padding-top: 0; display: grid; grid-template-columns: minmax(0, 1fr) 560px; }
+  .list { padding: 26px 32px 40px 0; }
+  .conn { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 14px; font-size: 13.5px; color: var(--ink-3); }
+  .conn span { display: flex; align-items: center; gap: 8px; }
+  .msgs { margin-top: 12px; border-top: 1px solid var(--line-strong); }
+  .msgs li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 16px; padding: 12px 12px; border-bottom: 1px solid var(--line); }
+  .msgs li.sel { background: var(--fill); box-shadow: inset 2px 0 0 var(--line-strong); }
+  .msgs b { font-weight: 600; }
+  .msgs li.read b { font-weight: 500; }
+  .msgs time { color: var(--ink-3); font-size: 13px; justify-self: end; }
+  .msgs p { color: var(--ink-2); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .msgs li.read p { color: var(--ink-3); }
+  .msgs .for { grid-column: 1 / -1; display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--ink-3); margin-top: 3px; }
+  .msgs .for .tag { font-weight: 500; }
+
+  .read-pane { border-left: 1px solid var(--line); padding: 26px 32px 40px; min-height: 100vh; }
+  .read-pane h3 { font-size: 21px; font-weight: 700; letter-spacing: -.02em; line-height: 1.25; }
+  .read-pane .sub { color: var(--ink-3); margin-top: 4px; font-size: 14px; }
+  .verdict { margin-top: 18px; padding: 12px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: baseline; font-size: 14px; }
+  .verdict p { color: var(--ink-2); }
+  .mail { margin-top: 18px; font-size: 14.5px; line-height: 1.6; color: var(--ink-2); }
+  .mail p + p { margin-top: 10px; }
+  .mail .from { font-size: 13px; color: var(--ink-3); margin-bottom: 10px; }
+  .prep { margin-top: 26px; }
+  .prep ol { border-top: 1px solid var(--line); counter-reset: n; }
+  .prep li { display: grid; grid-template-columns: 22px 1fr auto; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 14px; counter-increment: n; }
+  .prep li::before { content: counter(n); color: var(--ink-3); font-variant-numeric: tabular-nums; }
+  .prep li small { color: var(--ink-3); font-size: 13px; }
+  .read-pane .acts { margin-top: 20px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <svg width="26" height="22" viewBox="0 0 26 22" aria-hidden="true" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M4 3v16M9.500 3v16M15 3v16M20.500 3v16"/><path d="M1 17 24 5" stroke="#ff4d00"/></svg>
+      Tally
+    </div>
+    <nav class="nav" aria-label="Main">
+      <a href="#">Today <span class="m hot">4</span></a>
+      <a href="#">Applications <span class="m">31</span></a>
+      <a href="#">Campaigns <span class="m">2</span></a>
+      <a class="on" href="#">Inbox <span class="m">2</span></a>
+      <a href="#">Profile</a>
+      <a href="#">Settings</a>
+    </nav>
+    <div class="foot">
+      <b><i class="sq"></i>Running</b>2 campaigns<br>Next scout <span class="tn">14:40</span>
+      <button class="stop">Stop everything</button>
+    </div>
+  </aside>
+
+  <main>
+    <div class="list">
+      <div class="top"><div><h1>Inbox</h1><p>Replies to your applications, sorted out for you.</p></div></div>
+      <div class="tabs"><a class="on" href="#">Replies <span class="m">2</span></a><a href="#">Follow-ups <span class="m">3</span></a><a href="#">Interview prep <span class="m">1</span></a></div>
+      <div class="conn"><span><i class="sq"></i><span>Reading the mailbox every 10 minutes. Last check <span class="tn">14:02</span>.</span></span><a class="link" href="#">Mailbox settings</a></div>
+      <ul class="msgs">
+        <li class="sel"><b>Lattice Schools</b><time class="tn">12:20</time><p>Next step: a 30-minute call with our engineering lead</p><div class="for"><span class="tag strong">Interview</span>Software Engineer, New Grad</div></li>
+        <li><b>Orbital Maps</b><time class="tn">10:05</time><p>Quick question about your notice period</p><div class="for"><span class="tag strong">Question</span>Junior Frontend Engineer</div></li>
+        <li class="read"><b>Fernhill Health</b><time>Yesterday</time><p>Thank you for applying. We have decided to move forward with other candidates</p><div class="for"><span class="tag">Not moving forward</span>Support Engineer</div></li>
+        <li class="read"><b>Cobalt Rail</b><time>Yesterday</time><p>We received your application for Backend Developer, Node</p><div class="for"><span class="tag">Received</span>Backend Developer, Node</div></li>
+        <li class="read"><b>Harbor Grid</b><time>Tue</time><p>Your application: next steps and a short take-home task</p><div class="for"><span class="tag">Take-home</span>Flutter Developer. Done, sent back Wednesday.</div></li>
+        <li class="read"><b>Paper Crane</b><time>Mon</time><p>Thanks for your interest in Paper Crane</p><div class="for"><span class="tag">Received</span>Web Developer</div></li>
+      </ul>
+      <p class="fine" style="margin-top:14px">Only mail that matches an application is shown here. Everything else stays in your mailbox, untouched.</p>
+    </div>
+
+    <aside class="read-pane">
+      <h3>Next step: a 30-minute call with our engineering lead</h3>
+      <p class="sub">Lattice Schools, today at <span class="tn">12:20</span>. For Software Engineer, New Grad, sent 6 days ago.</p>
+      <div class="verdict"><span class="tag strong">Interview</span><p>They want a 30-minute video call this week and offer three times. They ask you to pick one.</p></div>
+      <div class="mail">
+        <p class="from">Dana Whitfield, Talent, Lattice Schools</p>
+        <p>Hi Rania,</p>
+        <p>Thanks for applying. We enjoyed reading about ledger-lite. Would you have 30 minutes for a call with Sam, our engineering lead? We could do Thursday at 15:00, Friday at 11:00, or Monday at 16:00 (UTC).</p>
+        <p>The call is informal: your background, a project you are proud of, and your questions for us.</p>
+        <p>Best,<br>Dana</p>
+      </div>
+      <div class="acts"><button class="btn primary">Draft a reply</button><button class="btn">Open prep plan</button><button class="btn quiet">Mark as handled</button></div>
+
+      <div class="prep">
+        <h2>Prep plan <span>5 topics, about 3 hours, built from the posting and your CV</span></h2>
+        <ol>
+          <li><span>Walk through ledger-lite: why the balance check lives in the database</span><small>30 min</small></li>
+          <li><span>The reconciliation speed-up, told in two minutes</span><small>20 min</small></li>
+          <li><span>React state for forms with many steps, their product's main screen</span><small>45 min</small></li>
+          <li><span>Postgres indexes: partial and composite, when each helps</span><small>40 min</small></li>
+          <li><span>Questions to ask Sam about the team and the first three months</span><small>15 min</small></li>
+        </ol>
+      </div>
+    </aside>
+  </main>
+</div>
+</body>
+</html>

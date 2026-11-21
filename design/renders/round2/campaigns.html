@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tally: Campaigns</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tally.css">
+<style>
+  main { max-width: none; padding: 0; display: grid; grid-template-columns: 340px minmax(0, 1fr); }
+  .list { border-right: 1px solid var(--line); padding: 26px 0 40px; }
+  .list .top { padding: 0 24px 0 32px; }
+  .camps { margin-top: 22px; border-top: 1px solid var(--line-strong); }
+  .camps li { padding: 14px 24px 14px 32px; border-bottom: 1px solid var(--line); position: relative; }
+  .camps li.on { background: var(--fill); }
+  .camps li.on::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--line-strong); }
+  .camps b { font-weight: 600; display: block; }
+  .camps .st { display: flex; align-items: center; gap: 7px; font-size: 13.5px; color: var(--ink-2); margin-top: 3px; }
+  .camps .st.paused { color: var(--ink-3); }
+  .camps dl { display: grid; grid-template-columns: 1fr 1fr; margin-top: 10px; font-size: 13px; color: var(--ink-3); }
+  .camps dd { margin: 0; color: var(--ink); font-size: 14px; font-weight: 500; }
+  .camps .meter { height: 3px; background: var(--line); margin-top: 6px; width: 88%; }
+  .camps .meter i { display: block; height: 3px; background: var(--ink); }
+  .list .fine { padding: 16px 24px 0 32px; }
+
+  .detail { padding: 26px 40px 48px; max-width: 1000px; }
+  .detail .top p { display: flex; align-items: center; gap: 8px; }
+  .summary { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 22px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .summary div { padding: 12px 20px 12px 0; font-size: 13.5px; color: var(--ink-3); }
+  .summary div + div { padding-left: 20px; border-left: 1px solid var(--line); }
+  .summary b { display: block; font-size: 22px; font-weight: 600; letter-spacing: -.02em; color: var(--ink); line-height: 1.25; }
+  .summary b small { font-size: 14px; font-weight: 500; color: var(--ink-3); letter-spacing: 0; margin-left: 4px; }
+  .form { margin-top: 8px; }
+  
+  .form > section { grid-template-columns: 220px minmax(0, 1fr); }
+  .lanes-table { width: 100%; font-size: 13.5px; border-top: 1px solid var(--line); }
+  .lanes-table > div { display: grid; grid-template-columns: 70px 120px 1fr; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .lanes-table span { color: var(--ink-3); }
+  .save { display: flex; justify-content: space-between; align-items: center; padding-top: 20px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <svg width="26" height="22" viewBox="0 0 26 22" aria-hidden="true" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M4 3v16M9.500 3v16M15 3v16M20.500 3v16"/><path d="M1 17 24 5" stroke="#ff4d00"/></svg>
+      Tally
+    </div>
+    <nav class="nav" aria-label="Main">
+      <a href="#">Today <span class="m hot">4</span></a>
+      <a href="#">Applications <span class="m">31</span></a>
+      <a class="on" href="#">Campaigns <span class="m">2</span></a>
+      <a href="#">Inbox <span class="m">2</span></a>
+      <a href="#">Profile</a>
+      <a href="#">Settings</a>
+    </nav>
+    <div class="foot">
+      <b><i class="sq"></i>Running</b>2 campaigns<br>Next scout <span class="tn">14:40</span>
+      <button class="stop">Stop everything</button>
+    </div>
+  </aside>
+
+  <main>
+    <div class="list">
+      <div class="top"><div><h1>Campaigns</h1><p>2 running, 1 paused</p></div><button class="btn sm">New campaign</button></div>
+      <ul class="camps">
+        <li class="on">
+          <b>Remote junior React</b>
+          <div class="st"><i class="sq"></i>Running, until 21:00</div>
+          <dl><div><dt>Sent today</dt><dd><span class="tn">4</span> <span class="dim">of 15</span></dd></div><div><dt>Budget</dt><dd class="tn">$6.10 <span class="dim">of $20</span></dd><div class="meter"><i style="width:30%"></i></div></div></dl>
+        </li>
+        <li>
+          <b>Backend, Node and Postgres</b>
+          <div class="st"><i class="sq"></i>Running, all day</div>
+          <dl><div><dt>Sent today</dt><dd><span class="tn">2</span> <span class="dim">of 10</span></dd></div><div><dt>Budget</dt><dd class="tn">$5.30 <span class="dim">of $15</span></dd><div class="meter"><i style="width:35%"></i></div></div></dl>
+        </li>
+        <li>
+          <b>Flutter, Europe</b>
+          <div class="st paused"><i class="sq off"></i>Paused by you on 12 November</div>
+          <dl><div><dt>Sent today</dt><dd><span class="tn">0</span> <span class="dim">of 8</span></dd></div><div><dt>Budget</dt><dd class="tn">$1.95 <span class="dim">of $10</span></dd><div class="meter"><i style="width:20%"></i></div></div></dl>
+        </li>
+      </ul>
+      <p class="fine">Budgets reset on the 1st. A campaign stops for the month when its budget is used up.</p>
+    </div>
+
+    <div class="detail">
+      <div class="top">
+        <div><h1>Remote junior React</h1><p><i class="sq"></i>Running since 2 November. Applies between 09:00 and 21:00.</p></div>
+        <div class="acts"><button class="btn quiet">Duplicate</button><button class="btn">Pause</button></div>
+      </div>
+      <div class="tabs"><a class="on" href="#">Settings</a><a href="#">Reports</a><a href="#">Sources <span class="m">9</span></a></div>
+
+      <div class="summary">
+        <div>Sent<b class="tn">41<small>since 2 Nov</small></b></div>
+        <div>Replies<b class="tn">5<small>2 interviews</small></b></div>
+        <div>Picked, not sent<b class="tn">7<small>4 need you</small></b></div>
+        <div>Per application<b class="tn">$0.29<small>this month</small></b></div>
+      </div>
+
+      <div class="form">
+        <section>
+          <header><h2>What to look for</h2><p>Roles steer the search. The checks below decide what is kept.</p></header>
+          <div class="ctl">
+            <div><label>Roles</label><div class="chips"><span class="tag">Frontend Engineer</span><span class="tag">React Developer</span><span class="tag">Junior Full-Stack Developer</span><span class="tag">Product Engineer</span><span class="tag add">Add a role</span></div></div>
+            <div><label>Where</label><div class="seg sm"><button class="on">Remote only</button><button>Remote or hybrid</button><button>Anywhere</button></div><p class="help">Jobs locked to a country you cannot work in are set aside, with the reason shown.</p></div>
+            <div class="pair">
+              <div><label>Level</label><div class="field">Junior and entry level<i class="chev"></i></div></div>
+              <div><label>Posted within</label><div class="field tn">30 days<i class="chev"></i></div></div>
+            </div>
+          </div>
+        </section>
+
+        <section>
+          <header><h2>How to pick</h2><p>Every job found is scored out of 100 against your CV.</p></header>
+          <div class="ctl">
+            <div class="pair">
+              <div><label>Lowest match to apply to</label><div class="field tn">65<i class="chev"></i></div><p class="help">Grade B and up. Below this, jobs are skipped.</p></div>
+              <div><label>Hand me jobs from</label><div class="seg sm"><button>S</button><button class="on">A</button><button>B</button><button>Off</button></div><p class="help">A and S jobs come to you to submit yourself.</p></div>
+            </div>
+            <div class="lanes-table">
+              <div><b class="tn">78+</b><span>Grade A and S</span><b>By hand: written by Opus 5.5, you press Submit</b></div>
+              <div><b class="tn">65–77</b><span>Grade B</span><b>Applies itself</b></div>
+              <div><b class="tn">0–64</b><span>Grade C and below</span><span>Skipped, with the reason</span></div>
+            </div>
+            <div class="pair">
+              <div><label>If I don't act on a by-hand job</label><div class="field tn">Let it apply itself after 48 hours<i class="chev"></i></div></div>
+              <div><label>Writing for the rest</label><div class="seg sm"><button>Volume</button><button class="on">Quality</button></div><p class="help">Quality writes, checks and rewrites. About 3 times the cost.</p></div>
+            </div>
+          </div>
+        </section>
+
+        <section>
+          <header><h2>Limits</h2><p>Hard stops. The campaign pauses itself when one is reached.</p></header>
+          <div class="ctl">
+            <div class="pair">
+              <div><label>Applications a day</label><div class="field tn">15</div></div>
+              <div><label>Budget a month</label><div class="field tn">$20.00</div></div>
+            </div>
+            <div class="pair">
+              <div><label>Hours</label><div class="field tn">09:00 to 21:00<i class="chev"></i></div></div>
+              <div><label>Same company again after</label><div class="field tn">60 days<i class="chev"></i></div></div>
+            </div>
+          </div>
+        </section>
+      </div>
+      <div class="save"><span class="fine">Changes apply from the next scout.</span><div class="acts"><button class="btn quiet">Discard</button><button class="btn primary">Save changes</button></div></div>
+    </div>
+  </main>
+</div>
+</body>
+</html>
