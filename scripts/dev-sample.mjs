@@ -1,8 +1,8 @@
 // Runs the dev server and the Vite front end on sample data, away from any real install.
 // Data lives in the system temp folder (tally-sample), recorded Claude answers replace API
 // calls, and the ports differ from a normal install's 4317.
-// Usage: node scripts/dev-sample.mjs   (then open http://127.0.0.1:5417)
-import { spawn } from 'node:child_process';
+// Usage: node scripts/dev-sample.mjs [--demo]   (then open http://127.0.0.1:5417)
+import { spawn, spawnSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -29,6 +29,12 @@ const env = {
   BUREAU_DEV_WEB_PORT: process.env.BUREAU_DEV_WEB_PORT ?? '5417',
   BUREAU_LOG: process.env.BUREAU_LOG ?? 'warn',
 };
+
+// --demo fills the sample folder with a made-up day first (scripts/demo-seed.ts).
+if (process.argv.includes('--demo')) {
+  const seeded = spawnSync('npx', ['tsx', 'scripts/demo-seed.ts'], { cwd: root, env, stdio: 'inherit', shell: true });
+  if (seeded.status !== 0) process.exit(seeded.status ?? 1);
+}
 
 console.log(`Sample data in ${dataDir}`);
 console.log(`Open http://127.0.0.1:${env.BUREAU_DEV_WEB_PORT}`);

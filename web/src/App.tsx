@@ -8,7 +8,7 @@ import { APP_NAME } from './brand';
 import { Logo } from './tally/components';
 import { Shell as Frame } from './tally/Shell';
 import { resolve, SUBS, TABS, type PageId, type Resolved } from './tally/routes';
-import Overview from './pages/Overview';
+import Today from './tally/Today';
 import Jobs from './pages/Jobs';
 import Studio from './pages/Studio';
 import Dispatch from './pages/Dispatch';
@@ -25,9 +25,9 @@ import Forms from './pages/Forms';
 import Agents from './pages/Agents';
 import Welcome from './pages/Welcome';
 
-/** The old pages, which each tab hosts until its new screen is built. */
+/** Each page id's screen: the new Tally screens, and the old pages a tab hosts until its own is built. */
 const PAGES: Record<PageId, () => React.JSX.Element | null> = {
-  overview: Overview,
+  overview: Today,
   questions: Questions,
   pipeline: Pipeline,
   jobs: Jobs,
@@ -45,7 +45,7 @@ const PAGES: Record<PageId, () => React.JSX.Element | null> = {
   welcome: Welcome,
 };
 
-/** Pages that draw the live band themselves, so the live line stays off. */
+/** Pages that show the run state themselves, so the live line stays off. */
 const BANDED: PageId[] = ['overview', 'campaigns', 'welcome'];
 
 /** Read the address; old routes are rewritten in place to their new tab. */
@@ -293,7 +293,7 @@ export default function App() {
   const c = s?.counts;
   const running = !!s && (s.live || !!s.current);
   const counts = {
-    today: (c?.needsYou ?? 0) + (c?.drafts ?? 0),
+    today: c?.today ?? 0,
     campaigns: s?.campaigns.filter((x) => x.status === 'active').length ?? 0,
     inbox: c?.inbox ?? 0,
   };

@@ -153,6 +153,7 @@ export function useLiveInvalidation() {
       pending = window.setTimeout(() => {
         pending = null;
         qc.invalidateQueries({ queryKey: ['overview'] });
+        qc.invalidateQueries({ queryKey: ['today'] });
         qc.invalidateQueries({ queryKey: ['shell'] });
         if (e.type === 'jobs-changed' || e.type === 'scan') qc.invalidateQueries({ queryKey: ['jobs'] });
         if (e.type === 'application' || e.type === 'jobs-changed' || e.type === 'application.outcome') qc.invalidateQueries({ queryKey: ['applications'] });
@@ -577,8 +578,31 @@ export interface Shell {
   campaigns: { id: string; name: string; status: CampaignStatus; dryRun: boolean }[];
   current: { jobId: string; campaignId: string; step: string; startedAt: string; title: string | null; company: string | null } | null;
   nextApplyAt: string | null;
-  counts: { questions: number; needsYou: number; inbox: number; drafts: number };
+  counts: { questions: number; needsYou: number; inbox: number; drafts: number; today: number };
   onboarding: { done: boolean; firstRun: boolean; ready: number; total: number };
+}
+
+/** GET /api/today: the Today screen (server/routes/today.ts). */
+export type TodayFurthest = 'found' | 'scored' | 'picked' | 'written' | 'sent' | 'held';
+
+export type TodayItem =
+  | { kind: 'reply'; id: string; at: string; title: string; detail: string; replyClass: string; interview: boolean; href: string }
+  | { kind: 'question'; id: string; at: string; question: string; fieldKind: string; options: string[]; jobId: string | null; title: string | null; company: string | null; unblocks: number }
+  | { kind: 'captcha' | 'finish'; id: string; at: string; jobId: string; applicationId: string | null; title: string; company: string; detail: string | null; channel: string | null; url: string }
+  | { kind: 'draft'; id: string; at: string; jobId: string; applicationId: string; title: string; company: string };
+
+export interface TodayData {
+  date: string;
+  since: string;
+  totals: { found: number; scored: number; picked: number; sent: number; needYou: number };
+  strip: { jobId: string; title: string; company: string; foundAt: string; furthest: TodayFurthest }[];
+  stripCapped: boolean;
+  queue: TodayItem[];
+  inProgress: { jobId: string; state: PipelineState; updatedAt: string; title: string; company: string; score: number | null; sentAt: string | null; campaignName: string | null }[];
+  spend: { today: number; month: number; budget: number; sentThisMonth: number; perSent: number | null; overBudget: boolean };
+  recent: { id: number; ts: string; kind: string; message: string; jobId: string | null }[];
+  next: { scoutAt: string | null; applyAt: string | null; openAt: string | null };
+  setup: { apiKey: boolean };
 }
 
 export interface PipelineItem {

@@ -1,0 +1,417 @@
+/* Today. Values from design/renders/round1/c-tally.html (desktop) and round2/today-phone.html. */
+
+.t-today h1 {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  margin: 0;
+}
+
+.t-today h2 {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 0 0 14px;
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+}
+
+.t-today h2 span {
+  font-weight: 400;
+  color: var(--ink-3);
+  font-size: 13.5px;
+}
+
+.t-today-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.t-today-top p {
+  color: var(--ink-3);
+  margin: 5px 0 0;
+}
+
+.t-today-actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* Why nothing is running: one plain line with its fix. */
+.t-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+  margin: -8px 0 18px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  font-weight: 500;
+}
+
+.t-banner-note {
+  color: var(--ink-3);
+  font-weight: 400;
+  font-size: 13.5px;
+}
+
+.t-setup {
+  margin: -8px 0 18px;
+  color: var(--ink-3);
+  font-size: 13.5px;
+}
+
+.t-setup a {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+/* The three columns, divided by hairlines. */
+.t-today-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 0.82fr);
+  margin-top: 26px;
+}
+
+.t-today-col {
+  padding: 0 28px;
+  border-left: 1px solid var(--line);
+  min-width: 0;
+}
+
+.t-today-col:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.t-today-col:last-child {
+  padding-right: 0;
+}
+
+.t-calm {
+  color: var(--ink-3);
+  font-size: 14px;
+  margin: 0;
+  max-width: 46ch;
+}
+
+/* Needs you: the first item open in full. */
+.t-open h3 {
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  max-width: 34ch;
+  text-wrap: balance;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.t-who {
+  color: var(--ink-3);
+  font-size: 13.5px;
+  margin: 8px 0 0;
+  line-height: 1.6;
+}
+
+.t-who .t-tag,
+.t-next p .t-tag {
+  margin-right: 8px;
+  vertical-align: 1px;
+}
+
+.t-ask {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.t-ask .t-seg button {
+  height: 36px;
+  padding: 0 16px;
+  font-weight: 600;
+}
+
+.t-ask .input,
+.t-ask .select,
+.t-ask .textarea {
+  flex: 1;
+  min-width: 0;
+}
+
+.t-ask-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.t-ask-row small {
+  color: var(--ink-3);
+  font-size: 13px;
+}
+
+.t-ask-actions {
+  display: flex;
+  gap: 8px;
+  flex: none;
+}
+
+.t-next {
+  list-style: none;
+  padding: 0;
+  margin: 20px 0 0;
+  border-top: 1px solid var(--line);
+}
+
+.t-next li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.t-next b {
+  font-weight: 600;
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.t-next p {
+  color: var(--ink-3);
+  font-size: 13.5px;
+  margin: 2px 0 0;
+  line-height: 1.6;
+}
+
+.t-more,
+.t-all {
+  display: inline-block;
+  margin-top: 12px;
+}
+
+.t-all {
+  color: var(--ink-2);
+  font-size: 13.5px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--faint);
+  text-underline-offset: 3px;
+}
+
+.t-all:hover {
+  color: var(--ink);
+  text-decoration-color: currentColor;
+}
+
+/* In progress. */
+.t-prog {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border-top: 1px solid var(--line);
+}
+
+.t-prog li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line);
+  align-items: center;
+}
+
+.t-prog a {
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.t-prog a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.t-prog .t-steps {
+  justify-self: end;
+}
+
+.t-prog small {
+  color: var(--ink-3);
+  font-size: 13.5px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.t-prog small:last-child {
+  justify-self: end;
+}
+
+.t-prog small.hot {
+  color: var(--signal);
+  font-weight: 600;
+}
+
+/* Spend and recent. */
+.t-recent {
+  margin-top: 26px;
+}
+
+.t-recent ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border-top: 1px solid var(--line);
+}
+
+.t-recent li {
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 13.5px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.t-recent time {
+  color: var(--ink-3);
+  margin-right: 10px;
+  font-size: 12.5px;
+}
+
+.t-recent a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.t-recent a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* A desk too narrow for three columns: Needs you across the top, the other two beside each other. */
+@media (max-width: 1179px) {
+  .t-today-cols {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
+  }
+
+  .t-today-col.t-needs {
+    grid-column: 1 / -1;
+    padding: 0 0 28px;
+    margin-bottom: 28px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .t-today-col:nth-child(2) {
+    padding-left: 0;
+    border-left: 0;
+  }
+}
+
+/* A tablet: one column, sections divided by hairlines. */
+@media (max-width: 1023px) {
+  .t-today-cols {
+    display: block;
+  }
+
+  .t-today-col,
+  .t-today-col.t-needs {
+    padding: 0 0 28px;
+    margin: 0 0 28px;
+    border-left: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .t-today-col:last-child {
+    border-bottom: 0;
+    margin-bottom: 0;
+  }
+}
+
+@media (max-width: 719px) {
+  .t-today-top {
+    align-items: center;
+    margin-bottom: 16px;
+  }
+
+  .t-today h1 {
+    font-size: 26px;
+  }
+
+  .t-today-actions .btn.quiet {
+    display: none;
+  }
+
+  .t-banner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .t-today-cols {
+    display: block;
+    margin-top: 24px;
+  }
+
+  .t-today-col,
+  .t-today-col.t-needs {
+    padding: 0;
+    border: 0;
+    margin: 0 0 28px;
+  }
+
+  .t-open h3 {
+    font-size: 18px;
+  }
+
+  .t-ask .t-seg button,
+  .t-ask .input,
+  .t-ask .select {
+    height: 40px;
+  }
+
+  .t-ask-row {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .t-ask-actions {
+    display: grid;
+    grid-template-columns: auto 1fr;
+  }
+
+  .t-ask-actions .btn {
+    height: 40px;
+    justify-content: center;
+  }
+
+  .t-ask-actions .btn:only-child {
+    grid-column: 1 / -1;
+  }
+
+  .t-next li {
+    gap: 12px;
+  }
+
+  /* Five rows on a phone; the rest are a tap away in Applications. */
+  .t-prog li:nth-child(n + 6) {
+    display: none;
+  }
+
+  .t-next b {
+    font-size: 14.5px;
+    line-height: 1.35;
+  }
+}

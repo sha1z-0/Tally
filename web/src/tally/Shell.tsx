@@ -105,7 +105,8 @@ export function Shell({
 
       <main className="t-main" id="main">
         {banner}
-        {subs.length > 1 ? (
+        {/* Today is built: its old Questions page is reached from the queue, not a sub-tab. */}
+        {subs.length > 1 && tab !== 'today' ? (
           <nav className="t-subnav" aria-label="In this tab">
             {subs.map((s) => (
               <a key={s.id} href={subHref(tab as TabId, s.id)} aria-current={s.id === page ? 'page' : undefined}>

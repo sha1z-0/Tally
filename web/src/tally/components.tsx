@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { X } from 'lucide-react';
 import type { PipelineState } from '../api';
 
@@ -183,55 +183,100 @@ const STRIP_H: Record<Furthest, number> = { found: 22, scored: 46, picked: 62, w
 const STRIP_W: Record<Furthest, number> = { found: 1.2, scored: 1.6, picked: 2, written: 2.4, sent: 3.4, held: 3.4 };
 const STRIP_WORD: Record<Furthest, string> = { found: 'found', scored: 'scored', picked: 'picked', written: 'written', sent: 'sent', held: 'waiting on you' };
 
+const hhmm = (iso: string) => new Date(iso).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+
+/** The strip's width in CSS pixels, so lines keep their drawn widths at every size. */
+function useWidth<T extends HTMLElement>() {
+  const ref = useRef<T>(null);
+  const [w, setW] = useState(0);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(([e]) => setW(Math.round(e.contentRect.width)));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return [ref, w] as const;
+}
+
 /**
- * One line per job found today, in time order; taller means it got further.
- * The totals above it are the text alternative; each tall line is a link that names its job.
+ * One line per job found today, in the order found; taller means it got further.
+ * The totals above it are the text alternative. Every line past "found" names its job on
+ * hover and opens it on click; keyboard users get the same links as a list that appears on focus.
  */
-export function CountStrip({ jobs, totals, height = 96, hrefFor }: { jobs: StripJob[]; totals: { label: string; value: number; hot?: boolean }[]; height?: number; hrefFor?: (jobId: string) => string }) {
-  const W = 1000;
+export function CountStrip({
+  jobs,
+  totals,
+  hrefFor,
+  note,
+}: {
+  jobs: StripJob[];
+  totals: { label: string; value: number; hot?: boolean }[];
+  hrefFor: (job: StripJob) => string;
+  note?: ReactNode;
+}) {
+  const [ref, measured] = useWidth<HTMLDivElement>();
+  const W = measured || 1000;
+  const phone = W < 600;
+  const height = phone ? 64 : 96;
   const scale = height / 96;
+  // Lines are drawn for a 1150px strip; narrower strips thin them, never below 60%.
+  const thin = Math.max(0.6, Math.min(1, W / 1150));
   const n = jobs.length;
-  const hours = [...new Set(jobs.map((j) => new Date(j.foundAt).getHours()))];
+  const xOf = (i: number) => (n === 1 ? W / 2 : 2 + (i / (n - 1)) * (W - 6));
+  // Five evenly spaced times, read from the jobs at those positions (lines are spaced by order, not by clock).
+  // A burst of jobs found in the same minute would repeat a time; a repeat is left blank.
+  const ticks = n > 1 ? [0, 0.25, 0.5, 0.75, 1].map((f) => hhmm(jobs[Math.round(f * (n - 1))].foundAt)).map((t, i, xs) => (i && xs[i - 1] === t ? '' : t)) : [];
+  const tall = jobs.filter((j) => j.furthest !== 'found');
   return (
     <section className="t-count" aria-label="Jobs found today">
       <div className="t-count-head">
         {totals.map((t) => (
           <div key={t.label} className={t.hot ? 'hot' : undefined}>
-            <b className="t-num">{t.value}</b>
+            <b className="t-num">{t.value.toLocaleString()}</b>
             {t.label}
           </div>
         ))}
-        <small>One line per job found today. Taller means it got further.</small>
+        <small>{note ?? 'One line per job found today. Taller means it got further.'}</small>
       </div>
-      {n ? (
-        <svg viewBox={`0 0 ${W} ${height}`} width="100%" height={height} preserveAspectRatio="none" aria-hidden="true">
-          {jobs.map((j, i) => {
-            const x = n === 1 ? W / 2 : 2 + (i / (n - 1)) * (W - 6);
-            const h = STRIP_H[j.furthest] * scale;
-            const fill = j.furthest === 'held' ? 'var(--signal-fill)' : j.furthest === 'found' ? 'var(--faint)' : 'var(--ink)';
-            return <rect key={j.jobId} x={x.toFixed(1)} y={(height - h).toFixed(1)} width={STRIP_W[j.furthest]} height={h.toFixed(1)} fill={fill} />;
-          })}
-        </svg>
-      ) : (
-        <p className="t-count-empty">Nothing found yet today.</p>
-      )}
-      {hrefFor ? (
-        <ul className="t-sr">
-          {jobs
-            .filter((j) => j.furthest !== 'found')
-            .map((j) => (
-              <li key={j.jobId}>
-                <a href={hrefFor(j.jobId)}>
-                  {j.title}, {j.company}: {STRIP_WORD[j.furthest]}
+      <div ref={ref}>
+        {n ? (
+          <svg viewBox={`0 0 ${W} ${height}`} width="100%" height={height} preserveAspectRatio="none" aria-hidden="true">
+            {jobs.map((j, i) => {
+              const h = STRIP_H[j.furthest] * scale;
+              const w = STRIP_W[j.furthest] * thin;
+              const fill = j.furthest === 'held' ? 'var(--signal-fill)' : j.furthest === 'found' ? 'var(--faint)' : 'var(--ink)';
+              const rect = <rect x={(xOf(i) - w / 2).toFixed(2)} y={(height - h).toFixed(1)} width={w.toFixed(2)} height={h.toFixed(1)} fill={fill} />;
+              if (j.furthest === 'found') return <g key={j.jobId}>{rect}</g>;
+              // A wider, invisible hit area so a 2px line can still be pointed at.
+              return (
+                <a key={j.jobId} href={hrefFor(j)} tabIndex={-1} className="t-count-line">
+                  <title>{`${j.title}, ${j.company}: ${STRIP_WORD[j.furthest]}, found ${hhmm(j.foundAt)}`}</title>
+                  <rect x={(xOf(i) - 4).toFixed(2)} y={0} width={8} height={height} fill="transparent" />
+                  {rect}
                 </a>
-              </li>
-            ))}
+              );
+            })}
+          </svg>
+        ) : (
+          <p className="t-count-empty">Nothing found yet today.</p>
+        )}
+      </div>
+      {tall.length ? (
+        <ul className="t-count-list" aria-label="Jobs that got past found">
+          {tall.map((j) => (
+            <li key={j.jobId}>
+              <a href={hrefFor(j)}>
+                {j.title}, {j.company}: {STRIP_WORD[j.furthest]}
+              </a>
+            </li>
+          ))}
         </ul>
       ) : null}
-      {hours.length > 1 ? (
-        <div className="t-count-axis t-num" aria-hidden="true">
-          {hours.map((h) => (
-            <span key={h}>{String(h).padStart(2, '0')}:00</span>
+      {ticks.length ? (
+        <div className="t-count-axis t-fig" aria-hidden="true">
+          {ticks.map((t, i) => (
+            <span key={i}>{t}</span>
           ))}
         </div>
       ) : null}

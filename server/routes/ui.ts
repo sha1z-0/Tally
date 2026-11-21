@@ -15,6 +15,7 @@ import { secretHint } from '../security/vault.ts';
 import { smtpSettings } from '../services/mailer.ts';
 import { loadProfile } from '../services/profileStore.ts';
 import { body, json } from './util.ts';
+import { needsYouQueue } from './today.ts';
 
 /**
  * UI-only read models and the onboarding state (A10). These sit beside the v1
@@ -167,6 +168,8 @@ export async function uiRoutes(app: FastifyInstance) {
           "SELECT COUNT(*) AS n FROM inbox_messages WHERE COALESCE(json_extract(data, '$.done'), 0) = 0 AND (class IN ('interview_invite', 'assessment', 'offer', 'recruiter_question') OR COALESCE(json_extract(data, '$.needsReview'), 0) = 1)",
         ),
         drafts: count("SELECT COUNT(*) AS n FROM applications WHERE status = 'draft'"),
+        // Everything on Today's needs-you queue (replies, questions, forms handed back, drafts to approve).
+        today: needsYouQueue().length,
       },
       onboarding: { done: ob.done, firstRun: ob.firstRun, ready: ob.ready, total: ob.total },
     };

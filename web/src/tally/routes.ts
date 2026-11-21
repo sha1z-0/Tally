@@ -40,7 +40,7 @@ export const PHONE_TABS: TabId[] = ['today', 'applications', 'campaigns', 'inbox
 /** Interim sub-pages per tab. The first is the default. */
 export const SUBS: Record<TabId, { id: PageId; label: string }[]> = {
   today: [
-    { id: 'overview', label: 'Overview' },
+    { id: 'overview', label: 'Today' },
     { id: 'questions', label: 'Questions' },
   ],
   applications: [
