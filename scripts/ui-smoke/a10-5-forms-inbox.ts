@@ -116,10 +116,9 @@ export default async function formsInbox(t: UiSmoke) {
     await noFallback(page, 'Inbox');
     const n = await page.locator('[data-testid="inbox-message"]').count();
     assert(n >= 4, `expected 4 planted messages, saw ${n}`);
-    const interview = page.locator('[data-testid="inbox-message"]', { hasText: 'a call with the platform team' });
-    await interview.locator(`a[href="#/pipeline?job=${p!.jobId}"]`).waitFor();
+    await page.locator('[data-testid="inbox-message"]', { hasText: 'a call with the platform team' }).waitFor();
     await page.waitForSelector('text=Held for review');
-    await page.waitForSelector('text=Reply drafted');
+    await page.waitForSelector('text=A reply is drafted');
     await shot('inbox-desktop');
     await shot('inbox-phone', phone);
     await page.setViewportSize(desk);
@@ -131,26 +130,27 @@ export default async function formsInbox(t: UiSmoke) {
     await page.waitForSelector('text=My notice period is four weeks.');
     await shot('inbox-message-desktop');
     await page.goto(`${t.base}/#/inbox?message=${p!.messageIds.interview}`);
-    await page.waitForSelector(`.drawer a[href="#/learning?plan=${p!.planId}"], a[href="#/learning?plan=${p!.planId}"]`, { timeout: 10_000 });
+    await page.waitForSelector(`.t-panel a[href="#/inbox?sub=learning&plan=${p!.planId}"]`, { timeout: 10_000 });
+    await page.waitForSelector(`.t-panel a[href="#/applications?job=${p!.jobId}&tab=history"]`);
   });
 
   await t.step('Done clears the reply from the badge; Mark as new brings it back', async () => {
     const before = (await apiGet<{ counts: { inbox: number } }>(page, '/api/shell')).counts.inbox;
     assert(before >= 3, `the badge should count the interview, the question and the held message (saw ${before})`);
-    await page.goto(`${t.base}/#/inbox`);
-    const row = page.locator('[data-testid="inbox-message"]', { hasText: 'a call with the platform team' });
-    await row.getByRole('button', { name: 'Done' }).click();
+    await page.goto(`${t.base}/#/inbox?message=${p!.messageIds.interview}`);
+    const pane = page.locator('.t-panel');
+    await pane.getByRole('button', { name: 'Mark as handled' }).click();
     const dropped = await waitFor(async () => (await apiGet<{ counts: { inbox: number } }>(page, '/api/shell')).counts.inbox === before - 1);
     assert(dropped, 'marking done did not lower the inbox badge');
     const m = await apiGet<{ message: { done?: boolean; handled: boolean } }>(page, `/api/inbox/messages/${p!.messageIds.interview}`);
     assert(m.message.done === true && m.message.handled === true, 'done must not touch the pipeline-owned handled flag');
-    await row.getByRole('button', { name: 'Mark as new' }).click();
+    await pane.getByRole('button', { name: 'Mark as new' }).click();
     assert(await waitFor(async () => (await apiGet<{ counts: { inbox: number } }>(page, '/api/shell')).counts.inbox === before), 'Mark as new did not restore the badge');
   });
 
   await t.step('the alert deep link /inbox/<id> opens that message', async () => {
     await page.goto(`${t.base}/inbox/${p!.messageIds.interview}`);
-    await page.waitForSelector('text=Why it was filed this way', { timeout: 10_000 });
+    await page.waitForSelector('text=Why it was sorted this way', { timeout: 10_000 });
     assert(page.url().includes(`#/inbox?message=${p!.messageIds.interview}`), `deep link landed on ${page.url()}`);
   });
 
@@ -168,7 +168,7 @@ export default async function formsInbox(t: UiSmoke) {
   await t.step('the plan deep link /learning/plans/<id> opens the plan', async () => {
     await page.goto(`${t.base}/learning/plans/${p!.planId}`);
     await page.waitForSelector('text=Day 1: Terraform modules and state', { timeout: 10_000 });
-    assert(page.url().includes(`#/learning?plan=${p!.planId}`), `deep link landed on ${page.url()}`);
+    assert(page.url().includes(`plan=${p!.planId}`) && page.url().includes('sub=learning'), `deep link landed on ${page.url()}`);
   });
 
   await t.step('Add queues a gap skill through /api/learning/list/queue', async () => {
@@ -181,18 +181,18 @@ export default async function formsInbox(t: UiSmoke) {
   });
 
   // ── The job timeline's Form section reads the real run ──────────────
-  await t.step('the job timeline shows the form run with its field log', async () => {
-    await page.goto(`${t.base}/#/pipeline?job=${p!.jobId}`);
-    await page.waitForSelector('[data-testid="timeline"] >> text=Every field verified', { timeout: 15_000 });
-    await page.waitForSelector('[data-testid="timeline"] >> text=Will you require sponsorship?');
+  await t.step("the job panel's Form tab shows the form run with its field log", async () => {
+    await page.goto(`${t.base}/#/pipeline?job=${p!.jobId}&tab=form`);
+    await page.waitForSelector('.t-panel >> text=Every field verified', { timeout: 15_000 });
+    await page.waitForSelector('.t-panel >> text=Will you require sponsorship?');
   });
 
   // ── Settings: the mailbox card reads the real settings shape ────────
   await t.step('Settings shows the mailbox card on the real settings route', async () => {
-    await page.goto(`${t.base}/#/settings`);
+    await page.goto(`${t.base}/#/settings?tab=email`);
     await page.waitForSelector('text=Reading replies (IMAP)', { timeout: 10_000 });
     await page.waitForSelector('text=Check this mailbox');
-    const card = await page.locator('section.card', { hasText: 'Reading replies (IMAP)' }).first().innerText();
+    const card = await page.locator('section', { hasText: 'Reading replies (IMAP)' }).first().innerText();
     assert(!NOT_IN_BUILD.test(card), 'the mailbox card still shows the "not in this build" state');
   });
 }

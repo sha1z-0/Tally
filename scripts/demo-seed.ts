@@ -47,12 +47,8 @@ for (const id of prior.usage) run('DELETE FROM ai_usage WHERE id = ?', id);
 if (prior.campaign) run('DELETE FROM campaigns WHERE id = ?', prior.campaign);
 
 // ── A paused campaign ────────────────────────────────────────────────
-let tz = 'UTC';
-try {
-  tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
-} catch {
-  /* keep UTC */
-}
+// UTC, so pictures taken from the demo never show the machine's own time zone.
+const tz = 'UTC';
 const campaign = createCampaign({
   name: 'Frontend roles',
   config: { ...defaultMatchConfig(null), activeHours: { tz, start: '09:00', end: '18:00' }, budgetUsd: 20, dryRunDays: 2, minScore: 60 },

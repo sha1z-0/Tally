@@ -68,7 +68,7 @@ function Stopped({ shell, data }: { shell: Shell; data: TodayData }) {
     fix = shell.stopFile ? (
       <span className="t-banner-note">Delete data/STOP to clear it.</span>
     ) : (
-      <Btn size="sm" busy={clear.isPending} onClick={() => clear.mutate()}>
+      <Btn size="sm" busy={clear.isPending} onClick={() => clear.mutate()} data-testid="kill-clear">
         Clear the stop
       </Btn>
     );
@@ -362,7 +362,7 @@ export default function Today() {
   const month = new Date().toLocaleDateString(undefined, { month: 'long' });
 
   return (
-    <div className="t-today">
+    <div className="t-today" data-testid="today">
       <header className="t-today-top">
         <div>
           <h1>Today</h1>

@@ -9,7 +9,7 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-8a6514.svg)
 ![Runs locally](https://img.shields.io/badge/runs-on%20your%20machine-3f5226.svg)
 
-![Bureau: the overview, the pipeline in night mode and the phone view](design/shots/hero.png)
+![The Today screen, Applications in dark mode, and Today on a phone](design/shots/hero.png)
 
 <sub>Every screen above shows demo data: a made-up candidate applying to made-up companies.</sub>
 
@@ -65,8 +65,8 @@ Open an issue or a pull request. Please keep the line above: nothing that fabric
 
 | | |
 |---|---|
-| ![Pipeline](design/shots/overhaul/after-pipeline-1280-light.png) **Pipeline**: every job a campaign touched, from found to sent, and why. | ![Studio](design/shots/overhaul/after-studio-1280-light.png) **Studio**: read and edit any letter, CV or answer, with its fact check. |
-| ![New campaign](design/shots/overhaul/final-campaign-new-1280-light.png) **Campaigns**: roles, places, pay floor, stretch level, daily cap, hours and budget. | ![Night mode](design/shots/overhaul/final-overview-1280-dark.png) **Night mode**, and it works on a phone as an installable app. |
+| ![Applications](design/shots/tally/applications-letter-1440-light.png) **Applications**: every job that passed the checks, how far it got, and why. Open one to read, edit and approve its letter and CV. | ![Inbox](design/shots/tally/inbox-1440-light.png) **Inbox**: replies sorted and linked to their application, never answered for you. |
+| ![Campaigns](design/shots/tally/campaigns-1440-light.png) **Campaigns**: roles, places, stretch level, daily cap, hours and budget, and what each campaign has done. | ![Dark mode](design/shots/tally/today-1440-dark.png) **Dark mode**, and it works on a phone as an installable app. |
 
 ## Quick start (Windows)
 

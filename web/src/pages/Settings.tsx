@@ -3,7 +3,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Bell, Cpu, Download, Inbox as InboxIcon, KeyRound, Lock, Mail, Power, Radar, ShieldCheck, Timer, Trash2 } from 'lucide-react';
 import { api, del, optional, post, put, type AutopilotSettings, type InboxSettings, type InboxStatus, type NotifyState, type ScoutHealth } from '../api';
 import { Btn, Field, Modal, Switch, ago, useToast } from '../ui';
-import { PageHead } from '../kit';
 import { APP_NAME } from '../brand';
 
 export interface SettingsData {
@@ -46,33 +45,6 @@ const TASK_LABEL: Record<string, [string, string]> = {
 
 export function useSettings() {
   return useQuery({ queryKey: ['settings'], queryFn: () => api<SettingsData>('/api/settings') });
-}
-
-export default function SettingsPage() {
-  const { data } = useSettings();
-  const usage = useQuery({ queryKey: ['usage'], queryFn: () => api<{ month: number; byTask: { task: string; model: string; calls: number; cost: number; searches: number }[] }>('/api/usage') });
-  if (!data) return <div className="skeleton" style={{ height: 300 }} />;
-  return (
-    <>
-      <PageHead title="Settings" lede="Keys, models, the autopilot, notifications and the mailbox. Every secret here is encrypted on this computer and never sent back to the browser." />
-      <div className="split">
-        <div className="grid">
-          <ApiKeyCard />
-          <ModelsCard data={data} usage={usage.data} />
-          <AutopilotCard />
-          <NotificationsCard />
-        </div>
-        <div className="grid">
-          <AutostartCard data={data} />
-          <SmtpCard />
-          <ImapCard />
-          <SidecarCard />
-          <SecurityCard data={data} />
-          <DataCard />
-        </div>
-      </div>
-    </>
-  );
 }
 
 function useSaved() {

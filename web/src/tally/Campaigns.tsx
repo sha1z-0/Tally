@@ -201,7 +201,7 @@ function Detail({ id, tab }: { id: string; tab: CampTab }) {
       <header className="t-camp-head">
         <div>
           <h1>{c.name}</h1>
-          <p>
+          <p data-testid="campaign-state" className={on ? 'on' : 'off'}>
             <i className={`t-sq ${on ? '' : 'off'}`} aria-hidden="true" />
             {headline(c)}
           </p>
@@ -222,11 +222,11 @@ function Detail({ id, tab }: { id: string; tab: CampTab }) {
               Start
             </Btn>
           ) : c.status === 'active' ? (
-            <Btn busy={action.isPending} onClick={() => action.mutate({ id: c.id, action: 'pause' })}>
+            <Btn busy={action.isPending} onClick={() => action.mutate({ id: c.id, action: 'pause' })} data-testid="campaign-pause">
               Pause
             </Btn>
           ) : c.status === 'paused' ? (
-            <Btn variant="primary" busy={action.isPending} onClick={() => action.mutate({ id: c.id, action: 'resume' })}>
+            <Btn variant="primary" busy={action.isPending} onClick={() => action.mutate({ id: c.id, action: 'resume' })} data-testid="campaign-resume">
               Resume
             </Btn>
           ) : null}

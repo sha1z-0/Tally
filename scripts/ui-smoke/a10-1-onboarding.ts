@@ -92,7 +92,7 @@ export default async function onboarding(t: UiSmoke) {
 
   await t.step('progress survives a reload', async () => {
     await page.goto(`${t.base}/#/overview`);
-    await page.waitForSelector('[data-testid="campaign-band"]');
+    await page.waitForSelector('[data-testid="today"]');
     assert(!/#\/welcome/.test(page.url()), 'the wizard opened again after setup was done');
   });
 

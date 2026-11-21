@@ -40,8 +40,8 @@ export default async function kill(t: UiSmoke) {
   });
 
   await t.step('clearing it leaves campaigns paused until resumed', async () => {
-    await page.goto(`${t.base}/#/campaigns`);
-    await page.click('button:has-text("Clear the kill switch")');
+    await page.goto(`${t.base}/#/today`);
+    await page.click('[data-testid="kill-clear"]');
     const ok = await waitFor(async () => (await apiGet<{ kill: unknown }>(page, '/api/kill')).kill === null);
     assert(ok, 'the kill flag was not cleared');
     const c = await apiGet<{ campaigns: { status: string }[] }>(page, '/api/campaigns');

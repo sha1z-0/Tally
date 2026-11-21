@@ -40,17 +40,19 @@ export default async function campaign(t: UiSmoke) {
     assert(ok, 'the campaign did not start in dry run with the chosen settings');
   });
 
-  await t.step('the sash runs across the campaigns page while live', async () => {
-    await page.goto(`${t.base}/#/campaigns`);
-    await page.waitForSelector('[data-testid="campaign-band"].on', { timeout: 10_000 });
-    const line = (await page.textContent('[data-testid="status-line"]')) ?? '';
-    assert(/Rehearsing|Applying/.test(line), `unexpected status line: ${line}`);
+  await t.step('the open campaign says it is rehearsing while live', async () => {
+    const l = await apiGet<{ campaigns: (Camp & { id: string })[] }>(page, '/api/campaigns');
+    const c = l.campaigns.find((x) => x.name === NAME)!;
+    await page.goto(`${t.base}/#/campaigns?id=${c.id}`);
+    await page.waitForSelector('[data-testid="campaign-state"].on', { timeout: 10_000 });
+    const line = (await page.textContent('[data-testid="campaign-state"]')) ?? '';
+    assert(/Rehearsing|Running/.test(line), `unexpected status line: ${line}`);
   });
 
-  await t.step('pause takes the sash down', async () => {
-    await page.click('[data-testid="campaign-band"] button:has-text("Pause")');
-    await page.waitForSelector('[data-testid="campaign-band"]:not(.on)', { timeout: 10_000 });
-    await page.click('[data-testid="campaign-band"] button:has-text("Resume")');
-    await page.waitForSelector('[data-testid="campaign-band"].on', { timeout: 10_000 });
+  await t.step('pause and resume change its state', async () => {
+    await page.click('[data-testid="campaign-pause"]');
+    await page.waitForSelector('[data-testid="campaign-state"].off', { timeout: 10_000 });
+    await page.click('[data-testid="campaign-resume"]');
+    await page.waitForSelector('[data-testid="campaign-state"].on', { timeout: 10_000 });
   });
 }
