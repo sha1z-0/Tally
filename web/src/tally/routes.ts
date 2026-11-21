@@ -59,7 +59,7 @@ export const SUBS: Record<TabId, { id: PageId; label: string }[]> = {
   ],
   profile: [
     { id: 'profile', label: 'Profile' },
-    { id: 'learning', label: 'Skills' },
+    { id: 'learning', label: 'Weekly gaps' },
   ],
   settings: [
     { id: 'settings', label: 'Settings' },

@@ -237,7 +237,8 @@ body {
 }
 
 /* Older page headings, brought onto the Tally scale. */
-.t-main .page-head h1 {
+.t-main .page-head h1,
+.t-solo-main .page-head h1 {
   font-size: 28px;
   font-weight: 700;
   letter-spacing: -0.03em;
@@ -246,6 +247,39 @@ body {
 
 .t-main .page-head p {
   color: var(--ink-3);
+}
+
+/* The setup wizard: full screen, no rail. */
+.t-solo-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px 40px 0;
+}
+
+.t-solo-top .t-brand {
+  padding: 0;
+}
+
+.t-solo-top .t-foot-links {
+  margin: 0;
+}
+
+.t-solo-main {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 26px 40px 48px;
+}
+
+@media (max-width: 719px) {
+  .t-solo-top {
+    padding: 14px 16px 0;
+  }
+
+  .t-solo-main {
+    padding: 16px 16px 28px;
+  }
 }
 
 /* ── Phone ──────────────────────────────────────────────────────────── */

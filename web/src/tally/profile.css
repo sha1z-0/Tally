@@ -1,0 +1,235 @@
+/* Profile. Values from design/renders/round2/profile.html. */
+
+.t-profile h1 {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  margin: 0;
+}
+
+.t-profile h2 {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 0 0 10px;
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+}
+
+.t-profile h2 span {
+  font-weight: 400;
+  color: var(--ink-3);
+  font-size: 13.5px;
+}
+
+.t-profile-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.t-profile-top p {
+  color: var(--ink-3);
+  margin: 5px 0 0;
+  max-width: 70ch;
+}
+
+.t-profile-body {
+  padding-top: 4px;
+}
+
+.t-narrow {
+  max-width: 860px;
+  margin-top: 18px;
+}
+
+.t-lock {
+  margin-top: 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.t-lock b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.t-addfact {
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr) auto;
+  gap: 8px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.t-profile-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 330px;
+  margin-top: 24px;
+}
+
+.t-profile-cols > section {
+  min-width: 0;
+}
+
+.t-profile-cols > aside {
+  border-left: 1px solid var(--line);
+  padding-left: 28px;
+  margin-left: 28px;
+  min-width: 0;
+}
+
+.t-profile-cols > aside h2 {
+  margin-top: 28px;
+}
+
+.t-profile-cols > aside h2:first-child {
+  margin-top: 0;
+}
+
+.t-group + .t-group {
+  margin-top: 26px;
+}
+
+.t-facts {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border-top: 1px solid var(--line-strong);
+}
+
+.t-facts li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 118px 70px;
+  gap: 16px;
+  align-items: baseline;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14.5px;
+  line-height: 1.45;
+}
+
+.t-facts li.off {
+  color: var(--ink-3);
+}
+
+.t-facts small {
+  color: var(--ink-3);
+  font-size: 13px;
+}
+
+.t-facts .t-textbtn {
+  justify-self: end;
+  color: var(--ink-3);
+}
+
+.t-facts a {
+  color: var(--ink-3);
+  font-size: 13px;
+}
+
+.t-file {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 0;
+  border-top: 1px solid var(--line-strong);
+  border-bottom: 1px solid var(--line);
+}
+
+.t-file b {
+  font-weight: 600;
+  display: block;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.t-file small {
+  color: var(--ink-3);
+  font-size: 13px;
+}
+
+.t-doc-icon {
+  width: 30px;
+  height: 38px;
+  border: 1px solid var(--line-strong);
+  border-radius: 2px;
+  position: relative;
+  flex: none;
+}
+
+.t-doc-icon::after {
+  content: '';
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  top: 9px;
+  height: 1.5px;
+  background: var(--faint);
+  box-shadow:
+    0 4.5px 0 var(--faint),
+    0 9px 0 var(--faint),
+    0 13.5px 0 var(--faint);
+}
+
+.t-cv-upload {
+  margin: 12px 0 0;
+  font-size: 13.5px;
+}
+
+.t-skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.t-skills .t-tag {
+  font-weight: 500;
+  color: var(--ink);
+  font-size: 13px;
+}
+
+@media (max-width: 1023px) {
+  .t-profile-cols {
+    display: block;
+  }
+
+  .t-profile-cols > aside {
+    border-left: 0;
+    padding-left: 0;
+    margin: 32px 0 0;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+  }
+}
+
+@media (max-width: 719px) {
+  .t-lock {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .t-addfact {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .t-facts li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px 12px;
+  }
+
+  .t-facts small {
+    grid-row: 2;
+  }
+}

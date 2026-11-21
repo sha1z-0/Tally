@@ -28,7 +28,7 @@ function Badge({ n, hot }: { n: number; hot?: boolean }) {
 }
 
 /** Tabs whose first screen is the new design. */
-const BUILT: TabId[] = ['today', 'campaigns', 'inbox'];
+const BUILT: TabId[] = ['today', 'campaigns', 'inbox', 'profile', 'settings'];
 
 const countFor =(tab: TabId, c: ShellCounts) => (tab === 'today' ? c.today : tab === 'campaigns' ? c.campaigns : tab === 'inbox' ? c.inbox : 0);
 
@@ -57,6 +57,22 @@ export function Shell({
 }) {
   const state = runState(shell);
   const subs = tab === 'welcome' ? [] : SUBS[tab];
+  // The setup wizard is its own full-screen flow: the logo and a way out, nothing else.
+  if (tab === 'welcome')
+    return (
+      <div className="t-solo">
+        <header className="t-solo-top">
+          <a className="t-brand" href="#/today" aria-label={`${APP_NAME}, Today`}>
+            <Logo />
+            {APP_NAME}
+          </a>
+          <div className="t-foot-links">{footLinks}</div>
+        </header>
+        <main className="t-solo-main" id="main">
+          {children}
+        </main>
+      </div>
+    );
   return (
     <div className="t-app">
       <a className="t-skip btn" href="#main">

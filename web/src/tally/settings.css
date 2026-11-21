@@ -1,0 +1,148 @@
+/* Settings. Values from design/renders/round2/settings.html and its .form layout. */
+
+.t-settings {
+  max-width: 1120px;
+}
+
+.t-settings h1 {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  margin: 0;
+}
+
+.t-settings-top {
+  margin-bottom: 20px;
+}
+
+.t-settings-top p {
+  color: var(--ink-3);
+  margin: 5px 0 0;
+}
+
+.t-form {
+  margin-top: 8px;
+}
+
+/*
+  Every section, new wrapper or older card, becomes the same two columns: the heading and its
+  buttons on the left, the controls on the right, a hairline between sections. No boxes.
+*/
+.t-form > section,
+.t-form > div > section {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  column-gap: 32px;
+  /* No row gap: the heading spans many implicit rows, and gaps between empty rows would add up. */
+  row-gap: 0;
+  align-items: start;
+  padding: 22px 0;
+  margin: 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.t-form > section > *,
+.t-form > div > section > * {
+  grid-column: 2;
+  min-width: 0;
+}
+
+.t-form > section > :first-child,
+.t-form > div > section > :first-child {
+  grid-column: 1;
+  grid-row: 1 / span 40;
+}
+
+.t-form > section > :nth-child(n + 3),
+.t-form > div > section > :nth-child(n + 3) {
+  margin-top: 12px;
+}
+
+.t-form .card-head {
+  border: 0;
+  min-height: 0;
+}
+
+/* The left column: heading, then its badge or Save button underneath. */
+.t-form section > :first-child {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 !important;
+  padding: 0;
+  border: 0;
+}
+
+.t-form section > :first-child > svg {
+  display: none;
+}
+
+.t-form section > :first-child .spacer {
+  display: none;
+}
+
+.t-form section h2,
+.t-form section .section-title {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+
+/* Blocks inside a card lose their own padding; the card itself keeps the section's. */
+.t-form section .card-pad,
+.t-form section .card-head {
+  padding: 0;
+}
+
+.t-form section .card-pad {
+  border-top: 0 !important;
+}
+
+/* Text and tables inside the older cards, brought onto the scale. */
+.t-form p.muted,
+.t-form .muted {
+  color: var(--ink-3);
+}
+
+.t-form .table th:first-child,
+.t-form .table td:first-child {
+  padding-left: 0;
+}
+
+.t-form .form-grid {
+  gap: 16px;
+}
+
+@media (max-width: 1023px) {
+  .t-form > section,
+  .t-form > div > section {
+    grid-template-columns: 180px minmax(0, 1fr);
+    column-gap: 24px;
+  }
+}
+
+@media (max-width: 719px) {
+  .t-form > section,
+  .t-form > div > section {
+    display: block;
+  }
+
+  .t-form section > :first-child {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px !important;
+  }
+
+  .t-form section > * + * {
+    margin-top: 12px;
+  }
+}

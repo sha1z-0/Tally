@@ -97,15 +97,15 @@ function Panel({ bare, icon, title, badge, children }: { bare?: boolean; icon: R
         {children}
       </div>
     );
+  // Tally form section: the heading on the left, the controls on the right, hairlines between.
+  void icon;
   return (
-    <section className="card card-pad">
-      <div className="row" style={{ marginBottom: 'var(--s-3)' }}>
-        {icon}
-        <h2 className="section-title">{title}</h2>
-        <span className="spacer" />
-        {badge}
-      </div>
-      {children}
+    <section className="t-form-sec">
+      <header>
+        <h2>{title}</h2>
+        {badge ? <div className="t-form-badge">{badge}</div> : null}
+      </header>
+      <div className="t-form-ctl">{children}</div>
     </section>
   );
 }
@@ -154,7 +154,7 @@ export function ApiKeyCard({ bare }: { bare?: boolean }) {
   );
 }
 
-function ModelsCard({ data, usage }: { data: SettingsData; usage?: { month: number; byTask: { task: string; model: string; calls: number; cost: number; searches: number }[] } }) {
+export function ModelsCard({ data, usage }: { data: SettingsData; usage?: { month: number; byTask: { task: string; model: string; calls: number; cost: number; searches: number }[] } }) {
   const [models, setModels] = useState<Record<string, string>>(data.ai.models);
   const [budget, setBudget] = useState(data.ai.monthlyBudgetUsd);
   const [showAll, setShowAll] = useState(false);
@@ -246,7 +246,7 @@ function ModelsCard({ data, usage }: { data: SettingsData; usage?: { month: numb
 
 const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
-function AutopilotCard() {
+export function AutopilotCard() {
   const { data } = useQuery({ queryKey: ['campaigns', 'settings'], queryFn: () => api<AutopilotSettings>('/api/campaigns/settings') });
   const [s, setS] = useState<AutopilotSettings | null>(null);
   const { done, toast } = useSaved();
@@ -422,7 +422,7 @@ export function TelegramCard({ bare }: { bare?: boolean }) {
   );
 }
 
-function NotificationsCard() {
+export function NotificationsCard() {
   const { data } = useNotify();
   const qc = useQueryClient();
   const toast = useToast();
@@ -501,7 +501,7 @@ function NotificationsCard() {
   );
 }
 
-function AutostartCard({ data }: { data: SettingsData }) {
+export function AutostartCard({ data }: { data: SettingsData }) {
   const { done, toast } = useSaved();
   const m = useMutation({
     mutationFn: (enabled: boolean) => put<{ enabled: boolean }>('/api/settings/autostart', { enabled }),
@@ -748,7 +748,7 @@ export function ImapCard({ bare }: { bare?: boolean }) {
   );
 }
 
-function SidecarCard() {
+export function SidecarCard() {
   const { data } = useQuery({ queryKey: ['scout', 'health'], queryFn: () => optional<ScoutHealth>('/api/scout/health') });
   const j = data?.jobspy;
   return (
@@ -783,7 +783,7 @@ function SidecarCard() {
   );
 }
 
-function SecurityCard({ data }: { data: SettingsData }) {
+export function SecurityCard({ data }: { data: SettingsData }) {
   const [pass, setPass] = useState('');
   const [confirmPass, setConfirmPass] = useState('');
   const [current, setCurrent] = useState('');
@@ -844,7 +844,7 @@ function SecurityCard({ data }: { data: SettingsData }) {
   );
 }
 
-function DataCard() {
+export function DataCard() {
   const [wipe, setWipe] = useState<null | 'jobs' | 'everything'>(null);
   const [typed, setTyped] = useState('');
   const toast = useToast();

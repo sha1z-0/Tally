@@ -9,7 +9,7 @@ import { AnswerBankEditor, GithubPreview, LearningListEditor, LinksEditor, Voice
 
 const CATS = Object.keys(CATEGORY_LABEL) as Category[];
 
-function ProfileBasics() {
+export function ProfileBasics() {
   const toast = useToast();
   const qc = useQueryClient();
   const { data, isLoading } = useQuery({ queryKey: ['profile'], queryFn: () => api<{ profile: Profile | null; documents: { id: string; filename: string; created_at: string }[] }>('/api/profile') });
@@ -331,7 +331,7 @@ function PortfolioCard({ profile }: { profile: Profile }) {
 
 type ProfileTab = 'basics' | 'facts' | 'voice' | 'answers' | 'links' | 'learning';
 
-const SOURCE_LABEL: Record<ProfileFact['source'], string> = { cv: 'Your CV', github: 'GitHub', portfolio: 'Portfolio', manual: 'Added by you', linkedin: 'LinkedIn export' };
+export const SOURCE_LABEL: Record<ProfileFact['source'], string> = { cv: 'Your CV', github: 'GitHub', portfolio: 'Portfolio', manual: 'Added by you', linkedin: 'LinkedIn export' };
 
 interface SyncLast {
   startedAt: string;
