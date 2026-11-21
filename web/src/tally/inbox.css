@@ -1,0 +1,303 @@
+/* Inbox. Values from design/renders/round2/inbox.html. */
+
+.t-inbox h1 {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  margin: 0;
+}
+
+.t-inbox-list h2 {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 0 0 10px;
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.t-inbox-list > header p {
+  color: var(--ink-3);
+  margin: 5px 0 20px;
+}
+
+.t-dim {
+  color: var(--ink-3);
+  font-weight: 400;
+}
+
+.t-pad {
+  margin-top: 20px;
+}
+
+.t-conn {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+  font-size: 13.5px;
+  color: var(--ink-3);
+}
+
+.t-conn > span:first-child {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.t-conn .t-sq {
+  flex: none;
+  transform: translateY(-1px);
+}
+
+.t-hot {
+  color: var(--fail);
+}
+
+.t-inbox-filter {
+  margin-top: 14px;
+}
+
+.t-inbox-filter .select {
+  width: auto;
+  min-width: 220px;
+  height: 32px;
+  min-height: 32px;
+  padding-top: 0;
+  padding-bottom: 0;
+  line-height: 30px;
+  font-size: 13.5px;
+}
+
+.t-msgs {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 0;
+  border-top: 1px solid var(--line-strong);
+}
+
+.t-msgs li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 3px 16px;
+  padding: 12px;
+  border-bottom: 1px solid var(--line);
+  position: relative;
+}
+
+.t-msgs li:hover,
+.t-msgs li[aria-current='true'] {
+  background: var(--fill);
+}
+
+.t-msgs li[aria-current='true'] {
+  box-shadow: inset 2px 0 0 var(--line-strong);
+}
+
+.t-msgs a,
+.t-msgs b {
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.t-msgs li.read a,
+.t-msgs li.read b {
+  font-weight: 500;
+}
+
+.t-msgs a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.t-msgs a:focus-visible {
+  outline: none;
+}
+
+.t-msgs a:focus-visible::after {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+
+.t-msgs time {
+  color: var(--ink-3);
+  font-size: 13px;
+  justify-self: end;
+  white-space: nowrap;
+}
+
+.t-msgs p {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.t-msgs li.read p {
+  color: var(--ink-3);
+}
+
+.t-for {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 13px;
+  color: var(--ink-3);
+  margin-top: 3px;
+  min-width: 0;
+}
+
+.t-for span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.t-follow section {
+  margin-top: 26px;
+}
+
+/* The reading pane, 560px beside the list. */
+.t-inbox.has-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 560px;
+  margin: 0 -40px -48px 0;
+}
+
+.t-inbox.has-panel .t-inbox-list {
+  padding: 0 32px 48px 0;
+  min-width: 0;
+}
+
+.t-inbox.has-panel .t-panel {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
+}
+
+.t-main:has(.t-inbox.has-panel) {
+  max-width: none;
+}
+
+.t-verdict-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  align-items: baseline;
+  margin-top: 18px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+
+.t-verdict-row p {
+  margin: 0;
+  color: var(--ink-2);
+}
+
+.t-warn {
+  margin: 16px 0 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+
+.t-warn .t-tag {
+  margin-right: 6px;
+}
+
+.t-msg-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 16px;
+}
+
+.t-conn .t-msg-acts {
+  margin-top: 0;
+  flex-wrap: nowrap;
+}
+
+.t-conn .t-all {
+  margin-top: 0;
+}
+
+.t-mail {
+  white-space: pre-wrap;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+.t-fix {
+  display: grid;
+  gap: 10px;
+}
+
+.t-fix label {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+@media (max-width: 1279px) {
+  .t-inbox.has-panel {
+    display: block;
+    margin: 0;
+  }
+
+  .t-inbox.has-panel .t-inbox-list {
+    padding: 0;
+  }
+
+  .t-inbox.has-panel .t-panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(560px, 100%);
+    height: auto;
+    z-index: 40;
+  }
+
+  .t-inbox.has-panel::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 39;
+    background: color-mix(in oklab, var(--ground) 70%, transparent);
+  }
+}
+
+@media (max-width: 719px) {
+  .t-conn {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .t-msgs li {
+    padding: 12px 0;
+  }
+
+  .t-msgs li[aria-current='true'] {
+    box-shadow: none;
+  }
+
+  .t-inbox-filter .select {
+    width: 100%;
+  }
+}

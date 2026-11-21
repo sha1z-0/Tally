@@ -27,7 +27,10 @@ function Badge({ n, hot }: { n: number; hot?: boolean }) {
   return <span className={`t-count-badge t-num ${hot ? 'hot' : ''}`}>{n}</span>;
 }
 
-const countFor = (tab: TabId, c: ShellCounts) => (tab === 'today' ? c.today : tab === 'campaigns' ? c.campaigns : tab === 'inbox' ? c.inbox : 0);
+/** Tabs whose first screen is the new design. */
+const BUILT: TabId[] = ['today', 'campaigns', 'inbox'];
+
+const countFor =(tab: TabId, c: ShellCounts) => (tab === 'today' ? c.today : tab === 'campaigns' ? c.campaigns : tab === 'inbox' ? c.inbox : 0);
 
 /**
  * The frame around every screen: a text-only rail on a desk; a top bar and a five-tab
@@ -105,8 +108,8 @@ export function Shell({
 
       <main className="t-main" id="main">
         {banner}
-        {/* Today is built: its old Questions page is reached from the queue, not a sub-tab. */}
-        {subs.length > 1 && tab !== 'today' ? (
+        {/* A tab whose new screen is built carries its own tabs; the old pages it still hosts show these, so there is a way back. */}
+        {subs.length > 1 && !(BUILT.includes(tab as TabId) && page === subs[0].id) ? (
           <nav className="t-subnav" aria-label="In this tab">
             {subs.map((s) => (
               <a key={s.id} href={subHref(tab as TabId, s.id)} aria-current={s.id === page ? 'page' : undefined}>

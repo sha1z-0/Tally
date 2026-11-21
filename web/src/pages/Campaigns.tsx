@@ -538,7 +538,7 @@ const FUNNEL: { states: (keyof typeof STATE_LABEL)[]; label: string }[] = [
   { states: ['skipped'], label: 'Skipped' },
 ];
 
-const STEP_LABEL: Record<string, string> = {
+export const STEP_LABEL: Record<string, string> = {
   claim: 'Claimed the job',
   write: 'Writer',
   route: 'Chose how to apply',

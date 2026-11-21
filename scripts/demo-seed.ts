@@ -209,6 +209,23 @@ run(
   JSON.stringify({ summary: 'A 30-minute call this week. Prep plan ready.', company: 'Lattice Schools', role: 'Frontend Developer' }),
 );
 
+// A few more replies to applications sent today.
+const reply = (key: string, company: string, cls: string, subject: string, summary: string, minutesAgo: number, done: boolean) =>
+  run(
+    'INSERT INTO inbox_messages (id, message_id, from_addr, subject, received_at, class, application_id, data, handled) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1)',
+    `demo-msg-${key}`,
+    `<demo-${key}@example.net>`,
+    `Talent <talent@${key}.example.net>`,
+    subject,
+    iso(now - minutesAgo * 60_000),
+    cls,
+    ids[company] ? `demo-app-${ids[company]}` : null,
+    JSON.stringify({ summary, company, role: named.find((x) => x.company === company)?.title ?? null, done }),
+  );
+reply('orbital', 'Orbital Maps', 'recruiter_question', 'Quick question about your notice period', 'They ask when you could start. Your answer bank does not say yet.', 40, false);
+reply('juniper', 'Juniper Health', 'confirmation_received', 'We received your application', 'An automatic receipt. Nothing to do.', 200, true);
+reply('fernhill', 'Fernhill Health', 'rejection', 'Thank you for applying', 'They decided to move forward with other candidates.', 26 * 60, true);
+
 // Spend: some today, the rest earlier this month.
 const usage: number[] = [];
 const spend = (ms: number, task: string, cost: number) => {

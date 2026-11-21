@@ -1,0 +1,340 @@
+/* Campaigns. Values from design/renders/round2/campaigns.html. */
+
+.t-camps {
+  display: grid;
+  grid-template-columns: 340px minmax(0, 1fr);
+  margin: -26px -40px -48px;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.t-main:has(.t-camps) {
+  max-width: none;
+}
+
+.t-camps h1 {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  margin: 0;
+}
+
+.t-camps h2 {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 0 0 10px;
+}
+
+.t-camp-list {
+  border-right: 1px solid var(--line);
+  padding: 26px 0 40px;
+}
+
+.t-camp-listhead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  padding: 0 24px 0 32px;
+}
+
+.t-camp-listhead p,
+.t-camp-head p {
+  color: var(--ink-3);
+  margin: 5px 0 0;
+}
+
+.t-camp-pad {
+  padding: 16px 24px 0 32px;
+}
+
+.t-camp-items {
+  list-style: none;
+  padding: 0;
+  margin: 22px 0 0;
+  border-top: 1px solid var(--line-strong);
+}
+
+.t-camp-items li {
+  padding: 14px 24px 14px 32px;
+  border-bottom: 1px solid var(--line);
+  position: relative;
+}
+
+.t-camp-items li[aria-current='true'] {
+  background: var(--fill);
+}
+
+.t-camp-items li[aria-current='true']::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--line-strong);
+}
+
+.t-camp-items li:hover {
+  background: var(--fill);
+}
+
+.t-camp-items a {
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+/* The whole item opens the campaign. */
+.t-camp-items a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.t-camp-items a:focus-visible {
+  outline: none;
+}
+
+.t-camp-items a:focus-visible::after {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+
+.t-camp-state {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13.5px;
+  color: var(--ink-2);
+  margin-top: 3px;
+}
+
+.t-camp-state.off {
+  color: var(--ink-3);
+}
+
+.t-camp-items dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+.t-camp-items dd {
+  margin: 0;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.t-camp-items dd span {
+  color: var(--ink-3);
+  font-weight: 400;
+}
+
+.t-meter {
+  height: 3px;
+  background: var(--line);
+  margin-top: 6px;
+  width: 88%;
+}
+
+.t-meter i {
+  display: block;
+  height: 3px;
+  background: var(--ink);
+}
+
+.t-camp-detail {
+  padding: 26px 40px 48px;
+  max-width: 1000px;
+  min-width: 0;
+}
+
+.t-camp-back {
+  display: none;
+}
+
+.t-camp-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.t-camp-head p {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  max-width: 64ch;
+}
+
+.t-camp-head .t-sq {
+  transform: translateY(-1px);
+}
+
+.t-camp-sum {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 22px 0 8px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.t-camp-sum > div {
+  padding: 12px 20px 12px 0;
+  font-size: 13.5px;
+  color: var(--ink-3);
+}
+
+.t-camp-sum > div + div {
+  padding-left: 20px;
+  border-left: 1px solid var(--line);
+}
+
+.t-camp-sum b {
+  display: block;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  line-height: 1.25;
+}
+
+.t-camp-sum b small {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink-3);
+  letter-spacing: 0;
+  margin-left: 6px;
+}
+
+.t-camp-detail section {
+  margin-top: 26px;
+}
+
+.t-camp-settings .t-rows > div {
+  grid-template-columns: 220px minmax(0, 1fr);
+}
+
+.t-camp-save {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-top: 20px;
+}
+
+.t-camp-empty {
+  padding-top: 8px;
+}
+
+.t-camp-empty p {
+  margin-top: 8px;
+}
+
+@media (max-width: 1279px) {
+  .t-camps {
+    grid-template-columns: 280px minmax(0, 1fr);
+  }
+
+  .t-camp-head,
+  .t-camp-listhead {
+    flex-wrap: wrap;
+  }
+
+  .t-camp-listhead {
+    align-items: flex-start;
+  }
+
+  .t-camp-head h1 {
+    white-space: nowrap;
+  }
+
+  .t-camp-detail {
+    padding: 26px 28px 48px;
+  }
+
+  .t-camp-sum {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .t-camp-sum > div:nth-child(3) {
+    padding-left: 0;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .t-camp-sum > div:nth-child(4) {
+    border-top: 1px solid var(--line);
+  }
+
+  .t-camp-settings .t-rows > div {
+    grid-template-columns: 160px minmax(0, 1fr);
+  }
+}
+
+/* A phone: the list or one campaign, never both. */
+@media (max-width: 719px) {
+  .t-camps {
+    display: block;
+    margin: 0;
+    min-height: 0;
+  }
+
+  .t-camp-list {
+    border-right: 0;
+    padding: 0;
+  }
+
+  .t-camp-listhead,
+  .t-camp-items li,
+  .t-camp-pad {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .t-camp-items li[aria-current='true'] {
+    background: none;
+  }
+
+  .t-camp-items li[aria-current='true']::before {
+    display: none;
+  }
+
+  /* The list first; a campaign opened from it (or a new one) replaces it. */
+  .t-camps.open .t-camp-list,
+  .t-camps:not(.open) .t-camp-detail {
+    display: none;
+  }
+
+  .t-camp-detail {
+    padding: 0;
+  }
+
+  .t-camp-back {
+    display: inline-block;
+    color: var(--ink-2);
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 14px;
+  }
+
+  .t-camp-head {
+    flex-direction: column;
+  }
+
+  .t-camp-settings .t-rows > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+
+  .t-camp-save {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
