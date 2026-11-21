@@ -50,7 +50,7 @@ export function ScoreDial({ score, grade, decision }: { score: number | null; gr
 /* ── Buttons ───────────────────────────────────────────────────────── */
 
 type BtnProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
-  variant?: 'primary' | 'ghost' | 'leather' | 'danger';
+  variant?: 'primary' | 'ghost' | 'quiet' | 'leather' | 'danger';
   size?: 'sm';
   icon?: boolean;
   busy?: boolean;

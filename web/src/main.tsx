@@ -1,8 +1,10 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { QueryClientProvider } from '@tanstack/react-query';
-import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource-variable/geist';
+import '@fontsource-variable/geist-mono';
 import './styles/app.css';
+import './tally/tally.css';
 import App from './App';
 import { queryClient } from './api';
 import { ToastProvider } from './ui';

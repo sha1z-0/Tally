@@ -8,6 +8,7 @@ import { AnswerBankEditor, GithubPreview, LearningListEditor, LinksEditor, Voice
 import { CvUpload } from './Profile';
 import { ApiKeyCard, ImapCard, SmtpCard, TelegramCard } from './Settings';
 import { CampaignEditor } from './Campaigns';
+import { APP_NAME } from '../brand';
 
 interface StepDef {
   id: OnboardingStep;
@@ -146,7 +147,7 @@ export default function Welcome() {
     <>
       <header className="page-head">
         <div>
-          <h1>Set up Bureau</h1>
+          <h1>Set up {APP_NAME}</h1>
           <p>Ten short steps. Each one is saved as you go, so you can stop and come back. Skip anything that doesn't apply.</p>
         </div>
         <div className="page-actions">

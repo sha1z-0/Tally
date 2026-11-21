@@ -1,30 +1,13 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import {
-  Bot,
-  Briefcase,
-  CircleHelp,
-  Compass,
-  Feather,
-  FileText,
-  GraduationCap,
-  Inbox as InboxIcon,
-  KanbanSquare,
-  Menu,
-  Moon,
-  Newspaper,
-  Radar,
-  Send,
-  Settings as Cog,
-  Square,
-  Sun,
-  Target,
-  UserRound,
-  Workflow,
-} from 'lucide-react';
-import { api, del, loadSession, post, setCsrf, useLive, useLiveInvalidation, type LiveEvent, type Session, type Shell } from './api';
-import { Btn, Field, Insignia, Modal, useToast } from './ui';
-import { Drawer, until } from './kit';
+import { Square } from 'lucide-react';
+import { api, del, loadSession, post, setCsrf, useLiveInvalidation, type Session, type Shell } from './api';
+import { Btn, Field, Modal, useToast } from './ui';
+import { until } from './kit';
+import { APP_NAME } from './brand';
+import { Logo } from './tally/components';
+import { Shell as Frame } from './tally/Shell';
+import { resolve, SUBS, TABS, type PageId, type Resolved } from './tally/routes';
 import Overview from './pages/Overview';
 import Jobs from './pages/Jobs';
 import Studio from './pages/Studio';
@@ -42,60 +25,50 @@ import Forms from './pages/Forms';
 import Agents from './pages/Agents';
 import Welcome from './pages/Welcome';
 
-type CountKey = 'questions' | 'inbox' | 'drafts' | 'needsYou';
+/** The old pages, which each tab hosts until its new screen is built. */
+const PAGES: Record<PageId, () => React.JSX.Element | null> = {
+  overview: Overview,
+  questions: Questions,
+  pipeline: Pipeline,
+  jobs: Jobs,
+  studio: Studio,
+  dispatch: Dispatch,
+  campaigns: Campaigns,
+  digests: Digests,
+  inbox: Inbox,
+  learning: Learning,
+  profile: ProfilePage,
+  settings: SettingsPage,
+  sources: Sources,
+  forms: Forms,
+  agents: Agents,
+  welcome: Welcome,
+};
 
-interface RouteDef {
-  path: string;
-  label: string;
-  icon: typeof Compass;
-  el: () => React.JSX.Element | null;
-  count?: CountKey;
-  /** This page carries the sash itself, so the live strip stays off. */
-  band?: boolean;
+/** Pages that draw the live band themselves, so the live line stays off. */
+const BANDED: PageId[] = ['overview', 'campaigns', 'welcome'];
+
+/** Read the address; old routes are rewritten in place to their new tab. */
+function readRoute(): Resolved {
+  const r = resolve(window.location.hash);
+  if (r.canonical !== null) window.history.replaceState(null, '', `#/${r.canonical}`);
+  return r;
 }
 
-const GROUPS: RouteDef[][] = [
-  [
-    { path: 'overview', label: 'Overview', icon: Compass, el: Overview, band: true },
-    { path: 'campaigns', label: 'Campaigns', icon: Target, el: Campaigns, band: true },
-    { path: 'pipeline', label: 'Pipeline', icon: KanbanSquare, el: Pipeline, count: 'needsYou' },
-    { path: 'questions', label: 'Questions', icon: CircleHelp, el: Questions, count: 'questions' },
-    { path: 'inbox', label: 'Inbox', icon: InboxIcon, el: Inbox, count: 'inbox' },
-    { path: 'digests', label: 'Digests', icon: Newspaper, el: Digests },
-  ],
-  [
-    { path: 'jobs', label: 'Jobs', icon: Briefcase, el: Jobs },
-    { path: 'studio', label: 'Studio', icon: Feather, el: Studio, count: 'drafts' },
-    { path: 'dispatch', label: 'Dispatch', icon: Send, el: Dispatch },
-    { path: 'forms', label: 'Forms', icon: Workflow, el: Forms },
-    { path: 'learning', label: 'Learning', icon: GraduationCap, el: Learning },
-  ],
-  [
-    { path: 'sources', label: 'Sources', icon: Radar, el: Sources },
-    { path: 'profile', label: 'Profile', icon: UserRound, el: ProfilePage },
-    { path: 'agents', label: 'Agents and API', icon: Bot, el: Agents },
-    { path: 'settings', label: 'Settings', icon: Cog, el: SettingsPage },
-  ],
-];
-
-const ROUTES: RouteDef[] = [...GROUPS.flat(), { path: 'welcome', label: 'Set up', icon: FileText, el: Welcome, band: true }];
-
-/** The five places the owner checks from a phone. */
-const PHONE_TABS = ['campaigns', 'pipeline', 'questions', 'inbox', 'digests'];
-
-export function useRoute(): [string, URLSearchParams] {
-  const read = () => {
-    const raw = window.location.hash.replace(/^#\/?/, '');
-    const [path, query] = raw.split('?');
-    return [path || 'overview', new URLSearchParams(query ?? '')] as [string, URLSearchParams];
-  };
-  const [route, setRoute] = useState(read);
+function useResolved(): Resolved {
+  const [route, setRoute] = useState(readRoute);
   useEffect(() => {
-    const on = () => setRoute(read());
+    const on = () => setRoute(readRoute());
     window.addEventListener('hashchange', on);
     return () => window.removeEventListener('hashchange', on);
   }, []);
   return route;
+}
+
+/** The page being shown and the address's query parameters. */
+export function useRoute(): [string, URLSearchParams] {
+  const r = useResolved();
+  return [r.page, r.params];
 }
 
 export function go(path: string) {
@@ -110,9 +83,12 @@ export function setParam(key: string, value: string | null) {
   if (value === null) p.delete(key);
   else p.set(key, value);
   const q = p.toString();
-  window.location.hash = `/${path || 'overview'}${q ? `?${q}` : ''}`;
+  window.location.hash = `/${path || 'today'}${q ? `?${q}` : ''}`;
 }
 
+const prefersDark = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-color-scheme: dark)').matches;
+
+/** Light or dark. With nothing saved it follows the device. */
 function useTheme() {
   const [theme, setTheme] = useState<string | null>(() => {
     try {
@@ -121,6 +97,7 @@ function useTheme() {
       return null;
     }
   });
+  const dark = theme === 'dark' || (theme === null && prefersDark());
   useEffect(() => {
     if (theme) document.documentElement.dataset.theme = theme;
     else delete document.documentElement.dataset.theme;
@@ -131,9 +108,8 @@ function useTheme() {
       /* private mode */
     }
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', theme === 'dark' ? '#0f0a08' : '#2b1d15');
-  }, [theme]);
-  const dark = theme === 'dark';
+    if (meta) meta.setAttribute('content', dark ? '#0b0b0b' : '#ffffff');
+  }, [theme, dark]);
   return { dark, toggle: () => setTheme(dark ? 'light' : 'dark') };
 }
 
@@ -164,12 +140,10 @@ function LockScreen({ onUnlock }: { onUnlock: (s: Session) => void }) {
           }
         }}
       >
-        <Insignia size={64} />
-        <h1 className="display" style={{ fontSize: '2.5rem' }}>
-          Bureau is locked
-        </h1>
+        <Logo size={44} />
+        <h1 style={{ fontSize: '1.75rem', fontWeight: 700, letterSpacing: '-0.03em' }}>{APP_NAME} is locked</h1>
         <p className="muted" style={{ margin: 0 }}>
-          Enter your passphrase to open the atelier.
+          Enter your passphrase to open it.
         </p>
         <input className="input" type="password" autoFocus autoComplete="current-password" value={pass} onChange={(e) => setPass(e.target.value)} aria-label="Passphrase" />
         <Btn variant="primary" busy={busy} type="submit" style={{ width: '100%' }}>
@@ -278,30 +252,10 @@ function LiveBar({ shell }: { shell: Shell }) {
   );
 }
 
-function NavLinks({ routes, current, counts, onPick }: { routes: RouteDef[]; current: string; counts: Partial<Record<CountKey, number>>; onPick?: () => void }) {
-  return (
-    <>
-      {routes.map((r) => (
-        <a key={r.path} href={`#/${r.path}`} aria-current={r.path === current ? 'page' : undefined} onClick={onPick}>
-          <r.icon size={17} strokeWidth={1.8} />
-          <span>{r.label}</span>
-          {r.count && counts[r.count] ? <span className="count">{counts[r.count]}</span> : null}
-        </a>
-      ))}
-    </>
-  );
-}
-
-interface OverviewLite {
-  scanning: string | null;
-  lastScan: { started_at: string; status: string } | null;
-}
-
 export default function App() {
   const [session, setSession] = useState<Session | null>(null);
-  const [path] = useRoute();
+  const route = useResolved();
   const theme = useTheme();
-  const [menu, setMenu] = useState(false);
   useLiveInvalidation();
 
   useEffect(() => {
@@ -313,145 +267,68 @@ export default function App() {
 
   const unlocked = !!session && !session.locked;
   const shell = useShell(unlocked);
-  const overview = useQuery({ queryKey: ['overview', 'lite'], queryFn: () => api<OverviewLite>('/api/overview'), enabled: unlocked, refetchInterval: 60_000 });
-
-  const [scanLine, setScanLine] = useState<string | null>(null);
-  useLive(
-    useCallback((e: LiveEvent) => {
-      if (e.type === 'scan') setScanLine(e.status === 'running' ? (e.message?.replace(/^\S+\s+/, '') ?? null) : null);
-    }, []),
-  );
 
   // A fresh install opens the setup wizard once; leaving it is always allowed.
   // A deep link (an alert's message or plan) is never hijacked: only a plain start does.
-  const sentToWelcome = useRef(!/^#?\/?(overview)?$/.test(window.location.hash));
+  const sentToWelcome = useRef(!/^#?\/?((overview|today)\/?)?$/.test(window.location.hash));
   useEffect(() => {
-    if (shell.data?.onboarding.firstRun && !sentToWelcome.current && path !== 'welcome') {
+    if (shell.data?.onboarding.firstRun && !sentToWelcome.current && route.page !== 'welcome') {
       sentToWelcome.current = true;
       go('welcome');
     }
-  }, [shell.data?.onboarding.firstRun, path]);
+  }, [shell.data?.onboarding.firstRun, route.page]);
 
   useEffect(() => {
-    const r = ROUTES.find((x) => x.path === path);
-    document.title = r && r.path !== 'overview' ? `${r.label} | Bureau` : 'Bureau';
-  }, [path]);
+    const tab = TABS.find((t) => t.id === route.tab);
+    const sub = tab ? SUBS[tab.id].find((x) => x.id === route.page && x.id !== SUBS[tab.id][0].id) : null;
+    const label = route.tab === 'welcome' ? 'Set up' : sub ? `${sub.label}, ${tab!.label}` : (tab?.label ?? '');
+    document.title = label ? `${label} | ${APP_NAME}` : APP_NAME;
+  }, [route.tab, route.page]);
 
   if (!session) return null;
   if (session.locked) return <LockScreen onUnlock={setSession} />;
 
-  const route = ROUTES.find((r) => r.path === path) ?? ROUTES[0];
-  const Page = route.el;
-  const counts: Partial<Record<CountKey, number>> = shell.data?.counts ?? {};
-  const scanning = overview.data?.scanning;
+  const Page = PAGES[route.page];
   const s = shell.data;
+  const c = s?.counts;
   const running = !!s && (s.live || !!s.current);
+  const counts = {
+    today: (c?.needsYou ?? 0) + (c?.drafts ?? 0),
+    campaigns: s?.campaigns.filter((x) => x.status === 'active').length ?? 0,
+    inbox: c?.inbox ?? 0,
+  };
 
-  const lock = session.passphrase ? (
-    <Btn
-      variant="ghost"
-      size="sm"
-      onClick={async () => {
-        await post('/api/auth/logout');
-        setSession(await loadSession(true));
-      }}
-    >
-      Lock
-    </Btn>
-  ) : null;
+  const footLinks = (
+    <>
+      <button type="button" className="t-textbtn" onClick={theme.toggle}>
+        {theme.dark ? 'Light mode' : 'Dark mode'}
+      </button>
+      {session.passphrase ? (
+        <button
+          type="button"
+          className="t-textbtn"
+          onClick={async () => {
+            await post('/api/auth/logout');
+            setSession(await loadSession(true));
+          }}
+        >
+          Lock
+        </button>
+      ) : null}
+    </>
+  );
 
   return (
-    <div className="shell">
-      <aside className="sidebar">
-        <a className="brand" href="#/overview" aria-label="Bureau home">
-          <Insignia size={28} />
-          <div className="brand-name">Bureau</div>
-        </a>
-        <nav className="nav" aria-label="Main">
-          {GROUPS.map((g, i) => (
-            <div className="nav-group" key={i}>
-              <NavLinks routes={g} current={route.path} counts={counts} />
-            </div>
-          ))}
-        </nav>
-        <div className="sidebar-foot">
-          {running && !s?.kill ? <KillSwitch size="sm" /> : null}
-          <div className="scan-chip">
-            <div className="row">
-              <span>{scanning ? 'Scanning' : 'Last scan'}</span>
-              <span className="spacer" />
-              {scanning ? <span className="spinner" style={{ color: 'var(--accent)' }} /> : null}
-            </div>
-            <div style={{ fontSize: '0.8125rem' }} className={scanning ? '' : 'muted'}>
-              {scanning
-                ? (scanLine ?? 'Starting…')
-                : overview.data?.lastScan
-                  ? `${new Date(overview.data.lastScan.started_at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}`
-                  : 'Not yet'}
-            </div>
-          </div>
-          <div className="row">
-            <Btn variant="ghost" size="sm" onClick={theme.toggle} aria-label="Toggle theme">
-              {theme.dark ? <Sun /> : <Moon />}
-              {theme.dark ? 'Day' : 'Night'}
-            </Btn>
-            <span className="spacer" />
-            {lock}
-          </div>
-        </div>
-      </aside>
-
-      <header className="topbar">
-        <a className="brand" href="#/overview" aria-label="Bureau home" style={{ padding: 0 }}>
-          <Insignia size={24} />
-          <div className="brand-name">Bureau</div>
-        </a>
-        <span className="spacer" />
-        {running && !s?.kill ? <KillSwitch size="sm" label="Stop" /> : null}
-        <Btn variant="ghost" icon onClick={() => setMenu(true)} aria-label="Open the menu">
-          <Menu />
-        </Btn>
-      </header>
-
-      <main className="main" id="main">
-        {s && !route.band && (running || s.kill) ? <LiveBar shell={s} /> : null}
-        <Page />
-      </main>
-
-      <nav className="tabbar" aria-label="Phone">
-        {PHONE_TABS.map((p) => {
-          const r = ROUTES.find((x) => x.path === p)!;
-          return (
-            <a key={p} href={`#/${p}`} aria-current={route.path === p ? 'page' : undefined}>
-              <r.icon strokeWidth={1.8} />
-              <span>{r.label}</span>
-              {r.count && counts[r.count] ? <span className="count">{counts[r.count]}</span> : null}
-            </a>
-          );
-        })}
-      </nav>
-
-      {menu ? (
-        <Drawer title="Bureau" onClose={() => setMenu(false)}>
-          <nav className="menu-nav" aria-label="All pages">
-            {GROUPS.flat().map((r) => (
-              <a key={r.path} href={`#/${r.path}`} aria-current={route.path === r.path ? 'page' : undefined} onClick={() => setMenu(false)}>
-                <r.icon strokeWidth={1.8} />
-                <span>{r.label}</span>
-                {r.count && counts[r.count] ? <span className="count">{counts[r.count]}</span> : null}
-              </a>
-            ))}
-          </nav>
-          <div className="row" style={{ marginTop: 'var(--s-4)' }}>
-            <Btn variant="ghost" size="sm" onClick={theme.toggle}>
-              {theme.dark ? <Sun /> : <Moon />}
-              {theme.dark ? 'Day' : 'Night'}
-            </Btn>
-            <span className="spacer" />
-            {lock}
-          </div>
-        </Drawer>
-      ) : null}
-    </div>
+    <Frame
+      tab={route.tab}
+      page={route.page}
+      shell={s}
+      counts={counts}
+      stop={running && !s?.kill ? <KillSwitch size="sm" /> : null}
+      footLinks={footLinks}
+      banner={s && !BANDED.includes(route.page) && (running || s.kill) ? <LiveBar shell={s} /> : null}
+    >
+      <Page />
+    </Frame>
   );
 }

@@ -1,107 +1,151 @@
 /*
-  Bureau tokens. See design/DESIGN.md.
-  Cream robe, crimson sash, saddle leather, brass, iron-gall ink.
-  Every colour and size in the app comes from this file.
+  Tally tokens. Values come from the approved render (design/renders/round1/c-tally.html).
+  Monochrome; orange means "this needs you" and nothing else; one red for true failures.
+
+  The second block maps the older token names onto these values, so pages that have not
+  been rebuilt yet already take the new look. Delete an alias once nothing uses it.
 */
 
-/* A dialog opened from the rail or the sash takes the page's colours, never the local ones. */
-:root,
-.sidebar .scrim,
-.topbar .scrim,
-.hunt.on .scrim {
-  /* House colours */
-  --parchment: #f3ecdf;
-  --vellum: #e9e0cf;
-  --vellum-deep: #dbcfb9;
-  --linen: #fefbf6;
-  --ink: #1e1611;
-  --ink-2: #54453a;
-  --ink-3: #6e5e50;
-  --sash: #8c1a1f;
-  --sash-deep: #6e1217;
-  --sash-tint: #f6e0da;
-  --brass: #8a6514;
-  --brass-tint: #f3e6c6;
-  --leather: #5a3a27;
-  --leather-soft: #94704f;
-  --olive: #3f5226;
-  --olive-tint: #e3e9d2;
-  --steel: #59616a;
+:root {
+  --ground: #ffffff;
+  --ink: #0b0b0b;
+  --ink-2: #454545;
+  --ink-3: #6a6a6a;
+  --line: #e4e4e4;
+  --line-strong: #0b0b0b;
+  --line-mid: #c9c9c9;
+  --fill: #f4f4f4;
+  --fill-2: #e9e9e9;
+  --faint: #c9c9c9;
+  --signal: #d83a00;
+  --signal-fill: #ff4d00;
+  --signal-soft: #ffe9df;
+  --on-signal: #ffffff;
+  --fail: #b3001e;
+  --fail-soft: #fbe4e7;
 
-  /* Semantic */
-  --bg: var(--parchment);
+  --font: 'Geist Variable', Geist, system-ui, sans-serif;
+  --font-figures: 'Geist Mono Variable', 'Geist Mono', ui-monospace, Consolas, monospace;
+
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --ground: #0b0b0b;
+  --ink: #f4f4f4;
+  --ink-2: #bdbdbd;
+  --ink-3: #909090;
+  --line: #262626;
+  --line-strong: #f4f4f4;
+  --line-mid: #3d3d3d;
+  --fill: #161616;
+  --fill-2: #202020;
+  --faint: #3d3d3d;
+  --signal: #ff7a45;
+  --signal-fill: #ff5a14;
+  --signal-soft: #2e1509;
+  --on-signal: #ffffff;
+  --fail: #ff6b7f;
+  --fail-soft: #33121a;
+  color-scheme: dark;
+}
+
+/* With no choice saved, follow the device. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --ground: #0b0b0b;
+    --ink: #f4f4f4;
+    --ink-2: #bdbdbd;
+    --ink-3: #909090;
+    --line: #262626;
+    --line-strong: #f4f4f4;
+    --line-mid: #3d3d3d;
+    --fill: #161616;
+    --fill-2: #202020;
+    --faint: #3d3d3d;
+    --signal: #ff7a45;
+    --signal-fill: #ff5a14;
+    --signal-soft: #2e1509;
+    --fail: #ff6b7f;
+    --fail-soft: #33121a;
+    color-scheme: dark;
+  }
+}
+
+/* ── Older names, mapped onto the tokens above ───────────────────────── */
+
+:root {
+  --bg: var(--ground);
   --page-ink: var(--ink);
-  --page-accent: var(--sash);
-  /* The current page in the rail: cut from the leather into the page by day, a strip of the sash by night. */
-  --rail-tab: var(--bg);
-  --rail-tab-fold: var(--bg);
-  --rail-tab-ink: var(--page-ink);
-  --rail-tab-icon: var(--page-accent);
-  --rail-tab-count: var(--accent-fill);
-  --rail-tab-count-ink: var(--on-accent);
-  --rail: #2b1d15;
-  --surface: var(--linen);
-  --raised: var(--linen);
-  --field: #fffdfa;
-  --well: var(--vellum);
-  --well-strong: var(--vellum-deep);
-  --lane: #eae1d0;
-  --hover: #f6efe2;
-  --selected: #f9e9e1;
-  --line: color-mix(in oklab, var(--ink) 11%, transparent);
-  --line-strong: color-mix(in oklab, var(--ink) 25%, transparent);
+  --page-accent: var(--ink);
+  --surface: var(--ground);
+  --raised: var(--ground);
+  --field: var(--ground);
+  --well: var(--fill);
+  --well-strong: var(--fill-2);
+  --lane: var(--fill);
+  --hover: var(--fill);
+  --selected: var(--fill);
   --text: var(--ink);
   --text-2: var(--ink-2);
   --text-3: var(--ink-3);
-  --accent: var(--sash);
-  --accent-strong: var(--sash-deep);
-  --accent-soft: var(--sash-tint);
-  --accent-fill: var(--sash);
-  --accent-fill-hover: var(--sash-deep);
-  --on-accent: #fff6ee;
-  --focus: var(--brass);
-  --focus-soft: color-mix(in oklab, var(--brass) 24%, transparent);
-  --warn: #6b4e0c;
-  --warn-soft: var(--brass-tint);
-  --good: var(--olive);
-  --good-soft: var(--olive-tint);
-  --bad: var(--sash);
-  --bad-soft: var(--sash-tint);
-  --gold: var(--brass);
-  --gold-soft: var(--brass-tint);
-  --switch-off: #a0907e;
-  --switch-knob: #fffdf8;
+  --accent: var(--ink);
+  --accent-strong: var(--ink);
+  --accent-soft: var(--fill);
+  --accent-fill: var(--ink);
+  --accent-fill-hover: var(--ink-2);
+  --on-accent: var(--ground);
+  --focus: var(--ink);
+  --focus-soft: color-mix(in oklab, var(--ink) 18%, transparent);
+  --warn: var(--signal);
+  --warn-soft: var(--signal-soft);
+  --good: var(--ink);
+  --good-soft: var(--fill);
+  --bad: var(--fail);
+  --bad-soft: var(--fail-soft);
+  --gold: var(--signal);
+  --gold-soft: var(--signal-soft);
+  --brass: var(--signal);
+  --brass-tint: var(--signal-soft);
+  --olive: var(--ink);
+  --olive-tint: var(--fill);
+  --sash: var(--ink);
+  --sash-deep: var(--ink);
+  --sash-tint: var(--fill);
+  --leather: var(--ink-2);
+  --leather-soft: var(--ink-3);
+  --steel: var(--ink-3);
+  --switch-off: var(--ink-3);
+  --switch-knob: var(--ground);
 
-  /* The dark slip used by toasts, hints and the scan log, in both themes. */
-  --slip: #2b1d15;
-  --slip-ink: #f6ecdd;
-  --slip-good: #34421f;
-  --slip-bad: var(--sash-deep);
+  --slip: var(--ink);
+  --slip-ink: var(--ground);
+  --slip-good: var(--ink);
+  --slip-bad: var(--fail);
 
-  /* Grade seals */
-  --seal-s: #6e1217;
-  --seal-a: #8c1a1f;
-  --seal-b: #7a5a12;
-  --seal-c: #5a3a27;
-  --seal-d: #59616a;
-  --on-seal: #fff6ee;
+  --seal-s: var(--ink);
+  --seal-a: var(--ink);
+  --seal-b: var(--ink-2);
+  --seal-c: var(--ink-3);
+  --seal-d: var(--faint);
+  --on-seal: var(--ground);
 
-  /* The sash on the campaign band, with the darker fold that crosses it. */
-  --sash-band: var(--sash);
-  --sash-fold: #7c151b;
-  --sash-foot: #5f0f14;
+  /* The live band that some older pages draw. */
+  --sash-band: #0b0b0b;
+  --sash-fold: #1c1c1c;
+  --sash-foot: #000000;
 
-  --font-display: 'Newsreader', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
-  --font-ui: 'Hanken Grotesk', 'Segoe UI', system-ui, sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, Consolas, monospace;
+  --font-display: var(--font);
+  --font-ui: var(--font);
+  --font-mono: var(--font-figures);
 
   --t-xs: 0.8125rem;
   --t-sm: 0.875rem;
   --t-md: 0.9375rem;
   --t-lg: 1.0625rem;
-  --t-xl: 1.4375rem;
-  --t-2xl: 2.5rem;
-  --t-3xl: 3rem;
+  --t-xl: 1.3125rem;
+  --t-2xl: 1.75rem;
+  --t-3xl: 2rem;
 
   --s-1: 4px;
   --s-2: 8px;
@@ -112,152 +156,60 @@
   --s-7: 48px;
   --s-8: 64px;
 
-  --r-tag: 5px;
-  --r-control: 8px;
-  --r-panel: 14px;
-  --r-sheet: 18px;
+  --r-tag: 3px;
+  --r-control: 4px;
+  --r-panel: 4px;
+  --r-sheet: 4px;
   --radius-m: var(--r-control);
-  --r-full: 999px;
+  /* Nothing rounder than 4px: the old pill shapes become plain rectangles. */
+  --r-full: 4px;
 
-  /* Sheets rest on the desk (e-1), lifted things hover over it (e-2), overlays float (e-3). */
-  --shadow-tint: 43 29 21;
-  --e-1: 0 0 0 1px var(--line), 0 1px 2px rgb(var(--shadow-tint) / 0.05);
-  --e-2: 0 0 0 1px var(--line), 0 2px 4px rgb(var(--shadow-tint) / 0.07), 0 10px 22px -12px rgb(var(--shadow-tint) / 0.3);
-  --e-3: 0 0 0 1px var(--line), 0 24px 56px -20px rgb(var(--shadow-tint) / 0.5), 0 4px 10px -4px rgb(var(--shadow-tint) / 0.18);
+  /* No shadows: lifted things get a hairline. */
+  --shadow-tint: 0 0 0;
+  --e-1: 0 0 0 1px var(--line);
+  --e-2: 0 0 0 1px var(--line);
+  --e-3: 0 0 0 1px var(--line-mid);
   --overlay-shadow: var(--e-3);
 
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --fast: 140ms;
   --med: 220ms;
-
-  color-scheme: light;
 }
 
-/* Night in Rome: opt-in. Cream is the house colour, so it stays the default. */
-:root[data-theme='dark'],
-:root[data-theme='dark'] .sidebar .scrim,
-:root[data-theme='dark'] .topbar .scrim,
-:root[data-theme='dark'] .hunt.on .scrim {
-  --bg: #17110e;
-  --page-ink: #f3eadc;
-  --page-accent: #ec8173;
-  --rail-tab: #b22f2d;
-  --rail-tab-fold: #972526;
-  --rail-tab-ink: #fff6ee;
-  --rail-tab-icon: #fff6ee;
-  --rail-tab-count: #fff6ee;
-  --rail-tab-count-ink: #8c1a1f;
-  --rail: #0f0a08;
-  --surface: #221a15;
-  --raised: #2b221c;
-  --field: #1a130f;
-  --well: #30261f;
-  --well-strong: #3d3128;
-  --lane: #1e1712;
-  --hover: #2b211b;
-  --selected: #3a211c;
-  --line: color-mix(in oklab, #f3eadc 11%, transparent);
-  --line-strong: color-mix(in oklab, #f3eadc 26%, transparent);
-  --text: #f3eadc;
-  --text-2: #cdbca6;
-  --text-3: #a99887;
-  --accent: #ec8173;
-  --accent-strong: #f49c90;
-  --accent-soft: #46211c;
-  --accent-fill: #ad2d2c;
-  --accent-fill-hover: #c23a37;
-  --on-accent: #fff6ee;
-  --focus: #dcb763;
-  --focus-soft: color-mix(in oklab, #dcb763 26%, transparent);
-  --warn: #e0bd6c;
-  --warn-soft: #3a2d16;
-  --good: #b4c78a;
-  --good-soft: #2a3119;
-  --bad: #ec8173;
-  --bad-soft: #46211c;
-  --gold: #dcb763;
-  --gold-soft: #3a2d16;
-  --leather: #bb9270;
-  --leather-soft: #94745a;
-  --steel: #98a1aa;
-  --switch-off: #75665a;
-  --switch-knob: #f6ecdd;
-
-  --slip: #3a2d24;
-  --slip-good: #34421f;
-  --slip-bad: #7d1c1f;
-
-  --seal-s: #a32429;
-  --seal-a: #8f2528;
-  --seal-b: #86661b;
-  --seal-c: #6b4a33;
-  --seal-d: #5c646d;
-
-  --sash-band: #7d1d1e;
-  --sash-fold: #701819;
-  --sash-foot: #561012;
-
-  --shadow-tint: 0 0 0;
-  --e-1: 0 0 0 1px var(--line), 0 1px 2px rgb(var(--shadow-tint) / 0.3);
-  --e-2: 0 0 0 1px var(--line-strong), 0 10px 22px -12px rgb(var(--shadow-tint) / 0.75);
-  --e-3: 0 0 0 1px var(--line), 0 28px 64px -20px rgb(var(--shadow-tint) / 0.85);
-
-  color-scheme: dark;
+:root[data-theme='dark'] {
+  --sash-band: #1a1a1a;
+  --sash-fold: #222222;
+  --sash-foot: #111111;
 }
 
-/* Inside the leather rail the interface takes the rail's own colours, in both themes. */
-.sidebar,
-.topbar {
-  --text: #f6ecdd;
-  --text-2: #d3c2ad;
-  --text-3: #b3a18e;
-  --accent: #e8695c;
-  --bad: #f6b3a8;
-  --bad-soft: #51241d;
-  --surface: #3a2a20;
-  --field: #3a2a20;
-  --well: #3f2e24;
-  --well-strong: #4c382c;
-  --hover: #3f2e24;
-  --line: color-mix(in oklab, #f6ecdd 14%, transparent);
-  --line-strong: color-mix(in oklab, #f6ecdd 28%, transparent);
-  --focus: #e6c374;
-  --focus-soft: color-mix(in oklab, #e6c374 28%, transparent);
-  --gold: #d9b35c;
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --sash-band: #1a1a1a;
+    --sash-fold: #222222;
+    --sash-foot: #111111;
+  }
 }
 
-:root[data-theme='dark'] .sidebar,
-:root[data-theme='dark'] .topbar {
-  --surface: #241a15;
-  --field: #241a15;
-  --well: #2a1f19;
-  --well-strong: #362921;
-  --hover: #241a15;
-}
-
-/* The same on the live sash. */
+/* Text on the live band. */
 .hunt.on {
-  --text: #fff6ee;
-  --text-2: #fbe2d8;
-  --text-3: #f7d4c8;
-  --line: color-mix(in oklab, #fff6ee 22%, transparent);
-  --line-strong: color-mix(in oklab, #fff6ee 36%, transparent);
-  --focus: #f6d68a;
-  --focus-soft: color-mix(in oklab, #f6d68a 34%, transparent);
-  --well: color-mix(in oklab, #000 18%, transparent);
-  --leather: #fff6ee;
-  --bad: #fff6ee;
+  --text: #f4f4f4;
+  --text-2: #d6d6d6;
+  --text-3: #b4b4b4;
+  --line: color-mix(in oklab, #f4f4f4 20%, transparent);
+  --line-mid: color-mix(in oklab, #f4f4f4 34%, transparent);
+  --focus: #f4f4f4;
+  --focus-soft: color-mix(in oklab, #f4f4f4 30%, transparent);
+  --well: color-mix(in oklab, #fff 10%, transparent);
+  --leather: #f4f4f4;
+  --bad: #f4f4f4;
+  --accent: #f4f4f4;
+  --accent-fill: #f4f4f4;
+  --on-accent: #0b0b0b;
 }
 
 @media (max-width: 820px) {
-  :root,
-  .sidebar .scrim,
-  .topbar .scrim,
-  .hunt.on .scrim {
+  :root {
     /* Sixteen pixels on phones: anything less makes iOS zoom into a field. */
     --t-md: 1rem;
-    --t-2xl: 2.125rem;
-    --t-3xl: 2.25rem;
-    --r-panel: 12px;
   }
 }

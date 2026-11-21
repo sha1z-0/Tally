@@ -272,11 +272,65 @@ export default async function a10Ui({ check, section }: Harness) {
     assert.deepEqual(bad, [], `use lucide-react icons and plain words instead: ${bad.join(', ')}`);
   });
 
-  await check('every page the brief names has a route in the app', () => {
-    const appSrc = fs.readFileSync(path.join(ROOT, 'web', 'src', 'App.tsx'), 'utf8');
-    for (const p of ['welcome', 'campaigns', 'pipeline', 'studio', 'forms', 'agents', 'inbox', 'learning', 'sources', 'questions', 'digests', 'settings', 'profile']) {
-      assert.match(appSrc, new RegExp(`path: '${p}'`), `route ${p}`);
+  const { resolve, TABS, PHONE_TABS, SUBS } = await import('../../web/src/tally/routes.ts');
+
+  await check('six tabs, five on a phone, and every old page still reachable under one', () => {
+    assert.deepEqual(
+      TABS.map((t) => t.id),
+      ['today', 'applications', 'campaigns', 'inbox', 'profile', 'settings'],
+    );
+    assert.deepEqual(PHONE_TABS, ['today', 'applications', 'campaigns', 'inbox', 'profile']);
+    const hosted = new Set<string>(Object.values(SUBS).flatMap((subs) => subs.map((s) => s.id)));
+    for (const p of ['overview', 'questions', 'pipeline', 'jobs', 'studio', 'dispatch', 'campaigns', 'digests', 'inbox', 'learning', 'profile', 'settings', 'sources', 'forms', 'agents']) {
+      assert.ok(hosted.has(p), `old page ${p} is hosted by a tab`);
     }
-    for (const t of ['campaigns', 'pipeline', 'questions', 'inbox', 'digests']) assert.match(appSrc, new RegExp(`'${t}'`), `phone tab ${t}`);
+  });
+
+  await check('old routes redirect to their tab and keep their parameters', () => {
+    const cases: [string, string, string, string][] = [
+      // old address, new address, tab, page
+      ['', 'today', 'today', 'overview'],
+      ['#/overview', 'today', 'today', 'overview'],
+      ['#/questions', 'today?sub=questions', 'today', 'questions'],
+      ['#/pipeline?state=needs_you', 'applications?state=needs_you', 'applications', 'pipeline'],
+      ['#/jobs?job=abc', 'applications?job=abc&sub=jobs', 'applications', 'jobs'],
+      ['#/studio?job=abc', 'applications?job=abc&sub=studio', 'applications', 'studio'],
+      ['#/dispatch', 'applications?sub=dispatch', 'applications', 'dispatch'],
+      ['#/digests?id=7', 'campaigns?id=7&sub=digests', 'campaigns', 'digests'],
+      ['#/learning?plan=p1', 'inbox?plan=p1&sub=learning', 'inbox', 'learning'],
+      ['#/learning', 'profile?sub=learning', 'profile', 'learning'],
+      ['#/sources', 'settings?sub=sources', 'settings', 'sources'],
+      ['#/forms?recipe=r', 'settings?recipe=r&sub=forms', 'settings', 'forms'],
+      ['#/agents', 'settings?sub=agents', 'settings', 'agents'],
+      ['#/nowhere', 'today', 'today', 'overview'],
+    ];
+    for (const [from, to, tab, page] of cases) {
+      const r = resolve(from);
+      assert.equal(r.canonical, to, `${from || '(empty)'} goes to ${to}`);
+      assert.equal(r.tab, tab, `${from} tab`);
+      assert.equal(r.page, page, `${from} page`);
+    }
+  });
+
+  await check('new routes are left alone, and a default or unknown sub-page is tidied away', () => {
+    for (const [from, page] of [
+      ['#/campaigns?tab=reports', 'campaigns'],
+      ['#/inbox?message=m1', 'inbox'],
+      ['#/applications?sub=studio&job=x', 'studio'],
+      ['#/welcome', 'welcome'],
+    ] as const) {
+      const r = resolve(from);
+      assert.equal(r.canonical, null, `${from} is already canonical`);
+      assert.equal(r.page, page);
+    }
+    assert.equal(resolve('#/applications?sub=pipeline').canonical, 'applications');
+    assert.equal(resolve('#/settings?sub=bogus&x=1').canonical, 'settings?x=1');
+  });
+
+  await check('the product name lives in one constant', () => {
+    const brand = fs.readFileSync(path.join(ROOT, 'web', 'src', 'brand.ts'), 'utf8');
+    assert.match(brand, /export const APP_NAME = '[^']+';/);
+    const shellSrc = fs.readFileSync(path.join(ROOT, 'web', 'src', 'tally', 'Shell.tsx'), 'utf8');
+    assert.ok(!/Tally/.test(shellSrc.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '')), 'the shell takes the name from brand.ts');
   });
 }
