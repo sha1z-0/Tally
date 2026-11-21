@@ -299,7 +299,7 @@ export function WriterQuality({ w, appId, inStudio }: { w: WriterDetail; appId: 
   );
 }
 
-function FormSection({ file, runs, timeline }: { file: JobFile; runs: FormRun[] | null; timeline: TimelineEntry[] }) {
+export function FormSection({ file, runs, timeline }: { file: JobFile; runs: FormRun[] | null; timeline: TimelineEntry[] }) {
   const app = file.applications[0];
   const run = runs?.[0];
   const runDetail = useQuery({ queryKey: ['forms', 'run', run?.id], queryFn: () => maybe<FormRunDetail>(`/api/forms/runs/${run!.id}`), enabled: !!run });
@@ -372,7 +372,7 @@ const STEP_WORDS: Record<string, string> = {
   recover: 'Recovered after a restart',
 };
 
-function entryText(t: TimelineEntry): string {
+export function entryText(t: TimelineEntry): string {
   if (t.kind === 'transition') return `${t.from ? `${STATE_LABEL[t.from] ?? t.from} to ` : ''}${STATE_LABEL[t.to!] ?? t.to}${t.reason ? `: ${t.reason}` : ''}`;
   const d = (t.detail ?? {}) as Record<string, unknown>;
   const extra = typeof d.reason === 'string' ? d.reason : typeof d.message === 'string' ? d.message : '';

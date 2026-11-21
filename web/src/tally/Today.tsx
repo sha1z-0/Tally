@@ -227,7 +227,7 @@ function ItemAction({ q, open, primary, size }: { q: TodayItem; open: () => void
       );
     case 'draft':
       return (
-        <a className={cls} href={`#/applications?sub=studio&id=${encodeURIComponent(q.applicationId)}`}>
+        <a className={cls} href={`#/applications?job=${encodeURIComponent(q.jobId)}&tab=letter`}>
           Review draft
         </a>
       );

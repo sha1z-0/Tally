@@ -44,7 +44,7 @@ export const SUBS: Record<TabId, { id: PageId; label: string }[]> = {
     { id: 'questions', label: 'Questions' },
   ],
   applications: [
-    { id: 'pipeline', label: 'Pipeline' },
+    { id: 'pipeline', label: 'Applications' },
     { id: 'jobs', label: 'All jobs' },
     { id: 'studio', label: 'Drafts' },
     { id: 'dispatch', label: 'Sending' },

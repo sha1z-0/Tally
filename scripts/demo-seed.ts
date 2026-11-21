@@ -73,6 +73,7 @@ const PATH: Stage[] = ['found', 'scored', 'selected', 'writing', 'written', 'fil
 
 const FIRST = ['Copper', 'Juniper', 'Lantern', 'Meridian', 'Pebble', 'Saffron', 'Tidal', 'Willow', 'Granite', 'Marble', 'Heron', 'Foxglove', 'Alder', 'Cinder', 'Moss'];
 const SECOND = ['Labs', 'Works', 'Health', 'Freight', 'Studio', 'Systems', 'Goods', 'Analytics', 'Learning', 'Logistics'];
+const SET_ASIDE = ['Not remote, or locked to another country', 'Asks for 5+ years in a senior role', 'Applied to this company within the cooldown', 'Posting looks like a reposted ghost job', 'Needs a security clearance'];
 const ROLES = ['Frontend Engineer', 'React Developer', 'Web Developer', 'UI Engineer', 'Full-Stack Developer', 'TypeScript Developer', 'Junior Software Engineer', 'Mobile Developer'];
 
 let n = 0;
@@ -95,7 +96,7 @@ const insertJob = (title: string, company: string, foundMs: number, score: numbe
 };
 const setState = (jobId: string, state: Stage, at: number, lastError: string | null = null) => {
   run('INSERT INTO pipeline (job_id, campaign_id, state, attempts, next_action_at, last_error, updated_at) VALUES (?, ?, ?, 0, NULL, ?, ?)', jobId, campaign.id, state, lastError, iso(at));
-  run('INSERT INTO pipeline_log (job_id, ts, from_state, to_state, reason) VALUES (?, ?, NULL, ?, ?)', jobId, iso(at), state, 'demo');
+  run('INSERT INTO pipeline_log (job_id, ts, from_state, to_state, reason) VALUES (?, ?, NULL, ?, ?)', jobId, iso(at), state, lastError ?? 'Made-up demo step');
 };
 const addApp = (jobId: string, status: string, at: number, extra: { reason?: string; sentAt?: number } = {}) => {
   const id = `demo-app-${jobId}`;
@@ -159,7 +160,8 @@ for (let i = 0; i < TOTAL; i++) {
   const r = rnd();
   const scored = r < 0.085;
   const id = insertJob(pick(ROLES), `${pick(FIRST)} ${pick(SECOND)}`, at, scored ? 40 + Math.floor(rnd() * 25) : null);
-  setState(id, scored ? 'scored' : r < 0.6 ? 'skipped' : 'found', at + 60_000);
+  const aside = !scored && r < 0.6;
+  setState(id, scored ? 'scored' : aside ? 'skipped' : 'found', at + 60_000, aside ? pick(SET_ASIDE) : null);
 }
 
 // A hand-made draft waiting for approval (no campaign).

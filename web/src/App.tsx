@@ -12,7 +12,7 @@ import Today from './tally/Today';
 import Jobs from './pages/Jobs';
 import Studio from './pages/Studio';
 import Dispatch from './pages/Dispatch';
-import Pipeline from './pages/Pipeline';
+import Applications from './tally/Applications';
 import ProfilePage from './pages/Profile';
 import Sources from './pages/Sources';
 import SettingsPage from './pages/Settings';
@@ -29,7 +29,7 @@ import Welcome from './pages/Welcome';
 const PAGES: Record<PageId, () => React.JSX.Element | null> = {
   overview: Today,
   questions: Questions,
-  pipeline: Pipeline,
+  pipeline: Applications,
   jobs: Jobs,
   studio: Studio,
   dispatch: Dispatch,

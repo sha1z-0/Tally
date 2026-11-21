@@ -582,6 +582,34 @@ export interface Shell {
   onboarding: { done: boolean; firstRun: boolean; ready: number; total: number };
 }
 
+/** GET /api/applications/table: the Applications screen (server/routes/applist.ts). */
+export type AppTableView = 'all' | 'needs' | 'sent' | 'skipped';
+
+export interface AppTableRow {
+  jobId: string;
+  title: string;
+  company: string;
+  location: string;
+  remote: boolean;
+  score: number | null;
+  url: string;
+  jobStage: string;
+  state: PipelineState | null;
+  campaignId: string | null;
+  campaignName: string | null;
+  lastError: string | null;
+  application: { id: string; status: Application['status']; channel: string | null; sentAt: string | null; reason: string | null } | null;
+  replyClass: InboxClass | null;
+  openQuestion: boolean;
+  updatedAt: string | null;
+  skipReason: string | null;
+}
+
+export interface AppTable {
+  counts: Record<AppTableView, number>;
+  rows: AppTableRow[];
+}
+
 /** GET /api/today: the Today screen (server/routes/today.ts). */
 export type TodayFurthest = 'found' | 'scored' | 'picked' | 'written' | 'sent' | 'held';
 

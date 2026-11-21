@@ -21,6 +21,7 @@ import { sourceHealth } from '../scout/index.ts';
 import { body, json } from './util.ts';
 import { uiRoutes } from './ui.ts';
 import { todayRoutes } from './today.ts';
+import { applicationTableRoutes } from './applist.ts';
 
 const token = z.string().regex(/^[a-z0-9][a-z0-9-_.]{0,80}$/i, 'Board tokens are letters, digits, dashes');
 
@@ -29,6 +30,7 @@ export async function systemRoutes(app: FastifyInstance) {
   // A10's UI read models and onboarding state live beside the v1 routes.
   await uiRoutes(app);
   await todayRoutes(app);
+  await applicationTableRoutes(app);
 
   // ── Overview ──────────────────────────────────────────────────────────
   app.get('/api/overview', async () => {

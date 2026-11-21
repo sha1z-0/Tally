@@ -1,0 +1,544 @@
+/* Applications and its job panel. Values from design/renders/round2/applications-letter.html. */
+
+.t-apps h1 {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  margin: 0;
+}
+
+.t-apps-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.t-apps-top p {
+  color: var(--ink-3);
+  margin: 5px 0 0;
+}
+
+.t-apps-acts {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.t-apps-acts .select {
+  width: auto;
+  min-width: 168px;
+  height: 32px;
+  min-height: 32px;
+  padding-top: 0;
+  padding-bottom: 0;
+  line-height: 30px;
+  font-size: 13.5px;
+}
+
+.t-apps-bar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-top: 20px;
+}
+
+.t-apps-bar .input {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+}
+
+.t-apps-under {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  font-size: 13.5px;
+  color: var(--ink-3);
+}
+
+.t-apps-empty {
+  margin-top: 24px;
+}
+
+/* The table: hairline rows, no boxes. */
+.t-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 12px;
+  font-size: 14.5px;
+}
+
+.t-table th {
+  text-align: left;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink-3);
+  padding: 0 12px 8px 0;
+  border-bottom: 1px solid var(--line-strong);
+  white-space: nowrap;
+}
+
+.t-table td {
+  padding: 11px 12px 11px 0;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+.t-table .r {
+  text-align: right;
+}
+
+.t-table tr[aria-selected='true'] td {
+  background: var(--fill);
+}
+
+.t-table tr[aria-selected='true'] td:first-child {
+  box-shadow: inset 2px 0 0 var(--line-strong);
+  padding-left: 10px;
+}
+
+.t-table tbody tr:hover td {
+  background: var(--fill);
+}
+
+.t-role a {
+  display: block;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.t-role a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* The whole row opens the panel. */
+.t-table tbody tr {
+  position: relative;
+}
+
+.t-role a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.t-role a:focus-visible {
+  outline: none;
+}
+
+.t-role a:focus-visible::after {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+
+.t-role small,
+.t-now small {
+  display: block;
+  color: var(--ink-3);
+  font-size: 13.5px;
+}
+
+.t-now small.hot {
+  color: var(--signal);
+  font-weight: 600;
+}
+
+.t-match {
+  width: 64px;
+  font-size: 14px;
+}
+
+.t-progress {
+  width: 60px;
+}
+
+.t-now {
+  width: 34%;
+}
+
+.t-more {
+  margin-top: 14px;
+}
+
+/* With the panel open: the list and a 470px panel side by side, flush to the right edge. */
+.t-apps.has-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 470px;
+  margin: 0 -40px -48px 0;
+}
+
+.t-apps.has-panel .t-apps-list {
+  padding: 0 32px 48px 0;
+  min-width: 0;
+}
+
+.t-apps.has-panel .t-panel {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
+}
+
+.t-main:has(.t-apps.has-panel) {
+  max-width: none;
+}
+
+/* Too narrow for both: the panel slides over the list. */
+@media (max-width: 1279px) {
+  .t-apps.has-panel {
+    display: block;
+    margin: 0;
+  }
+
+  .t-apps.has-panel .t-apps-list {
+    padding: 0;
+  }
+
+  .t-apps.has-panel .t-panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(470px, 100%);
+    height: auto;
+    z-index: 40;
+  }
+
+  /* Fade the list behind the panel so the cut-off table does not compete with it. */
+  .t-apps.has-panel::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 39;
+    background: color-mix(in oklab, var(--ground) 70%, transparent);
+  }
+}
+
+/* A phone: rows become two lines, the panel takes the screen. */
+@media (max-width: 719px) {
+  .t-apps-top {
+    align-items: flex-start;
+  }
+
+  .t-apps-acts {
+    width: 100%;
+  }
+
+  .t-apps-acts .select {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .t-apps-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .t-apps-bar .t-seg {
+    display: grid;
+    grid-auto-columns: 1fr;
+  }
+
+  .t-apps-bar .t-seg button {
+    justify-content: center;
+  }
+
+  .t-apps-under {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .t-table thead {
+    display: none;
+  }
+
+  .t-table,
+  .t-table tbody {
+    display: block;
+  }
+
+  .t-table tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 12px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .t-table td {
+    padding: 0;
+    border: 0;
+    width: auto;
+  }
+
+  .t-table .t-match {
+    display: none;
+  }
+
+  .t-table .t-progress {
+    justify-self: end;
+    align-self: start;
+    padding-top: 3px;
+  }
+
+  .t-table .t-now {
+    grid-column: 1 / -1;
+  }
+
+  .t-apps.has-panel .t-panel {
+    width: 100%;
+  }
+}
+
+/* ── The panel's tabs ───────────────────────────────────────────────── */
+
+.t-panel h3 {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 0 0 10px;
+}
+
+.t-panel section {
+  margin-top: 24px;
+}
+
+.t-score {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  color: var(--ink-3);
+  font-size: 14px;
+}
+
+.t-score b {
+  font-size: 34px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  line-height: 1;
+}
+
+.t-verdict {
+  margin: 12px 0 0;
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.t-reason {
+  margin: 14px 0 0;
+  font-size: 14px;
+  color: var(--ink-2);
+  line-height: 1.6;
+}
+
+.t-reqs {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border-top: 1px solid var(--line);
+}
+
+.t-reqs li {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.t-reqs li .t-tag {
+  margin-left: 8px;
+}
+
+.t-reqs small {
+  display: block;
+  color: var(--ink-3);
+  font-size: 12.5px;
+  margin-top: 2px;
+}
+
+.t-req {
+  font-size: 12.5px;
+  font-weight: 600;
+  padding-top: 1px;
+}
+
+.t-req.partial {
+  color: var(--ink-2);
+}
+
+.t-req.missing {
+  color: var(--ink-3);
+  font-weight: 500;
+}
+
+.t-why .t-rows {
+  margin-bottom: 10px;
+}
+
+.t-doc-switch {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* The one lifted box on this screen: the letter itself. */
+.t-doc {
+  margin-top: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  padding: 16px 18px 18px;
+  font-size: 14.5px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.t-doc p {
+  margin: 0;
+  white-space: pre-line;
+}
+
+.t-doc p + p {
+  margin-top: 10px;
+}
+
+.t-doc-subject {
+  font-size: 13.5px;
+  color: var(--ink-3);
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.t-doc-subject b {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.t-edit {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.t-cv {
+  margin-top: 12px;
+}
+
+.t-pdf {
+  width: 100%;
+  height: 520px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  background: #fff;
+}
+
+.t-checks {
+  margin-top: 18px;
+}
+
+.t-checks .t-rows > div {
+  grid-template-columns: 96px minmax(0, 1fr);
+}
+
+.t-checks .hot {
+  color: var(--signal);
+  font-weight: 500;
+}
+
+.t-notes {
+  display: flex;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.t-notes .input {
+  flex: 1;
+  min-width: 0;
+  height: 30px;
+  min-height: 30px;
+}
+
+.t-fine {
+  color: var(--ink-3);
+  font-size: 13px;
+  margin: 10px 0 0;
+}
+
+.t-final {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.t-final .btn.primary {
+  flex: 1;
+  justify-content: center;
+}
+
+.t-handed {
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.t-handed p {
+  margin: 0 0 12px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.t-plain {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 8px;
+  border-top: 1px solid var(--line);
+}
+
+.t-plain li {
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.t-plain a {
+  color: var(--ink);
+}
+
+.t-log {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border-top: 1px solid var(--line);
+}
+
+.t-log li {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 13.5px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.t-log time {
+  display: block;
+  color: var(--ink-3);
+  font-size: 12.5px;
+}
+
+.t-history > .t-rows {
+  margin-bottom: 4px;
+}

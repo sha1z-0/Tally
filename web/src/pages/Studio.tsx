@@ -311,7 +311,7 @@ function CopyBtn({ text }: { text: string }) {
   );
 }
 
-function CvTab({ cv, onChange, pdfUrl, dirty }: { cv: TailoredCv; onChange: (cv: TailoredCv) => void; pdfUrl: string; dirty: boolean }) {
+export function CvTab({ cv, onChange, pdfUrl, dirty }: { cv: TailoredCv; onChange: (cv: TailoredCv) => void; pdfUrl: string; dirty: boolean }) {
   const [view, setView] = useState<'preview' | 'edit'>('preview');
   return (
     <div className="stack">
