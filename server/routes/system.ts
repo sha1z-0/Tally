@@ -23,6 +23,7 @@ import { uiRoutes } from './ui.ts';
 import { todayRoutes } from './today.ts';
 import { applicationTableRoutes } from './applist.ts';
 import { pasteRoutes } from './paste.ts';
+import { careerOpsRoutes } from '../careerops/routes.ts';
 import { resultsRoutes } from './results.ts';
 
 const token = z.string().regex(/^[a-z0-9][a-z0-9-_.]{0,80}$/i, 'Board tokens are letters, digits, dashes');
@@ -34,6 +35,7 @@ export async function systemRoutes(app: FastifyInstance) {
   await todayRoutes(app);
   await applicationTableRoutes(app);
   await pasteRoutes(app);
+  await careerOpsRoutes(app);
   await resultsRoutes(app);
 
   // ── Overview ──────────────────────────────────────────────────────────

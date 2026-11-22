@@ -6,6 +6,7 @@ import { hackernews } from './community.ts';
 import { gamedev, nicheFeeds, reddit, simplify, workingnomads } from './feeds.ts';
 import { jobspy } from './jobspy.ts';
 import { mustakbil, rozee } from './local.ts';
+import { careerops } from './careerops.ts';
 import { fourdayweek, pythonjobs, ycombinator } from './niche.ts';
 import { DEFAULT_BOARDS } from './boards.ts';
 import type { Boards, Connector } from './types.ts';
@@ -40,6 +41,8 @@ export const CONNECTORS: Connector[] = [
   ycombinator,
   rozee,
   mustakbil,
+  // Works with career-ops (Part C): its inbox, read only, when the integration is on.
+  careerops,
 ];
 
 export function connectorById(id: string): Connector | undefined {

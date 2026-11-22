@@ -1,0 +1,6 @@
+{
+  "name": "career-ops",
+  "version": "1.40.0",
+  "private": true,
+  "description": "A stand-in for a career-ops install, used only by scripts/checks/c1-careerops.ts. Made-up data; no career-ops code."
+}

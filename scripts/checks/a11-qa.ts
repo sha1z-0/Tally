@@ -251,7 +251,8 @@ export default async function a11({ check, section, pending, sharedBrowser }: Ha
     const covered = new Set(index.recorded.map((e) => e.connector.toLowerCase()));
     // A01 records its own connectors as fixtures/feeds/<connector>-*; either source of truth counts.
     const a01 = new Set(fs.readdirSync(FEEDS_DIR).map((n) => n.split('-')[0].toLowerCase()));
-    for (const c of CONNECTORS) assert.ok(covered.has(c.id.toLowerCase()) || a01.has(c.id.toLowerCase()), `no recording for ${c.id}`);
+    // career-ops reads a local folder, not the network (covered by c1-careerops.ts with fixtures/careerops).
+    for (const c of CONNECTORS) if (c.id !== 'careerops') assert.ok(covered.has(c.id.toLowerCase()) || a01.has(c.id.toLowerCase()), `no recording for ${c.id}`);
     const { XMLParser } = await import('fast-xml-parser');
     for (const e of [...index.recorded, ...index.e2e]) {
       const text = fs.readFileSync(path.join(FEEDS_DIR, e.file), 'utf8');
@@ -554,6 +555,7 @@ export default async function a11({ check, section, pending, sharedBrowser }: Ha
       path.join('server', 'api', 'files.ts'), // case-insensitive path containment on Windows, exact elsewhere
       path.join('server', 'campaign', 'awake.ts'), // keep-awake helper; a no-op unless platform === 'win32'
       path.join('server', 'scout', 'jobspy.ts'), // venv layout: Scriptspython.exe on Windows, bin/python elsewhere
+      path.join('server', 'careerops', 'index.ts'), // finding the owner's CLI: `where` on Windows, `which` elsewhere; .cmd shims need a shell
     ]);
     const offenders: string[] = [];
     const walk = (dir: string) => {

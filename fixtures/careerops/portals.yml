@@ -1,0 +1,16 @@
+title_filter:
+  positive: ["Engineer", "Developer"]
+  negative: ["Senior Staff"]
+
+tracked_companies:
+  - {name: Harrowmede Health, careers_url: "https://boards.greenhouse.io/harrowmede", enabled: true}
+  - name: Lanternfish Labs
+    careers_url: https://jobs.lever.co/lanternfish
+    enabled: true
+  - name: Copperbeam Studio
+    careers_url: "https://copperbeam.example.com/careers"   # their own page
+  # - {name: Commented Out Co, careers_url: "https://commented.example.com/jobs", enabled: true}
+  - {name: Dormant Works, careers_url: "https://dormant.example.com/jobs", enabled: false}
+
+search_queries:
+  - {name: "Ashby engineers", query: 'site:jobs.ashbyhq.com "Engineer"', enabled: true}

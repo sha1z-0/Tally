@@ -378,6 +378,12 @@ export class Engine {
         if (r.setAside.length) this.say(`${r.setAside.length} by-hand job${r.setAside.length === 1 ? '' : 's'} not done in time and set aside (the bot cannot reach the site)`);
         const told = await readyAlert(now, (kind, p) => this.deps.notify(kind, p));
         if (told) this.say(`Told you ${told} by-hand job${told === 1 ? ' is' : 's are'} ready`);
+        // Works with career-ops: read any new review reports (files on this computer; cheap when there are none).
+        const co = await import('../careerops/index.ts');
+        if (co.careerOpsOn()) {
+          const r = co.importReviews();
+          if (r.matched) this.say(`career-ops: ${r.matched} review${r.matched === 1 ? '' : 's'} matched to jobs`);
+        }
       });
     }
     // New unknown questions to Telegram, every tick (cheap when there are none).

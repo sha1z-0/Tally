@@ -251,7 +251,9 @@ export default async function scout({ check, section }: Harness) {
   });
   const results: Record<string, RawJob[]> = {};
   for (const c of CONNECTORS) {
-    if (c.id === 'jobspy') continue;
+    // JobSpy runs a Python sidecar and career-ops reads a local folder: neither has a network payload to replay.
+    // career-ops is covered by scripts/checks/c1-careerops.ts with a stand-in folder.
+    if (c.id === 'jobspy' || c.id === 'careerops') continue;
     await check(`${c.id}: parses its recorded payload`, async () => {
       const jobs = await c.run(ctx());
       results[c.id] = jobs;
