@@ -6,6 +6,7 @@ import { clock, day, plain, stamp, until } from '../kit';
 import { Btn, ago, useToast } from '../ui';
 import { CampaignEditor, STEP_LABEL, useCampaigns } from '../pages/Campaigns';
 import { LinkTabs, Rows } from './components';
+import { Results } from './Results';
 import './campaigns.css';
 
 /* Campaigns: the list on the left, one campaign open on the right. docs/build/TALLY-PLAN.md, section 5. */
@@ -128,7 +129,8 @@ function ReportsTab({ c }: { c: Campaign }) {
   const list = steps.data?.steps ?? [];
   return (
     <div>
-      <p className="t-fine" style={{ marginTop: 0 }}>
+      <Results campaignId={c.id} />
+      <p className="t-fine">
         A daily report goes out by Telegram and email. <a href="#/campaigns?sub=digests">Read past reports, or send today's now</a>.
       </p>
       <section>

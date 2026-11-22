@@ -161,6 +161,12 @@ for (let i = 0; i < TOTAL; i++) {
   setState(id, scored ? 'scored' : aside ? 'skipped' : 'found', at + 60_000, aside ? pick(SET_ASIDE) : null);
 }
 
+// The lane each sent application went out in: the best-graded by hand, the rest by the bot.
+run(
+  "UPDATE applications SET lane = CASE WHEN (SELECT ai_score FROM jobs WHERE jobs.id = applications.job_id) >= 85 THEN 'hand' ELSE 'auto' END WHERE id LIKE 'demo-app-%' AND status = 'sent' AND campaign_id = ?",
+  campaign.id,
+);
+
 // A hand-made draft waiting for approval (no campaign).
 const kestrel = insertJob('Junior Full-Stack Developer', 'Kestrel Freight', now - 26 * 3600_000, 82);
 run(

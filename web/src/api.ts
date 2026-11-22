@@ -645,6 +645,29 @@ export type TodayItem =
       url: string;
     };
 
+/** GET /api/results: sent, replies and interviews by lane, grade and source (server/routes/results.ts). */
+export interface ResultRow {
+  key: string;
+  label: string;
+  sent: number;
+  replied: number;
+  interviews: number;
+  rejections: number;
+  replyRate: number | null;
+  interviewRate: number | null;
+}
+
+export interface ResultsView {
+  since: string | null;
+  campaignId: string | null;
+  mailbox: { connected: boolean; lastPoll: string | null };
+  totals: ResultRow;
+  byLane: ResultRow[];
+  bySource: ResultRow[];
+  byGrade: ResultRow[];
+  minForRate: number;
+}
+
 /** GET /api/applications/:id/paste: the by-hand lane's ready-to-paste view (server/routes/paste.ts). */
 export interface PasteView {
   applicationId: string;
