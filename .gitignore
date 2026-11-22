@@ -8,3 +8,7 @@ __pycache__/
 
 # Personal run reports (never published)
 reports/
+
+# The stand-in career-ops folder the checks use (made-up data only, see fixtures/careerops/README.md)
+!fixtures/careerops/data/
+!fixtures/careerops/reports/
