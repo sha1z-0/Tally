@@ -392,6 +392,11 @@ db.exec(`
 addColumn('unknown_questions', 'answered_at', 'TEXT');
 addColumn('unknown_questions', 'answer_id', 'TEXT');
 db.exec('CREATE INDEX IF NOT EXISTS profile_facts_source ON profile_facts(source, active)');
+// Lanes by grade (Part B): which lane a picked job is in ('auto' or 'hand'; NULL means auto, as before), when it entered
+// that lane (the by-hand clock starts here), and the lane each application went out in.
+addColumn('pipeline', 'lane', 'TEXT');
+addColumn('pipeline', 'lane_at', 'TEXT');
+addColumn('applications', 'lane', 'TEXT');
 
 // API rate-limit counters (A07): one row per bucket ("req:<keyId>", "ai:<keyId>", "fail:<addr>") and time slot, so
 // limits hold across restarts and across processes (the HTTP server and each stdio MCP process share them).

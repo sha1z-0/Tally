@@ -6,6 +6,8 @@ import { loadMatchProfile } from '../match/profile.ts';
 import { matchSettings } from '../match/settings.ts';
 import { activeClaim } from './claims.ts';
 import { transition } from './pipeline.ts';
+import { inHandLane } from './lanes.ts';
+import type { Grade } from '../match/scoring.ts';
 import './schema.ts';
 
 /**
@@ -19,10 +21,11 @@ import './schema.ts';
  */
 
 /** Settings that change which jobs a campaign wants. */
-const FILTER_FIELDS = ['roles', 'categories', 'locations', 'remoteOnly', 'stretchLevel', 'minScore', 'maxAgeDays'] as const;
+const FILTER_FIELDS = ['roles', 'categories', 'locations', 'remoteOnly', 'stretchLevel', 'minScore', 'maxAgeDays', 'byHandFrom'] as const;
 
 /** Skips that came from the campaign's own settings, so new settings may undo them. */
-const REOPEN_CODES = new Set<FilterCode>(['category', 'location', 'remote_only', 'remote_region', 'stale', 'weak_match']);
+// 'unreachable' too: switching lanes on (or lowering the by-hand cut-off) gives jobs the bot can't reach a score.
+const REOPEN_CODES = new Set<FilterCode>(['category', 'location', 'remote_only', 'remote_region', 'stale', 'weak_match', 'unreachable']);
 
 export function filtersChanged(before: CampaignConfig, after: CampaignConfig): boolean {
   return FILTER_FIELDS.some((k) => JSON.stringify(before[k]) !== JSON.stringify(after[k]));
@@ -34,12 +37,12 @@ interface Row {
   match: string | null;
 }
 
-function skipCause(match: string | null): { code: FilterCode | null; belowMinimum: boolean } {
+function skipCause(match: string | null): { code: FilterCode | null; belowMinimum: boolean; grade: Grade | null } {
   try {
-    const m = JSON.parse(match ?? 'null') as { reason?: string; explain?: { filter?: { code?: FilterCode } } } | null;
-    return { code: m?.explain?.filter?.code ?? null, belowMinimum: /below the campaign minimum/.test(m?.reason ?? '') };
+    const m = JSON.parse(match ?? 'null') as { reason?: string; grade?: Grade; explain?: { filter?: { code?: FilterCode } } } | null;
+    return { code: m?.explain?.filter?.code ?? null, belowMinimum: /below the campaign minimum/.test(m?.reason ?? ''), grade: m?.grade ?? null };
   } catch {
-    return { code: null, belowMinimum: false };
+    return { code: null, belowMinimum: false, grade: null };
   }
 }
 
@@ -74,8 +77,13 @@ export interface RefilterResult {
   rechecked: number;
 }
 
-export function refilterCampaign(campaignId: string, cfg: CampaignConfig): RefilterResult {
+export function refilterCampaign(campaignId: string, cfg: CampaignConfig, before?: CampaignConfig): RefilterResult {
   const out: RefilterResult = { reopened: 0, dropped: 0, rechecked: 0 };
+  // Only the by-hand cut-off moved: nothing picked needs re-scoring (the lane is set at the pick), and of the jobs set
+  // aside only two kinds can gain: ones the bot could not reach, and ones below the minimum that now grade by hand.
+  if (before && FILTER_FIELDS.every((k) => k === 'byHandFrom' || JSON.stringify(before[k]) === JSON.stringify(cfg[k]))) {
+    return reopenForLanes(campaignId, cfg);
+  }
   const rows = all<Row>(
     `SELECT p.job_id, p.state, j.match FROM pipeline p JOIN jobs j ON j.id = p.job_id
       WHERE p.campaign_id = ? AND p.state IN ('skipped', 'scored', 'selected')`,
@@ -118,6 +126,24 @@ export function refilterCampaign(campaignId: string, cfg: CampaignConfig): Refil
     if (!r.cause.belowMinimum && !(r.cause.code && REOPEN_CODES.has(r.cause.code))) continue;
     if (stillOut.has(r.job_id)) continue;
     transition(r.job_id, 'found', { campaignId, reason });
+    out.reopened++;
+  }
+  return out;
+}
+
+function reopenForLanes(campaignId: string, cfg: CampaignConfig): RefilterResult {
+  const out: RefilterResult = { reopened: 0, dropped: 0, rechecked: 0 };
+  const rows = all<Row>("SELECT p.job_id, p.state, j.match FROM pipeline p JOIN jobs j ON j.id = p.job_id WHERE p.campaign_id = ? AND p.state = 'skipped'", campaignId);
+  const profile = loadMatchProfile();
+  const candidates = rows
+    .map((r) => ({ ...r, cause: skipCause(r.match) }))
+    .filter((r) => r.cause.code === 'unreachable' || (r.cause.belowMinimum && inHandLane(r.cause.grade, cfg)));
+  if (!profile || !candidates.length) return out;
+  const fctx = buildFilterContext(cfg, profile, nowIso(), matchSettings().legitimacyFloor);
+  const fits = new Set(loadJobs(candidates.map((r) => r.job_id)).filter((j) => hardFilter(j, fctx).pass).map((j) => j.id));
+  for (const r of candidates) {
+    if (!fits.has(r.job_id)) continue;
+    transition(r.job_id, 'found', { campaignId, reason: 'By-hand lane changed: checking again' });
     out.reopened++;
   }
   return out;

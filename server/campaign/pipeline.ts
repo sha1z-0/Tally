@@ -23,6 +23,8 @@ interface Row {
   next_action_at: string | null;
   last_error: string | null;
   updated_at: string;
+  lane?: 'auto' | 'hand' | null;
+  lane_at?: string | null;
 }
 
 const toRow = (r: Row): PipelineRow => ({
@@ -33,6 +35,8 @@ const toRow = (r: Row): PipelineRow => ({
   nextActionAt: r.next_action_at,
   lastError: r.last_error,
   updatedAt: r.updated_at,
+  lane: r.lane ?? null,
+  laneAt: r.lane_at ?? null,
 });
 
 export function pipelineState(jobId: string): PipelineRow | null {

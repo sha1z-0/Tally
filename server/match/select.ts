@@ -4,6 +4,9 @@ import type { CampaignConfig } from '../contracts/campaign.ts';
 import { activityFor, byCompany, companyKeys, inFlight, recentSubmissions } from './companies.ts';
 import { SENIORITY_CAP } from './scoring.ts';
 import { setDecision, type StoredMatch } from './store.ts';
+import { inHandLane, setLane } from '../campaign/lanes.ts';
+import type { Lane } from '../contracts/campaign.ts';
+import { unreachable } from './reach.ts';
 
 /**
  * Selection: the ordered, diversified queue for a campaign's open slots.
@@ -28,6 +31,8 @@ export interface PlanItem {
   /** Score after the category-spread penalty at the moment it was picked. */
   effective: number;
   reason: string;
+  /** Set only when the campaign has lanes on; jobs from a campaign with lanes off keep no lane (they apply themselves). */
+  lane?: Lane;
 }
 
 export interface SelectionPlan {
@@ -48,12 +53,16 @@ interface Row {
   posted_at: string | null;
   status: string;
   match: string | null;
+  url: string;
+  apply_url_canonical: string | null;
+  apply_email: string | null;
 }
 
 export function planSelection(cfg: CampaignConfig, campaignId: string, slots: number, now = nowIso()): SelectionPlan {
   const plan: SelectionPlan = { chosen: [], held: [], skipped: [] };
   const rows = all<Row>(
-    `SELECT p.job_id, p.campaign_id, j.title, j.company, j.company_id, j.category, j.posted_at, j.status, j.match
+    `SELECT p.job_id, p.campaign_id, j.title, j.company, j.company_id, j.category, j.posted_at, j.status, j.match,
+            j.url, j.apply_url_canonical, j.apply_email
        FROM pipeline p JOIN jobs j ON j.id = p.job_id
       WHERE p.state = 'scored'
         AND (p.campaign_id = ? OR p.campaign_id IS NULL OR p.campaign_id IN (SELECT id FROM campaigns WHERE status = 'ended' OR ends_at <= ?))`,
@@ -102,7 +111,7 @@ export function planSelection(cfg: CampaignConfig, campaignId: string, slots: nu
       drop('dismissed by you');
       continue;
     }
-    if (m.stretch.blockers.length) {
+    if (m.stretch?.blockers?.length) {
       drop(`blocker: ${m.stretch.blockers.join('; ')}`);
       continue;
     }
@@ -113,7 +122,17 @@ export function planSelection(cfg: CampaignConfig, campaignId: string, slots: nu
       drop(`${senior.reason}: years away, never applied to`);
       continue;
     }
-    if (m.screenPassScore < cfg.minScore) {
+    // Lanes on: a by-hand grade is picked on its grade (the minimum decides what the bot applies to), and a job no
+    // automatic route can reach is only worth picking when the owner will apply to it.
+    const lanes = (cfg.byHandFrom ?? 'off') !== 'off';
+    const hand = lanes && inHandLane(m.grade, cfg);
+    if (lanes) item.lane = hand ? 'hand' : 'auto';
+    const noRoute = lanes && !hand ? unreachable({ url: r.url, applyUrl: r.apply_url_canonical, applyEmail: r.apply_email }) : null;
+    if (noRoute) {
+      drop(`${noRoute} (grade ${m.grade}, below the by-hand lane)`);
+      continue;
+    }
+    if (m.screenPassScore < cfg.minScore && !hand) {
       drop(`screen-pass ${m.screenPassScore} is below the campaign minimum of ${cfg.minScore}`);
       continue;
     }
@@ -171,7 +190,16 @@ export function planSelection(cfg: CampaignConfig, campaignId: string, slots: nu
         bestEff = eff;
       }
     }
-    plan.chosen.push({ jobId: best.jobId, title: best.title, company: best.company, category: best.category, score: best.score, effective: bestEff, reason: `screen-pass ${best.score}, pick ${plan.chosen.length + 1}` });
+    plan.chosen.push({
+      jobId: best.jobId,
+      title: best.title,
+      company: best.company,
+      category: best.category,
+      score: best.score,
+      effective: bestEff,
+      reason: `screen-pass ${best.score}, pick ${plan.chosen.length + 1}${best.lane === 'hand' ? ', by hand' : ''}`,
+      ...(best.lane ? { lane: best.lane } : {}),
+    });
     for (const k of best.keys) pickedPerCompany.set(k, (pickedPerCompany.get(k) ?? 0) + 1);
     pickedPerCategory.set(best.category, (pickedPerCategory.get(best.category) ?? 0) + 1);
     remaining.length = 0;
@@ -188,6 +216,7 @@ export function applySelection(plan: SelectionPlan, campaignId: string): string[
   }
   for (const c of plan.chosen) {
     transition(c.jobId, 'selected', { campaignId, reason: c.reason });
+    if (c.lane) setLane(c.jobId, c.lane, { by: 'pick', campaignId });
     setDecision(c.jobId, 'selected', c.reason);
   }
   return plan.chosen.map((c) => c.jobId);

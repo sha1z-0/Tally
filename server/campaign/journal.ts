@@ -24,6 +24,10 @@ export type StepName =
   | 'requeue'
   | 'recover'
   | 'release'
+  /** The job moved between lanes ('auto' or 'hand'; detail.by says who moved it). */
+  | 'lane'
+  /** A by-hand job is written (and its form filled, when there is one) and waits for the owner. */
+  | 'ready'
   | 'error';
 
 export interface StepRow {

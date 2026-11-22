@@ -13,6 +13,8 @@ import { loadMatchProfile, profileEmbeddingText, type MatchProfile } from './pro
 import { MATCH_VERSION } from './rubric.ts';
 import { clampDimensions, isFresh, normaliseRequirements, scoreMatch, worseLegitimacy, type JobMatchAssessment } from './scoring.ts';
 import { matchSettings } from './settings.ts';
+import { unreachable } from './reach.ts';
+import { inHandLane } from '../campaign/lanes.ts';
 import { jobSimilarity, preRank as combinePreRank } from './similarity.ts';
 import { readMatch, rejectedMatch, saveAssessed, saveRejected, type StoredMatch } from './store.ts';
 
@@ -227,7 +229,7 @@ export function finalise(
     similarity: number | null;
     preRank: number;
     profile: MatchProfile;
-    cfg: Pick<CampaignConfig, 'stretchLevel' | 'minScore'>;
+    cfg: Pick<CampaignConfig, 'stretchLevel' | 'minScore'> & Partial<Pick<CampaignConfig, 'byHandFrom'>>;
     now: string;
     campaignId: string | null;
     task: string;
@@ -253,10 +255,17 @@ export function finalise(
   const blockers = s.breakdown.blockers;
   let decision: MatchResult['decision'] = 'scored';
   let reason = '';
+  // Lanes on: a by-hand grade is picked on its grade, even below the campaign minimum (which decides what the bot applies
+  // to), and a job no automatic route can reach is kept only when the owner will apply to it by hand.
+  const byHand = inHandLane(s.grade, { byHandFrom: ctx.cfg.byHandFrom ?? 'off' });
+  const noRoute = (ctx.cfg.byHandFrom ?? 'off') !== 'off' && !byHand ? unreachable(job) : null;
   if (blockers.length) {
     decision = 'skipped';
     reason = `blocker: ${blockers.join('; ')}`;
-  } else if (ctx.pipelineOn && s.screenPassScore < ctx.cfg.minScore) {
+  } else if (ctx.pipelineOn && noRoute) {
+    decision = 'skipped';
+    reason = `filter: ${noRoute}`;
+  } else if (ctx.pipelineOn && s.screenPassScore < ctx.cfg.minScore && !byHand) {
     decision = 'skipped';
     reason = `screen-pass ${s.screenPassScore} is below the campaign minimum of ${ctx.cfg.minScore}`;
   }
@@ -294,7 +303,8 @@ export function finalise(
       seniorityFit: a.seniorityFit,
       task: ctx.task,
       breakdown: s.breakdown,
-      filter: null,
+      // Kept as a filter skip so a later settings change (lanes switched on, a lower cut-off) can reopen it.
+      filter: ctx.pipelineOn && noRoute && decision === 'skipped' && !blockers.length ? { code: 'unreachable', reason: noRoute } : null,
     },
   };
   MatchResultSchema.parse(m); // the contract must hold for every stored result

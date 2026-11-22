@@ -121,7 +121,9 @@ export const CreateCampaignSchema = z.object({
 export function createCampaign(input: { name: string; config: unknown }, opts: { compat?: boolean; rehearseOnly?: boolean } = {}): Campaign {
   const name = input.name.trim().slice(0, 80);
   if (!name) throw new AppError(400, 'BAD_NAME', 'Give the campaign a name.');
-  const cfg = validateConfig(input.config);
+  // New campaigns start with lanes on (A and S by hand); the /api/hunt shim keeps the old behaviour.
+  const given = (input.config ?? {}) as Record<string, unknown>;
+  const cfg = validateConfig(opts.compat || 'byHandFrom' in given ? given : { ...given, byHandFrom: 'A' });
   const id = crypto.randomUUID();
   const ts = dbNow();
   tx(() => {
@@ -164,7 +166,7 @@ export function updateCampaign(id: string, patch: { name?: string; config?: unkn
   );
   // New roles, fields, places or limits: jobs sorted under the old ones get sorted again.
   if (filtersChanged(cur.config, cfg)) {
-    const r = refilterCampaign(id, cfg);
+    const r = refilterCampaign(id, cfg, cur.config);
     if (r.reopened || r.dropped || r.rechecked) {
       logEvent('campaign', `${name}: settings changed; ${r.reopened} set-aside jobs reopened, ${r.rechecked} re-scored, ${r.dropped} dropped`);
     }

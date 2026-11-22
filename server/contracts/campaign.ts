@@ -7,6 +7,11 @@ import { StretchLevel } from './match.ts';
 export const CampaignStatus = z.enum(['draft', 'active', 'paused', 'ended']);
 export type CampaignStatus = z.infer<typeof CampaignStatus>;
 
+export const ByHandFrom = z.enum(['S', 'A', 'B', 'off']);
+export type ByHandFrom = z.infer<typeof ByHandFrom>;
+export const Lane = z.enum(['auto', 'hand']);
+export type Lane = z.infer<typeof Lane>;
+
 export const CampaignConfigSchema = z.object({
   startsAt: z.string(),
   endsAt: z.string(),
@@ -40,6 +45,14 @@ export const CampaignConfigSchema = z.object({
    * quality: two letter drafts, a recruiter critic (bar 5/10) and one revision; for the jobs you care most about.
    */
   writingMode: z.enum(['volume', 'quality']).default('volume'),
+  /**
+   * Lanes by grade. Jobs graded at or above this go to the owner "by hand": written in quality mode, the form filled
+   * but never submitted. 'off' keeps the old behaviour (every pick applies itself); campaigns saved before lanes existed
+   * read as 'off', and new campaigns start at 'A' (createCampaign).
+   */
+  byHandFrom: ByHandFrom.default('off'),
+  /** Hours a by-hand job waits for the owner before it falls back (0: it waits until the owner acts). */
+  byHandHours: z.number().int().min(0).max(336).default(48),
 });
 export type CampaignConfig = z.infer<typeof CampaignConfigSchema>;
 
@@ -102,5 +115,8 @@ export const PipelineRowSchema = z.object({
   nextActionAt: z.string().nullable(),
   lastError: z.string().nullable(),
   updatedAt: z.string(),
+  /** Null for jobs picked before lanes existed, and for jobs not picked yet: both behave as 'auto'. */
+  lane: Lane.nullable().optional(),
+  laneAt: z.string().nullable().optional(),
 });
 export type PipelineRow = z.infer<typeof PipelineRowSchema>;

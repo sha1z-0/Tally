@@ -13,6 +13,7 @@ import { pipelineState, transition } from './pipeline.ts';
 import { ruledOutNow } from './refilter.ts';
 import { backoffMs } from './settings.ts';
 import { applyTarget, hasApplyEmail, unreachableLink } from '../match/reach.ts';
+import { laneOf, READY_PREFIX } from './lanes.ts';
 
 /**
  * One application, start to finish: write → route → fill → verify → submit.
@@ -73,6 +74,7 @@ function updateApplication(appId: string | null, status: string, fields: { reaso
   run(
     `UPDATE applications SET status = ?, reason = COALESCE(?, reason), shot = COALESCE(?, shot), answers = COALESCE(?, answers),
        channel = COALESCE(?, channel), campaign_id = COALESCE(?, campaign_id), auto = 1,
+       lane = COALESCE((SELECT p.lane FROM pipeline p WHERE p.job_id = applications.job_id), lane),
        sent_at = CASE WHEN ? THEN ? ELSE sent_at END, updated_at = ? WHERE id = ?`,
     status,
     fields.reason ?? null,
@@ -190,6 +192,8 @@ export async function applyOne(ctx: WorkerCtx, item: QueueItem): Promise<JobResu
 
     // ── Write ──
     let packet = loadPacket(jobId);
+    // By hand: the owner applies, so a site the bot can't open is no reason to stop (the owner gets a ready-to-paste view).
+    const hand = laneOf(jobId) === 'hand';
     // A job with no route Bureau may use (only a LinkedIn or Indeed link, no form, no email) is set aside before
     // anything is paid for: writing it would only end in "needs you".
     if (row.state === 'selected' && !packet) {
@@ -201,7 +205,7 @@ export async function applyOne(ctx: WorkerCtx, item: QueueItem): Promise<JobResu
         return 'quick';
       }
       const pre = chooseRoute(j, item.campaign, deps.emailReady());
-      const why = pre.kind === 'none' ? pre.reason : pre.kind === 'form' ? unreachableLink(pre.url) : null;
+      const why = hand ? null : pre.kind === 'none' ? pre.reason : pre.kind === 'form' ? unreachableLink(pre.url) : null;
       if (why) {
         transition(jobId, 'skipped', { reason: why });
         recordStep(clock.now(), { campaignId, jobId, step: 'skip', status: 'no_route', detail: { reason: why } });
@@ -217,17 +221,18 @@ export async function applyOne(ctx: WorkerCtx, item: QueueItem): Promise<JobResu
         j.company,
         get<{ company_id: string | null }>('SELECT company_id FROM jobs WHERE id = ?', jobId)?.company_id ?? '',
       )?.n;
-      if (waiting) {
+      if (waiting && !hand) {
         const held = `${j.company}'s form has ${waiting} question${waiting === 1 ? '' : 's'} waiting for your answer (Questions). Its other roles wait until you answer.`;
         transition(jobId, 'skipped', { reason: held });
         recordStep(clock.now(), { campaignId, jobId, step: 'skip', status: 'questions_open', detail: { reason: held } });
         ctx.say(`Set aside ${label(jobId)} before writing: ${held}`, 'info', jobId);
         return 'quick';
       }
-      const formUrl = pre.kind === 'form' ? pre.url : null;
+      const formUrl = pre.kind === 'form' && !(hand && unreachableLink(pre.url)) ? pre.url : null;
       const posting = formUrl && deps.postingOpen ? await deps.postingOpen(formUrl) : 'unknown';
       if (formUrl) recordStep(clock.now(), { campaignId, jobId, step: 'route', status: `posting_${posting}`, detail: { url: formUrl } });
-      if (formUrl && (posting === 'closed' || posting === 'blocked' || posting === 'unreachable')) {
+      // A bot check or a switched-off board page stops the bot, not the owner: by hand, only a closed posting is set aside.
+      if (formUrl && (posting === 'closed' || (!hand && (posting === 'blocked' || posting === 'unreachable')))) {
         const why =
           posting === 'closed'
             ? 'The posting has closed since it was found.'
@@ -273,7 +278,7 @@ export async function applyOne(ctx: WorkerCtx, item: QueueItem): Promise<JobResu
       }
       packet = res;
       savePacket(jobId, campaignId, packet, clock.now());
-      run('UPDATE applications SET campaign_id = ?, auto = 1 WHERE id = ?', campaignId, packet.applicationId);
+      run('UPDATE applications SET campaign_id = ?, auto = 1, lane = (SELECT lane FROM pipeline WHERE job_id = ?) WHERE id = ?', campaignId, jobId, packet.applicationId);
       recordStep(clock.now(), { campaignId, jobId, step: 'write', status: 'done', detail: { applicationId: packet.applicationId } });
       row = transition(jobId, 'written', { reason: 'Packet ready' });
     } else if (row.state === 'writing' && packet) {
@@ -303,6 +308,7 @@ export async function applyOne(ctx: WorkerCtx, item: QueueItem): Promise<JobResu
     // ── Route ──
     const route = chooseRoute(j, item.campaign, deps.emailReady());
     recordStep(clock.now(), { campaignId, jobId, step: 'route', status: route.kind });
+    if (laneOf(jobId) === 'hand') return await viaHand(ctx, item, packet, route);
     if (route.kind === 'none') {
       transition(jobId, 'filling', { reason: 'Choosing a channel' });
       transition(jobId, 'needs_you', { reason: route.reason });
@@ -449,6 +455,95 @@ async function viaForm(ctx: WorkerCtx, item: QueueItem, packet: ApplicationPacke
   });
   await settleOutcome(ctx, item, packet, outcome, live);
   return 'worked';
+}
+
+/**
+ * The by-hand lane. The app never sends: it checks the job is still worth the owner's time, fills the form when the bot
+ * can reach it (never pressing Submit), and stops in needs_you with a reason that starts with READY_PREFIX. The owner
+ * then opens the filled form (or the ready-to-paste view), applies, and presses "I've applied".
+ */
+async function viaHand(ctx: WorkerCtx, item: QueueItem, packet: ApplicationPacket, route: Route): Promise<JobResult> {
+  const { deps } = ctx;
+  const clock = deps.clock;
+  const { jobId } = item;
+  const campaignId = item.campaign.id;
+  const ready = (how: 'form' | 'paste' | 'email', reason: string, extra: { shot?: string | null; answers?: unknown } = {}): JobResult => {
+    if (pipelineState(jobId)?.state === 'written') transition(jobId, 'filling', { reason: 'Getting it ready for you' });
+    const text = `${READY_PREFIX} ${reason}`;
+    transition(jobId, 'needs_you', { reason: text });
+    updateApplication(packet.applicationId, 'needs_you', { reason: text, campaignId, ...extra });
+    recordStep(clock.now(), { campaignId, jobId, step: 'ready', status: how, detail: { applicationId: packet.applicationId } });
+    ctx.say(`Ready for you: ${label(jobId)}`, 'info', jobId);
+    return 'worked';
+  };
+  // Asking the owner to apply twice to one posting (or inside a company cooldown) wastes the one thing the lane spends.
+  const problem = uniquenessProblem(jobId, item.campaign, clock.now());
+  if (problem) {
+    transition(jobId, 'skipped', { reason: problem });
+    recordStep(clock.now(), { campaignId, jobId, step: 'skip', status: 'unique', detail: { reason: problem } });
+    return 'quick';
+  }
+  if (!packet.quality.truth.pass) {
+    return ready('paste', 'the truth lock found claims to check. Read the draft before you use it.');
+  }
+  if (route.kind === 'email') {
+    return ready('email', `the letter to ${route.to} is written. Read it, change what you like, and send it from the Letter tab.`);
+  }
+  const formUrl = route.kind === 'form' && !unreachableLink(route.url) ? route.url : null;
+  if (!formUrl) {
+    return ready('paste', "the CV, the letter and the answers are ready to paste. Apply on the site, then press \"I've applied\".");
+  }
+  ctx.setStep('Filling the form for you');
+  transition(jobId, 'filling', { reason: 'Filling the form for you (it will not be submitted)' });
+  run("UPDATE applications SET channel = 'ats' WHERE id = ?", packet.applicationId);
+  recordStep(clock.now(), { campaignId, jobId, step: 'fill', status: 'started', detail: { live: false, lane: 'hand' } });
+  let outcome: FillOutcome;
+  try {
+    // Never submit; unknown questions are left for the owner, who is about to read the form anyway.
+    outcome = await deps.fill(packet, { submit: false, campaignId, onUnknown: 'needs_you', allowAgent: item.campaign.config.channels.agent, signal: ctx.signal });
+  } catch (err) {
+    if (isNotImplemented(err)) {
+      transition(jobId, 'written', { reason: 'Form engine not available yet' });
+      ctx.unavailable('form engine');
+      return 'unavailable';
+    }
+    if (ctx.signal.aborted) {
+      transition(jobId, 'written', { reason: 'Stopped by the kill switch while filling for you' });
+      return 'stopped';
+    }
+    if (err instanceof AppError && err.code === 'BUDGET') {
+      transition(jobId, 'written', { reason: 'AI budget ran out during the fill' });
+      await ctx.budget(err.message);
+      return 'stopped';
+    }
+    const message = redact((err as Error).message);
+    recordStep(clock.now(), { campaignId, jobId, step: 'outcome', status: 'error', detail: { message, lane: 'hand' } });
+    return ready('paste', `the form could not be filled automatically (${message}). Everything is ready to paste instead.`);
+  }
+  recordStep(clock.now(), {
+    campaignId,
+    jobId,
+    step: 'outcome',
+    status: outcome.status,
+    detail: { verified: outcome.verified, reason: outcome.reason.slice(0, 500), shot: outcome.shotPath, via: outcome.via, live: false, lane: 'hand' },
+  });
+  const extra = { shot: outcome.shotPath, answers: outcome.answers };
+  if (outcome.status === 'submitted') {
+    // Must never happen (submit was off). Record the truth and stop the campaign, as for any unexpected submit.
+    await settleOutcome(ctx, item, packet, outcome, false);
+    return 'worked';
+  }
+  if (outcome.status === 'skipped') {
+    transition(jobId, 'skipped', { reason: outcome.reason });
+    updateApplication(packet.applicationId, 'skipped', { ...extra, reason: outcome.reason, campaignId });
+    return 'worked';
+  }
+  if (outcome.status === 'rehearsed' && outcome.verified) {
+    transition(jobId, 'verified', { reason: 'Form filled and checked for you' });
+    return ready('form', 'the form is filled and checked. Open the filled form, read it, and press Submit yourself.', extra);
+  }
+  if (outcome.status === 'failed') return ready('paste', `the form could not be filled automatically (${outcome.reason}). Everything is ready to paste instead.`, extra);
+  return ready('form', `the form is partly filled: ${outcome.reason}`, extra);
 }
 
 /** Turn a FillOutcome into pipeline and application state. Also used by recovery. */

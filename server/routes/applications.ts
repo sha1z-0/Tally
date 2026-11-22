@@ -6,6 +6,7 @@ import { AppError } from '../errors.ts';
 import { cvPdfFor, highIssues, loadApplication, sendByEmail, type ApplicationRow } from '../services/applications.ts';
 import { emit } from '../services/bus.ts';
 import { canTransition, pipelineState, transition } from '../campaign/pipeline.ts';
+import { recordStep } from '../campaign/journal.ts';
 import { body, json } from './util.ts';
 
 function present(a: ApplicationRow & { title?: string; company?: string; url?: string; ai_score?: number | null; ai_grade?: string | null }) {
@@ -105,11 +106,23 @@ export async function applicationRoutes(app: FastifyInstance) {
   app.post('/api/applications/:id/mark-applied', async (req) => {
     const { id } = req.params as { id: string };
     const a = loadApplication(id);
-    run("UPDATE applications SET status = 'sent', sent_at = ?, updated_at = ? WHERE id = ?", now(), now(), id);
+    const st = pipelineState(a.job_id);
+    run(
+      "UPDATE applications SET status = 'sent', sent_at = ?, updated_at = ?, lane = COALESCE(?, lane) WHERE id = ?",
+      now(),
+      now(),
+      st?.lane ?? null,
+      id,
+    );
     run("UPDATE jobs SET stage = 'applied', updated_at = ? WHERE id = ?", now(), a.job_id);
     // A campaign job the owner finished by hand (a CAPTCHA, an emailed code) leaves "needs you" for good.
-    const st = pipelineState(a.job_id);
-    if (st && st.state !== 'submitted' && canTransition(st.state, 'submitted')) transition(a.job_id, 'submitted', { reason: 'Finished and sent by you' });
+    if (st && st.state !== 'submitted' && canTransition(st.state, 'submitted')) {
+      transition(a.job_id, 'submitted', { reason: st.lane === 'hand' ? 'Applied by you (by-hand lane)' : 'Finished and sent by you' });
+      // A by-hand job counts as sent like any other: the daily totals, the digest and the Results view read these steps.
+      if (st.lane === 'hand') {
+        recordStep(Date.now(), { campaignId: st.campaignId, jobId: a.job_id, step: 'submitted', status: 'ok', detail: { applicationId: id, channel: 'by_hand', lane: 'hand' } });
+      }
+    }
     const job = get<{ title: string; company: string }>('SELECT title, company FROM jobs WHERE id = ?', a.job_id);
     logEvent('applied', `Applied to ${job?.title} at ${job?.company} (${a.channel})`, a.job_id);
     emit({ type: 'jobs-changed' });

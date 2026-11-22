@@ -40,7 +40,7 @@ export interface FilterVerdict {
 }
 
 export interface FilterContext {
-  cfg: Pick<CampaignConfig, 'locations' | 'remoteOnly' | 'categories' | 'companyCooldownDays' | 'maxAgeDays'>;
+  cfg: Pick<CampaignConfig, 'locations' | 'remoteOnly' | 'categories' | 'companyCooldownDays' | 'maxAgeDays'> & Partial<Pick<CampaignConfig, 'byHandFrom'>>;
   profile: MatchProfile;
   now: string;
   /** Lowest legitimacy that still passes (default: suspect passes, ghost and scam don't). */
@@ -264,9 +264,11 @@ export function hardFilter(job: MatchJob, ctx: FilterContext): FilterVerdict {
   const language = missingLanguage(job, profile);
   if (language) return reject('language', language);
 
-  // No route Bureau may use (a bot-walled board, a thread with no email, a LinkedIn-only link): scoring it would be wasted.
+  // No route the bot may use (a bot-walled board, a thread with no email, a LinkedIn-only link). With lanes off, scoring
+  // it would be wasted. With lanes on it is scored anyway: if it grades into the by-hand lane the owner applies, and if
+  // not, the matcher sets it aside after scoring with this same reason.
   const noRoute = unreachable(job);
-  if (noRoute) return reject('unreachable', noRoute);
+  if (noRoute && (cfg.byHandFrom ?? 'off') === 'off') return reject('unreachable', noRoute);
 
   if (prefs.minSalary > 0) {
     // Structured pay first; some boards only put it in the title ("… - $15,000/year USD").

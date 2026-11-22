@@ -22,6 +22,7 @@ import {
 import { buildDigest, getDigest, listDigests, renderDigestText } from './digest.ts';
 import { getEngine } from './index.ts';
 import { stepsForJob } from './journal.ts';
+import { switchLane } from './lanes.ts';
 import { killState, setKillState, stopFilePresent } from './kill.ts';
 import { pipelineLog, pipelineRows, pipelineState } from './pipeline.ts';
 import { AutopilotSettingsSchema, autopilotSettings, saveAutopilotSettings } from './settings.ts';
@@ -96,7 +97,7 @@ export async function campaignRoutes(app: FastifyInstance) {
     } catch {
       /* keep UTC */
     }
-    return { name: 'My campaign', config: { ...cfg, activeHours: { tz, start: '09:00', end: '18:00' }, budgetUsd: 20, dryRunDays: 2, minScore: 60 } };
+    return { name: 'My campaign', config: { ...cfg, activeHours: { tz, start: '09:00', end: '18:00' }, budgetUsd: 20, dryRunDays: 2, minScore: 60, byHandFrom: 'A', byHandHours: 48 } };
   });
 
   app.get('/api/campaigns/status', async () => getEngine().status());
@@ -119,6 +120,13 @@ export async function campaignRoutes(app: FastifyInstance) {
     const steps = stepsForJob(jobId).map((s) => ({ kind: 'step' as const, ts: s.ts, step: s.step, status: s.status, detail: s.detail }));
     const timeline = [...transitions, ...steps].sort((a, b) => a.ts.localeCompare(b.ts));
     return { state, timeline };
+  });
+
+  /** The owner's lane switch: "I'll do this one" (hand) or "Let it apply itself" (auto). */
+  app.post('/api/campaigns/jobs/:jobId/lane', async (req) => {
+    const { jobId } = req.params as { jobId: string };
+    const { lane } = body(z.object({ lane: z.enum(['auto', 'hand']) }), req.body);
+    return switchLane(jobId, lane);
   });
 
   app.get('/api/campaigns/:id', async (req) => view(requireCampaign((req.params as { id: string }).id)));
