@@ -1,4 +1,5 @@
 import type { FastifyInstance } from 'fastify';
+import { careerOpsOn } from '../careerops/index.ts';
 import { z } from 'zod/v4';
 import { apiKey } from '../ai/claude.ts';
 import { all, get, getSetting, setSetting } from '../db.ts';
@@ -172,6 +173,8 @@ export async function uiRoutes(app: FastifyInstance) {
         today: needsYouQueue().length,
       },
       onboarding: { done: ob.done, firstRun: ob.firstRun, ready: ob.ready, total: ob.total },
+      // Optional integrations the screens show only when they are on.
+      integrations: { careerOps: careerOpsOn() },
     };
   });
 

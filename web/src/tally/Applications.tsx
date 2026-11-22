@@ -8,6 +8,7 @@ import { useCampaigns } from '../pages/Campaigns';
 import { StagesBoard } from '../pages/StagesBoard';
 import { Seg, Steps, stepsDone, timeLeft } from './components';
 import { JobPanel, type PanelTab } from './JobPanel';
+import { useCareerOpsOn } from './CareerOps';
 import './applications.css';
 
 /* Applications: one table of every job that passed the checks. docs/build/TALLY-PLAN.md, section 5. */
@@ -79,7 +80,9 @@ export default function Applications() {
   const board = params.get('show') === 'board' || params.get('view') === 'stages';
   const campaign = params.get('campaign') ?? '';
   const job = params.get('job');
-  const tab = (['letter', 'apply', 'form', 'history'].includes(params.get('tab') ?? '') ? params.get('tab') : 'why') as PanelTab;
+  const tab = (['letter', 'apply', 'deep', 'form', 'history'].includes(params.get('tab') ?? '') ? params.get('tab') : 'why') as PanelTab;
+  // The Deep review column is career-ops's: shown only while that integration is on.
+  const deep = useCareerOpsOn();
   const [q, setQ] = useState(params.get('q') ?? '');
   const [limit, setLimit] = useState(PAGE);
   const campaigns = useCampaigns();
@@ -217,6 +220,7 @@ export default function Applications() {
                     <th>Role</th>
                     {view === 'skipped' ? null : <th>Progress</th>}
                     <th className="r">Match</th>
+                    {deep && view !== 'skipped' ? <th className="r">Deep review</th> : null}
                     {lanes && view !== 'skipped' ? <th>Lane</th> : null}
                     <th>{view === 'skipped' ? 'Why it was set aside' : 'Now'}</th>
                   </tr>
@@ -239,6 +243,11 @@ export default function Applications() {
                           </td>
                         )}
                         <td className="r t-num t-match">{r.score ?? ''}</td>
+                        {deep && view !== 'skipped' ? (
+                          <td className="r t-num" title={r.deepScore != null ? 'By career-ops, out of 5' : undefined}>
+                            {r.deepScore != null ? `${r.deepScore.toFixed(1)}/5` : ''}
+                          </td>
+                        ) : null}
                         {lanes && view !== 'skipped' ? <td className="t-lane">{r.lane === 'hand' ? 'By hand' : r.lane === 'auto' ? 'Applies itself' : ''}</td> : null}
                         <td className="t-now">
                           <small className={now.hot && view !== 'skipped' ? 'hot' : undefined}>{view === 'skipped' ? (r.skipReason ?? 'No reason kept') : now.text}</small>

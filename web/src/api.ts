@@ -586,6 +586,8 @@ export interface Shell {
   nextApplyAt: string | null;
   counts: { questions: number; needsYou: number; inbox: number; drafts: number; today: number };
   onboarding: { done: boolean; firstRun: boolean; ready: number; total: number };
+  /** Optional integrations; older servers leave it out. */
+  integrations?: { careerOps: boolean };
 }
 
 /** GET /api/applications/table: the Applications screen (server/routes/applist.ts). */
@@ -615,6 +617,50 @@ export interface AppTableRow {
   grade: string | null;
   /** When a by-hand job's clock runs out. */
   deadline: string | null;
+  /** career-ops's score out of 5, when it reviewed the job. */
+  deepScore?: number | null;
+}
+
+/** Works with career-ops (Part C): server/careerops. */
+export interface CareerOpsSettings {
+  enabled: boolean;
+  folder: string;
+  dataFolder: string;
+  cli: string;
+  dailyReviews: number;
+}
+
+export interface CareerOpsState {
+  settings: CareerOpsSettings;
+  check: {
+    ok: boolean;
+    folder: string;
+    dataFolder: string | null;
+    version: string | null;
+    testedWith: string;
+    inbox: { path: string; pending: number } | null;
+    portals: { path: string; companies: number } | null;
+    reports: number;
+    hasCv: boolean;
+    hasProfile: boolean;
+    cli: { name: string; found: boolean };
+    problems: string[];
+  } | null;
+  plan: { jobs: { jobId: string; url: string; company: string; title: string }[]; waiting: number; usedToday: number; dailyLimit: number; running: boolean; estimate: string };
+  run: { startedAt: string | null; finishedAt: string | null; exitCode: number | null; jobs: number; output: string; running: boolean };
+}
+
+export interface DeepReview {
+  jobId: string;
+  score: number | null;
+  legitimacy: string | null;
+  decision: string | null;
+  archetype: string | null;
+  summary: string | null;
+  contactNote: string | null;
+  reportPath: string;
+  version: string | null;
+  reviewedAt: string;
 }
 
 export interface AppTable {

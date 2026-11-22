@@ -267,7 +267,47 @@ Best regards`,
   );
   return id;
 };
-byHand('Senior-track Frontend Engineer', 'Wren Atlas', 90, 'form', 9);
+const wren = byHand('Senior-track Frontend Engineer', 'Wren Atlas', 90, 'form', 9);
+
+// Works with career-ops: a copy of the stand-in folder (fixtures/careerops, made up), switched on, and a made-up review of
+// the Wren Atlas job, so the Deep review column and tab have something to show.
+{
+  const { default: fs } = await import('node:fs');
+  const { default: path } = await import('node:path');
+  const { ROOT, DATA_DIR } = await import('../server/config.ts');
+  const folder = path.join(DATA_DIR, 'careerops-demo');
+  fs.rmSync(folder, { recursive: true, force: true });
+  fs.cpSync(path.join(ROOT, 'fixtures', 'careerops'), folder, { recursive: true });
+  setSetting('careerops', { enabled: true, folder, dataFolder: '', cli: 'claude', dailyReviews: 5 });
+  const report = path.join(folder, 'reports', '003-wren-atlas-2026-11-21.md');
+  fs.writeFileSync(
+    report,
+    [
+      '# Evaluation: Wren Atlas — Senior-track Frontend Engineer',
+      '',
+      '**Date:** 2026-11-21',
+      `**URL:** https://jobs.example.net/${wren}`,
+      '**Archetype:** Frontend / design systems',
+      '**Score:** 4.4/5',
+      '**Decision:** Apply',
+      '**Legitimacy:** High Confidence',
+      '',
+      '## Verdict (lead)',
+      '',
+      'A made-up demo report. A strong fit: a small team rebuilding its map interface wants someone who has shipped accessible React components to real users.',
+      '',
+    ].join('\n'),
+  );
+  run('DELETE FROM career_ops_reviews');
+  run(
+    `INSERT INTO career_ops_reviews (job_id, score, legitimacy, decision, archetype, summary, contact_note, report_path, version, reviewed_at) VALUES (?, 4.4, 'High Confidence', 'Apply', 'Frontend / design systems', ?, ?, ?, '1.40.0', ?)`,
+    wren,
+    'A strong fit: a small team rebuilding its map interface wants someone who has shipped accessible React components to real users. The posting is fresh and names the team lead.',
+    'Hi Sam, I saw the frontend role on the maps team. I rebuilt a booking form for screen-reader users last year and would like to hear how your team works.',
+    report,
+    new Date().toISOString(),
+  );
+}
 byHand('Frontend Developer', 'Saltmarsh Learning', 86, 'paste', 30);
 
 // Spend: some today, the rest earlier this month.

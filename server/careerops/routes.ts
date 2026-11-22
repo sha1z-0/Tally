@@ -6,6 +6,7 @@ import {
   CareerOpsSettingsSchema,
   checkCareerOps,
   deepReview,
+  exportForReview,
   importCompanies,
   importReviews,
   reportText,
@@ -40,6 +41,7 @@ export async function careerOpsRoutes(app: FastifyInstance) {
     return startReviews(b.jobIds ?? []);
   });
   app.post('/api/careerops/import', async () => importReviews());
+  app.post('/api/careerops/export', async () => exportForReview());
   app.get('/api/careerops/reviews/:jobId', async (req) => ({ review: deepReview((req.params as { jobId: string }).jobId) }));
   app.get('/api/careerops/reviews/:jobId/report', async (req, reply) => {
     const text = reportText((req.params as { jobId: string }).jobId);

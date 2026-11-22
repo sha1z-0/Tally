@@ -676,3 +676,22 @@
     grid-template-columns: 64px minmax(0, 1fr) auto;
   }
 }
+
+/* ── Deep review, by career-ops (Part C) ────────────────────────────── */
+
+.t-deep section {
+  margin-top: 20px;
+}
+
+.t-deep h3 {
+  margin: 0 0 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.t-deep-text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink-2);
+}

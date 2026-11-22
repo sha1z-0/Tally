@@ -192,6 +192,31 @@ export default async function c1CareerOps({ check, section }: Harness) {
     assert.equal((await app.inject({ method: 'GET', url: `/api/careerops/reviews/${jobId}/report` })).statusCode, 403);
   });
 
+  await check('"Write the list" exports without starting anything, for the owner to run career-ops themselves', () => {
+    on({ dailyReviews: 0 });
+    const before = calls.length;
+    const r = CO.exportForReview();
+    assert.ok(r.jobs >= 1, 'not held back by the daily limit: the owner runs it on their own account');
+    assert.ok(fs.readFileSync(path.join(folder, F.LANE_INBOX), 'utf8').includes('## Pending'));
+    assert.equal(calls.length, before, 'nothing was started');
+    assert.equal(hash(ownInbox), ownBefore);
+  });
+
+  section('C3 career-ops: what the screens read');
+
+  await check('Applications rows carry the career-ops score, and the shell says whether the integration is on', async () => {
+    on();
+    const { applicationsTable } = await import('../../server/routes/applist.ts');
+    // (The check above repointed this review's file; it is the one scored 4.3.)
+    const jobId = get<{ job_id: string }>('SELECT job_id FROM career_ops_reviews WHERE score = 4.3')!.job_id;
+    const rows = applicationsTable({ view: 'hand', q: 'Quillstone', limit: 50, offset: 0 }).rows;
+    assert.equal(rows.find((r) => r.jobId === jobId)?.deepScore, 4.3);
+    const { careerOpsOn } = CO;
+    assert.equal(careerOpsOn(), true);
+    off();
+    assert.equal(careerOpsOn(), false);
+  });
+
   await check('with the integration off, nothing can be started', async () => {
     off();
     const r = await app.inject({ method: 'POST', url: '/api/careerops/reviews', payload: {} });

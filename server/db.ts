@@ -398,6 +398,22 @@ addColumn('pipeline', 'lane', 'TEXT');
 addColumn('pipeline', 'lane_at', 'TEXT');
 addColumn('applications', 'lane', 'TEXT');
 addColumn('ai_usage', 'lane', 'TEXT');
+// Works with career-ops (Part C): its deep review of a job, imported from its report files (server/careerops).
+db.exec(`
+  CREATE TABLE IF NOT EXISTS career_ops_reviews (
+    job_id       TEXT PRIMARY KEY,
+    score        REAL,
+    legitimacy   TEXT,
+    decision     TEXT,
+    archetype    TEXT,
+    summary      TEXT,
+    contact_note TEXT,
+    report_path  TEXT NOT NULL,
+    version      TEXT,
+    reviewed_at  TEXT NOT NULL
+  );
+`);
+
 
 // API rate-limit counters (A07): one row per bucket ("req:<keyId>", "ai:<keyId>", "fail:<addr>") and time slot, so
 // limits hold across restarts and across processes (the HTTP server and each stdio MCP process share them).

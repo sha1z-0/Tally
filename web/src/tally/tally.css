@@ -626,6 +626,12 @@ body {
 
 .t-panel .t-tabs {
   margin-top: 20px;
+  /* Up to six tabs (Apply and Deep review appear only when they apply) must fit the 470px panel. */
+  gap: 16px;
+}
+
+.t-panel .t-tabs a {
+  font-size: 13.5px;
 }
 
 .t-panel-body {

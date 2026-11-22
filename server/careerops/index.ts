@@ -2,7 +2,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { z } from 'zod/v4';
-import { all, db, get, getSetting, now, run, setSetting } from '../db.ts';
+import { all, get, getSetting, now, run, setSetting } from '../db.ts';
 import { AppError } from '../errors.ts';
 import { emit } from '../services/bus.ts';
 import { detectAts } from '../scout/detect.ts';
@@ -44,20 +44,7 @@ export const careerOpsOn = () => {
   return s.enabled && !!s.folder;
 };
 
-db.exec(`
-  CREATE TABLE IF NOT EXISTS career_ops_reviews (
-    job_id       TEXT PRIMARY KEY,
-    score        REAL,
-    legitimacy   TEXT,
-    decision     TEXT,
-    archetype    TEXT,
-    summary      TEXT,
-    contact_note TEXT,
-    report_path  TEXT NOT NULL,
-    version      TEXT,
-    reviewed_at  TEXT NOT NULL
-  );
-`);
+// The career_ops_reviews table is created in db.ts (the Applications table reads it).
 
 // ── Check ────────────────────────────────────────────────────────────────────
 
@@ -258,6 +245,13 @@ export function startReviews(extraJobIds: string[] = []): { started: boolean; jo
     },
   });
   return { started: true, jobs: plan.jobs.length, inbox, message: `Started ${plan.jobs.length} review${plan.jobs.length === 1 ? '' : 's'} with ${s.cli}.` };
+}
+
+/** Write the lane inbox without starting anything, for the owner to run career-ops on it themselves. */
+export function exportForReview(extraJobIds: string[] = []): { path: string; jobs: number } {
+  const s = requireOn();
+  const jobs = reviewCandidates(extraJobIds);
+  return { path: writeLaneInbox(dataRoot(s.folder, s.dataFolder), jobs), jobs: jobs.length };
 }
 
 export const runStatus = () => {

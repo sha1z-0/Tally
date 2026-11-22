@@ -6,6 +6,7 @@ import { clock, day, pct, plain, stamp } from '../kit';
 import { Btn, ago, useToast } from '../ui';
 import { CLASS_LABEL } from '../pages/Inbox';
 import { LinkTabs, Panel, Rows, Tag } from './components';
+import { PractiseWithCareerOps } from './CareerOps';
 import './inbox.css';
 
 /* Inbox: replies sorted and linked to their application. docs/build/TALLY-PLAN.md, section 5. */
@@ -133,6 +134,8 @@ function Message({ id }: { id: string }) {
           </ul>
         </section>
       ) : null}
+
+      {m.class === 'interview_invite' || m.class === 'assessment' ? <PractiseWithCareerOps company={m.company} role={m.role} /> : null}
 
       {m.questions.length ? (
         <section>

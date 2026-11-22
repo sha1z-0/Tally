@@ -3,15 +3,17 @@ import { api } from '../api';
 import { useRoute } from '../App';
 import { ApiKeyCard, AutopilotCard, AutostartCard, DataCard, ImapCard, ModelsCard, NotificationsCard, SecurityCard, SidecarCard, SmtpCard, useSettings } from '../pages/Settings';
 import { LinkTabs } from './components';
+import { CareerOpsSettingsCard } from './CareerOps';
 import './settings.css';
 
 /* Settings, in tabs. The cards keep their logic from pages/Settings.tsx. docs/build/TALLY-PLAN.md, section 5. */
 
-type Tab = 'claude' | 'email' | 'system';
+type Tab = 'claude' | 'email' | 'integrations' | 'system';
 
 export default function Settings() {
   const [, params] = useRoute();
-  const tab: Tab = params.get('tab') === 'email' ? 'email' : params.get('tab') === 'system' ? 'system' : 'claude';
+  const raw = params.get('tab');
+  const tab: Tab = raw === 'email' || raw === 'system' || raw === 'integrations' ? raw : 'claude';
   const { data, isError, refetch } = useSettings();
   const usage = useQuery({ queryKey: ['usage'], queryFn: () => api<{ month: number; byTask: { task: string; model: string; calls: number; cost: number; searches: number }[] }>('/api/usage'), enabled: tab === 'claude' });
 
@@ -30,6 +32,7 @@ export default function Settings() {
           { id: 'sources', label: 'Sources', href: '#/settings?sub=sources' },
           { id: 'forms', label: 'Forms', href: '#/settings?sub=forms' },
           { id: 'agents', label: 'API and agents', href: '#/settings?sub=agents' },
+          { id: 'integrations', label: 'Integrations', href: '#/settings?tab=integrations' },
           { id: 'system', label: 'System', href: '#/settings?tab=system' },
         ]}
       />
@@ -57,6 +60,7 @@ export default function Settings() {
               <NotificationsCard />
             </>
           ) : null}
+          {tab === 'integrations' ? <CareerOpsSettingsCard /> : null}
           {tab === 'system' ? (
             <>
               <AutopilotCard />

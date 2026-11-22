@@ -28,7 +28,8 @@ const COLUMNS = `
   p.state, p.campaign_id, p.last_error, p.updated_at AS p_updated, p.lane, j.ai_grade AS grade, c.name AS campaign_name,
   a.id AS app_id, a.status AS app_status, a.channel, a.sent_at, COALESCE(a.reason, a.error) AS app_reason, a.updated_at AS a_updated,
   (SELECT m.class FROM inbox_messages m JOIN applications x ON x.id = m.application_id WHERE x.job_id = j.id ORDER BY m.received_at DESC LIMIT 1) AS reply_class,
-  EXISTS (SELECT 1 FROM unknown_questions q WHERE q.job_id = j.id AND q.status = 'open') AS open_question`;
+  EXISTS (SELECT 1 FROM unknown_questions q WHERE q.job_id = j.id AND q.status = 'open') AS open_question,
+  (SELECT r.score FROM career_ops_reviews r WHERE r.job_id = j.id) AS deep_score`;
 
 const FROM = `
   FROM jobs j
@@ -80,6 +81,7 @@ interface Row {
   a_updated: string | null;
   reply_class: string | null;
   open_question: number;
+  deep_score: number | null;
 }
 
 export function applicationsTable(input: z.infer<typeof Query>) {
@@ -136,6 +138,8 @@ export function applicationsTable(input: z.infer<typeof Query>) {
       skipReason: input.view === 'skipped' ? skipReason(r) : null,
       lane: r.state ? ((r.lane === 'hand' ? 'hand' : 'auto') as 'auto' | 'hand') : null,
       grade: r.grade,
+      /** career-ops's own score out of 5, when it reviewed the job (works with career-ops). */
+      deepScore: r.deep_score,
       deadline: r.lane === 'hand' && r.state && !['submitted', 'skipped'].includes(r.state) ? handDeadline(r.job_id) : null,
     })),
   };

@@ -146,3 +146,55 @@
     margin-top: 12px;
   }
 }
+
+/* ── Works with career-ops (Part C) ─────────────────────────────────── */
+
+.t-co .field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 12px;
+  font-size: 13.5px;
+}
+
+.t-co .field > span {
+  color: var(--ink-2);
+}
+
+.t-co .t-ask-actions {
+  margin-top: 14px;
+}
+
+.t-co-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 160px;
+  gap: 16px;
+}
+
+.t-co-check {
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.t-co-check h3 {
+  margin: 18px 0 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.t-co-check h3:first-child {
+  margin-top: 0;
+}
+
+.t-code {
+  font-family: var(--font-mono, 'Geist Mono Variable', monospace);
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 719px) {
+  .t-co-row {
+    grid-template-columns: 1fr;
+  }
+}
