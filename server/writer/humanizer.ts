@@ -1,4 +1,5 @@
 import { splitSentences } from './text.ts';
+import { bannedPattern, isOff, rulebook } from './rulebook.ts';
 
 /**
  * The humanizer rule set: patterns that make prose read as machine-written.
@@ -201,8 +202,12 @@ export interface Tell {
 
 const HEDGES = /(?<![A-Za-z])(?:perhaps|possibly|potentially|arguably|somewhat|relatively|fairly|might|may be|could potentially|i think|i feel|i believe)(?![A-Za-z])/gi;
 
-/** Every rule hit, plus excessive hedging (more than two hedges in one text). */
+/**
+ * Every rule hit, plus excessive hedging (more than two hedges in one text). The owner's rulebook applies: rules they
+ * switched off are skipped, and their banned phrases are found as the rule "banned-by-you".
+ */
 export function findTells(text: string): Tell[] {
+  const book = rulebook();
   const sentences = splitSentences(text);
   const sentenceAt = (idx: number, match: string): string => {
     const probe = text.slice(Math.max(0, idx - 2), idx + match.length + 2);
@@ -210,13 +215,18 @@ export function findTells(text: string): Tell[] {
   };
   const out: Tell[] = [];
   for (const r of HUMANIZER_RULES) {
+    if (isOff(r.id, book)) continue;
     r.pattern.lastIndex = 0;
     for (const m of text.matchAll(r.pattern)) {
       const match = m[0].replace(/^[.!?\s]+/, '');
       out.push({ rule: r.id, category: r.category, match, index: m.index ?? 0, sentence: sentenceAt(m.index ?? 0, match) });
     }
   }
-  const hedges = [...text.matchAll(HEDGES)];
+  const owner = bannedPattern(book);
+  if (owner) {
+    for (const m of text.matchAll(owner)) out.push({ rule: 'banned-by-you', category: 'cliche', match: m[0], index: m.index ?? 0, sentence: sentenceAt(m.index ?? 0, m[0]) });
+  }
+  const hedges = isOff('hedging-density', book) ? [] : [...text.matchAll(HEDGES)];
   if (hedges.length > 2) {
     for (const m of hedges) out.push({ rule: 'hedging-density', category: 'hedging', match: m[0], index: m.index ?? 0, sentence: sentenceAt(m.index ?? 0, m[0]) });
   }

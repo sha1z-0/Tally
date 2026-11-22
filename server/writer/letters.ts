@@ -4,6 +4,7 @@ import type { WriterAi } from './ai.ts';
 import { jobBlock, type WriterContext } from './context.ts';
 import { evidenceForPrompt, writerSystem } from './evidence.ts';
 import { FIX_SYSTEM, LETTERS_SYSTEM, REVISE_SYSTEM } from './prompts.ts';
+import { ownerRulesBlock } from './rulebook.ts';
 import type { CodeIssue } from './truth.ts';
 
 /**
@@ -49,7 +50,7 @@ ${opts.fastLearning ? `\nProof of learning fast (use for the biggest gap, if you
 Body length for every variant: ${length.min}–${length.max} words (not counting the greeting and sign-off).
 Sign off with: ${ctx.master.preferences.signature?.trim() || ctx.master.name}
 Write ${strategies.length === 1 ? `one letter, the ${strategies[0]} strategy` : `${strategies.length} variants (${strategies.join(', ')})`}, five subject lines, the outreach note and the follow-up.`;
-  const out = await ai.ask({ task: 'write_letter', label: 'letters', system: writerSystem(ctx, LETTERS_SYSTEM), content, schema: LettersOutSchema, maxTokens: 12000 });
+  const out = await ai.ask({ task: 'write_letter', label: 'letters', system: writerSystem(ctx, LETTERS_SYSTEM + ownerRulesBlock()), content, schema: LettersOutSchema, maxTokens: 12000 });
   // One variant per strategy, in a fixed order.
   const variants = strategies.flatMap((s) => {
     const v = out.variants.find((x) => x.strategy === s);
@@ -76,7 +77,7 @@ ${it.demands.map((d) => `- ${d}`).join('\n')}`,
   .join('\n\n')}
 
 Apply the demands and return the revised variants.`;
-  const out = await ai.ask({ task: 'write_letter', label: 'revise', system: writerSystem(ctx, REVISE_SYSTEM), content, schema: z.object({ variants: z.array(LetterDraftSchema) }), maxTokens: 10000 });
+  const out = await ai.ask({ task: 'write_letter', label: 'revise', system: writerSystem(ctx, REVISE_SYSTEM + ownerRulesBlock()), content, schema: z.object({ variants: z.array(LetterDraftSchema) }), maxTokens: 10000 });
   return out.variants.filter((v) => items.some((i) => i.draft.strategy === v.strategy) && v.text.trim());
 }
 

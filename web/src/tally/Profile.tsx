@@ -5,6 +5,7 @@ import { go, useRoute } from '../App';
 import { plain } from '../kit';
 import { Btn, ago, useToast } from '../ui';
 import { AnswerBankEditor, GithubPreview, LearningListEditor, LinksEditor, VoiceBankEditor } from '../editors';
+import { WritingRules } from './WritingRules';
 import { CvUpload, ProfileBasics, SOURCE_LABEL } from '../pages/Profile';
 import { LinkTabs, Rows } from './components';
 import './profile.css';
@@ -220,6 +221,7 @@ export default function ProfilePage() {
               Passages you wrote yourself. Letters borrow their rhythm and words, so they sound like you.
             </p>
             <VoiceBankEditor />
+            <WritingRules />
           </div>
         ) : null}
         {tab === 'links' ? (

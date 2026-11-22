@@ -7,6 +7,7 @@ import { cvPdfFor, highIssues, loadApplication, sendByEmail, type ApplicationRow
 import { emit } from '../services/bus.ts';
 import { canTransition, pipelineState, transition } from '../campaign/pipeline.ts';
 import { recordStep } from '../campaign/journal.ts';
+import { learnFromEdit } from '../writer/learnEdits.ts';
 import { body, json } from './util.ts';
 
 function present(a: ApplicationRow & { title?: string; company?: string; url?: string; ai_score?: number | null; ai_grade?: string | null }) {
@@ -99,6 +100,7 @@ export async function applicationRoutes(app: FastifyInstance) {
   app.post('/api/applications/:id/send', { config: { rateLimit: { max: 10, timeWindow: '1 minute' } } }, async (req) => {
     const { id } = req.params as { id: string };
     await sendByEmail(id, 'user');
+    learnFromEdit(id);
     return { ok: true };
   });
 
@@ -123,6 +125,7 @@ export async function applicationRoutes(app: FastifyInstance) {
         recordStep(Date.now(), { campaignId: st.campaignId, jobId: a.job_id, step: 'submitted', status: 'ok', detail: { applicationId: id, channel: 'by_hand', lane: 'hand' } });
       }
     }
+    learnFromEdit(id);
     const job = get<{ title: string; company: string }>('SELECT title, company FROM jobs WHERE id = ?', a.job_id);
     logEvent('applied', `Applied to ${job?.title} at ${job?.company} (${a.channel})`, a.job_id);
     emit({ type: 'jobs-changed' });

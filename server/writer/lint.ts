@@ -2,6 +2,7 @@ import type { StyleFingerprint } from '../contracts/profile.ts';
 import type { LintResult } from '../contracts/writer.ts';
 import { fingerprintOf } from '../profile/voice.ts';
 import { findTells } from './humanizer.ts';
+import { isOff, rulebook } from './rulebook.ts';
 import { contentNgrams, contentWords, escapeRe, hasTerm, letterBody, nominalRate, paragraphs, round, splitSentences, std, WORD, wordCount, words } from './text.ts';
 
 /**
@@ -52,6 +53,13 @@ const MIN_SHARED_TRIGRAMS = 3;
 
 function check(id: string, pass: boolean, value: number | string, target: string): LintCheck {
   return { id, pass, value: typeof value === 'number' ? round(value, 3) : value, target };
+}
+
+/** The owner's rulebook: a check they switched off still reports its value but always passes. */
+function ruled(checks: LintCheck[]): LintCheck[] {
+  const book = rulebook();
+  if (!book.off.length) return checks;
+  return checks.map((c) => (isOff(c.id, book) && !c.pass ? { ...c, pass: true, target: `${c.target} (switched off by you)` } : c));
 }
 
 /** "fast, cheap and reliable": three short lowercase items. Lists of named tools or numbers are not flagged. */
@@ -139,6 +147,7 @@ export function lintLetter(text: string, ctx: LintContext): LetterLint {
   const body = letterBody(text);
   const fp = ctx.fingerprint;
   const me = fingerprintOf([body]);
+  const L = rulebook().loosen;
   const sentences = splitSentences(body);
   const n = wordCount(body);
   const minW = ctx.minWords ?? 180;
@@ -147,16 +156,16 @@ export function lintLetter(text: string, ctx: LintContext): LetterLint {
 
   checks.push(check('length', n >= minW && n <= maxW, n, `${minW}–${maxW} words`));
 
-  const spreadTarget = fp.sentenceLenStd * 0.8;
-  checks.push(check('burstiness', me.sentenceLenStd >= spreadTarget, me.sentenceLenStd, `sentence-length SD ≥ ${round(spreadTarget, 2)} (0.8 × your ${fp.sentenceLenStd})`));
+  const spreadTarget = fp.sentenceLenStd * L.burstinessFactor;
+  checks.push(check('burstiness', me.sentenceLenStd >= spreadTarget, me.sentenceLenStd, `sentence-length SD ≥ ${round(spreadTarget, 2)} (${L.burstinessFactor} × your ${fp.sentenceLenStd})`));
 
-  const lo = fp.typeTokenRatio * 0.85;
-  const hi = fp.typeTokenRatio * 1.15;
-  checks.push(check('lexical_diversity', me.typeTokenRatio >= lo && me.typeTokenRatio <= hi, me.typeTokenRatio, `MATTR ${round(lo, 3)}–${round(hi, 3)} (±15% of your ${fp.typeTokenRatio})`));
+  const lo = fp.typeTokenRatio * (1 - L.diversityTolerance);
+  const hi = fp.typeTokenRatio * (1 + L.diversityTolerance);
+  checks.push(check('lexical_diversity', me.typeTokenRatio >= lo && me.typeTokenRatio <= hi, me.typeTokenRatio, `MATTR ${round(lo, 3)}–${round(hi, 3)} (±${Math.round(L.diversityTolerance * 100)}% of your ${fp.typeTokenRatio})`));
 
-  const tol = Math.max(fp.contractionRate * 0.5, 0.006);
+  const tol = Math.max(fp.contractionRate * L.contractionTolerance, 0.006);
   const cr = me.contractionRate;
-  checks.push(check('contractions', Math.abs(cr - fp.contractionRate) <= tol, cr, `${round(Math.max(0, fp.contractionRate - tol), 4)}–${round(fp.contractionRate + tol, 4)} (±50% of your ${fp.contractionRate})`));
+  checks.push(check('contractions', Math.abs(cr - fp.contractionRate) <= tol, cr, `${round(Math.max(0, fp.contractionRate - tol), 4)}–${round(fp.contractionRate + tol, 4)} (±${Math.round(L.contractionTolerance * 100)}% of your ${fp.contractionRate})`));
 
   const baseNominal = ctx.voice.length ? nominalRate(ctx.voice.map((v) => v.text).join('\n\n')) : 2;
   const nomMax = baseNominal * 1.75 + 1.5;
@@ -172,7 +181,7 @@ export function lintLetter(text: string, ctx: LintContext): LetterLint {
   checks.push(check('formatting', formatting.length === 0, formatting.length, formatting.length ? `no markdown or placeholders (found: ${formatting.map((t) => t.match.trim()).slice(0, 3).join('; ')})` : 'no markdown or placeholders'));
 
   const dashes = (text.match(/—|–(?=\s)|\s--\s/g) ?? []).length;
-  checks.push(check('em_dashes', dashes <= 1, dashes, '≤ 1'));
+  checks.push(check('em_dashes', dashes <= L.emDashesMax, dashes, `≤ ${L.emDashesMax}`));
 
   const triads = ruleOfThree(body);
   checks.push(check('rule_of_three', triads.length === 0, triads.length, triads.length ? `0 (found: ${triads.slice(0, 2).join('; ')})` : '0'));
@@ -194,7 +203,8 @@ export function lintLetter(text: string, ctx: LintContext): LetterLint {
   const minPassages = ctx.minPassages ?? 2;
   checks.push(check('voice_adaptation', measured.length >= minPassages, measured.length, `≥ ${minPassages} voice-bank passage${minPassages === 1 ? '' : 's'} reused (≥ ${MIN_SHARED_TRIGRAMS} shared phrases each)`));
 
-  return { pass: checks.every((c) => c.pass), checks, adaptedPassages: measured.map((m) => m.id), words: n };
+  const final = ruled(checks);
+  return { pass: final.every((c) => c.pass), checks: final, adaptedPassages: measured.map((m) => m.id), words: n };
 }
 
 export interface ShortLintOptions {
@@ -218,8 +228,9 @@ export function lintShort(text: string, opts: ShortLintOptions = {}): LintResult
   checks.push(check('banned_phrases', banned.length === 0, banned.length, banned.length ? `0 (found: ${[...new Set(banned.map((t) => t.match.trim()))].slice(0, 6).join('; ')})` : '0'));
   const formatting = tells.filter((t) => t.category === 'formatting');
   checks.push(check('formatting', formatting.length === 0, formatting.length, 'no markdown or placeholders'));
+  const dashMax = rulebook().loosen.emDashesMax;
   const dashes = (text.match(/—|–(?=\s)|\s--\s/g) ?? []).length;
-  checks.push(check('em_dashes', dashes <= 1, dashes, '≤ 1'));
+  checks.push(check('em_dashes', dashes <= dashMax, dashes, `≤ ${dashMax}`));
   const triads = ruleOfThree(text);
   checks.push(check('rule_of_three', triads.length === 0, triads.length, '0'));
   if (opts.company || opts.role) {
@@ -227,7 +238,8 @@ export function lintShort(text: string, opts: ShortLintOptions = {}): LintResult
     const named = openingNames(first, { company: opts.company ?? '', role: opts.role ?? '', specifics: opts.specifics });
     checks.push(check('specific_opening', !!named, named ?? 'nothing specific', 'first sentence names the company, the role or a concrete hook'));
   }
-  return { pass: checks.every((c) => c.pass), checks };
+  const final = ruled(checks);
+  return { pass: final.every((c) => c.pass), checks: final };
 }
 
 /** Sentences to target when a whole-text measure fails: the most typical-length ones for burstiness, the most repetitive for diversity. */

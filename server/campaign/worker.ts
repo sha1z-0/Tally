@@ -14,6 +14,7 @@ import { ruledOutNow } from './refilter.ts';
 import { backoffMs } from './settings.ts';
 import { applyTarget, hasApplyEmail, unreachableLink } from '../match/reach.ts';
 import { laneOf, READY_PREFIX } from './lanes.ts';
+import { learnFromEdit } from '../writer/learnEdits.ts';
 
 /**
  * One application, start to finish: write → route → fill → verify → submit.
@@ -87,6 +88,8 @@ function updateApplication(appId: string | null, status: string, fields: { reaso
     dbNow(),
     appId,
   );
+  // A letter the owner edited before the bot sent it teaches the writer (voice bank, suggested bans).
+  if (fields.sent) learnFromEdit(appId);
   emit({ type: 'application', id: appId, status });
 }
 

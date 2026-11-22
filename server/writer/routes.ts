@@ -11,6 +11,7 @@ import { chooseVariant } from './choose.ts';
 import { CRITIC_BAR } from './critic.ts';
 import { draftFollowUpWith } from './followup.ts';
 import { HUMANIZER_RULES } from './humanizer.ts';
+import { rulebookRoutes } from './rulesView.ts';
 import { lintLetter, lintShort } from './lint.ts';
 import { loadVariants, packetForJob, PACKETS_DIR } from './packet.ts';
 import { writeApplicationRun } from './pipeline.ts';
@@ -45,6 +46,7 @@ function pdfPath(id: string, which: 'cv' | 'letter'): string {
 }
 
 export async function writerRoutes(app: FastifyInstance) {
+  await rulebookRoutes(app);
   app.get('/api/writer/applications', async (req) => {
     const q = body(z.object({ limit: z.coerce.number().int().min(1).max(200).default(20), status: z.enum(['written', 'skipped']).optional(), campaignId: Id.optional() }), req.query);
     const runs = recentRuns(q.limit, { status: q.status, campaignId: q.campaignId });
