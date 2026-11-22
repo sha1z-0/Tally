@@ -255,6 +255,7 @@ export async function campaignRoutes(app: FastifyInstance) {
       telegram: { ...s.telegram, enabled: channel === 'telegram', info: true },
       email: { ...s.email, digest: channel === 'email' },
       ntfy: { ...s.ntfy, enabled: channel === 'ntfy', alerts: true },
+      ready: { ...s.ready, enabled: false },
     };
     const res = await deliver(kind, { title: 'Bureau test message', body: 'If you can read this, notifications reach you.' }, only);
     if (!res.via.includes(channel)) {

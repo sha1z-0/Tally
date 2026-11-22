@@ -484,6 +484,19 @@ export function NotificationsCard() {
         ))}
         <div className="toggle-row">
           <div>
+            <span>By-hand jobs ready for you</span>
+            <div className="muted" style={{ fontSize: 'var(--t-xs)' }}>
+              One message when the best-graded jobs are written and waiting, at most every {s.ready?.everyHours ?? 3} hours. Goes to Telegram and ntfy when they are on, and by email when the digest is.
+            </div>
+          </div>
+          <Switch
+            label="By-hand jobs ready"
+            checked={s.ready?.enabled ?? true}
+            onChange={(v) => save.mutate({ ...s, ready: { everyHours: s.ready?.everyHours ?? 3, enabled: v } })}
+          />
+        </div>
+        <div className="toggle-row">
+          <div>
             <span>Email me the daily digest</span>
             <div className="muted" style={{ fontSize: 'var(--t-xs)' }}>
               Over the email account below, to {s.email.to || 'that same address'}.

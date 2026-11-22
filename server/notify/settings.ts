@@ -28,6 +28,11 @@ export const NotifySettingsSchema = z.object({
     alerts: z.boolean(),
     digest: z.boolean(),
   }),
+  /**
+   * Lanes by grade: one message when by-hand jobs are ready, on Telegram and ntfy when they are on, and by email when
+   * the digest goes by email. At most one every `everyHours`.
+   */
+  ready: z.object({ enabled: z.boolean(), everyHours: z.number().min(1).max(48) }).default({ enabled: true, everyHours: 3 }),
 });
 export type NotifySettings = z.infer<typeof NotifySettingsSchema>;
 
@@ -35,6 +40,7 @@ export const DEFAULT_NOTIFY: NotifySettings = {
   telegram: { enabled: true, alerts: true, digest: true, questions: true, info: true },
   email: { digest: false, to: '' },
   ntfy: { enabled: false, server: 'https://ntfy.sh', alerts: true, digest: false },
+  ready: { enabled: true, everyHours: 3 },
 };
 
 export function notifySettings(): NotifySettings {
@@ -43,6 +49,7 @@ export function notifySettings(): NotifySettings {
     telegram: { ...DEFAULT_NOTIFY.telegram, ...(saved.telegram ?? {}) },
     email: { ...DEFAULT_NOTIFY.email, ...(saved.email ?? {}) },
     ntfy: { ...DEFAULT_NOTIFY.ntfy, ...(saved.ntfy ?? {}) },
+    ready: { ...DEFAULT_NOTIFY.ready, ...(saved.ready ?? {}) },
   };
   const parsed = NotifySettingsSchema.safeParse(merged);
   return parsed.success ? parsed.data : DEFAULT_NOTIFY;

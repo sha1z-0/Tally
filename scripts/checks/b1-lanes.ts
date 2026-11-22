@@ -509,5 +509,115 @@ export default async function b1Lanes({ check, section }: Harness) {
     void all;
   });
 
+  // ── B3: the clock and the alert ───────────────────────────────────────────
+  section('B3 lanes: the by-hand clock');
+  const { expireHandJobs, readyAlert, readyJobs } = await import('../../server/campaign/handClock.ts');
+  const { setSetting } = await import('../../server/db.ts');
+  const { saveNotifySettings, DEFAULT_NOTIFY } = await import('../../server/notify/settings.ts');
+  const H = 3_600_000;
+
+  /** A by-hand job written and waiting for the owner. */
+  async function readyHand(over: Parameters<typeof mkJob>[0], campaignCfg: Partial<CampaignConfig> = {}) {
+    const q = await queued(over, { byHandFrom: 'A', ...campaignCfg }, 'hand');
+    // The clock runs for running and paused campaigns (a draft has no jobs in real use).
+    run("UPDATE campaigns SET status = 'paused' WHERE id = ?", q.c.id);
+    await applyOne(worker().ctx, { jobId: q.id, campaign: q.c });
+    assert.equal(pipelineState(q.id)?.state, 'needs_you');
+    return q;
+  }
+
+  await check('before the hours run out, nothing moves', async () => {
+    const { id } = await readyHand({ score: 85 });
+    const r = expireHandJobs(Date.now() + 47 * H);
+    assert.ok(!r.fellBack.includes(id) && !r.setAside.includes(id));
+    assert.equal(laneOf(id), 'hand');
+  });
+
+  await check('after 48 hours, a job the bot can reach falls back and applies itself', async () => {
+    const { c, id } = await readyHand({ score: 85 });
+    const r = expireHandJobs(Date.now() + 49 * H);
+    assert.ok(r.fellBack.includes(id));
+    assert.equal(laneOf(id), 'auto');
+    assert.equal(pipelineState(id)?.state, 'written', 'the letter it already has is reused');
+    assert.equal(stepsForJob(id).filter((s) => s.step === 'lane').at(-1)?.detail.by, 'clock');
+    const w = worker();
+    await applyOne(w.ctx, { jobId: id, campaign: c });
+    assert.equal(w.L.fills.at(-1)?.submit, true);
+    assert.equal(pipelineState(id)?.state, 'submitted');
+  });
+
+  await check('a letter kept only for the owner is written again when its job falls back', async () => {
+    const q = await queued({ score: 85 }, { byHandFrom: 'A' }, 'hand');
+    run("UPDATE campaigns SET status = 'paused' WHERE id = ?", q.c.id);
+    await applyOne(worker({ styleNotes: true }).ctx, { jobId: q.id, campaign: q.c });
+    expireHandJobs(Date.now() + 49 * H);
+    assert.equal(pipelineState(q.id)?.state, 'selected');
+  });
+
+  await check('after 48 hours, a job the bot cannot reach is set aside with the reason', async () => {
+    const { id } = await readyHand({ score: 85, url: ROZEE('t') });
+    const r = expireHandJobs(Date.now() + 49 * H);
+    assert.ok(r.setAside.includes(id));
+    assert.equal(pipelineState(id)?.state, 'skipped');
+    assert.match(get<{ reason: string }>("SELECT reason FROM pipeline_log WHERE job_id = ? ORDER BY id DESC LIMIT 1", id)?.reason ?? '', /Not done by hand in time \(48 hours\).*bot check/);
+    assert.equal(appFor(id)?.status, 'skipped', 'it leaves "needs you" everywhere');
+  });
+
+  await check('the campaign sets the hours; 0 turns the clock off', async () => {
+    const short = await readyHand({ score: 85 }, { byHandHours: 6 });
+    assert.ok(expireHandJobs(Date.now() + 7 * H).fellBack.includes(short.id));
+    const never = await readyHand({ score: 85 }, { byHandHours: 0 });
+    const r = expireHandJobs(Date.now() + 400 * H);
+    assert.ok(!r.fellBack.includes(never.id) && !r.setAside.includes(never.id));
+  });
+
+  await check('a by-hand job waiting for another reason (a submit that may have gone out) is not the clock\'s to move', async () => {
+    const q = await queued({ score: 85 }, { byHandFrom: 'A' }, 'hand');
+    transition(q.id, 'writing');
+    transition(q.id, 'written');
+    transition(q.id, 'filling');
+    transition(q.id, 'needs_you', { reason: 'Stopped by the kill switch during a live fill. Check the employer site before retrying.' });
+    run("UPDATE campaigns SET status = 'paused' WHERE id = ?", q.c.id);
+    const r = expireHandJobs(Date.now() + 49 * H);
+    assert.ok(!r.fellBack.includes(q.id) && !r.setAside.includes(q.id));
+  });
+
+  section('B3 lanes: the "ready for you" message');
+
+  await check('one message for the jobs ready, then nothing until new ones and the spacing allow', async () => {
+    saveNotifySettings(DEFAULT_NOTIFY);
+    // Earlier checks left by-hand jobs waiting: count them as already announced.
+    setSetting('lanes.readyAlert', { at: null, jobs: readyJobs().map((r) => r.job_id) });
+    const a = await readyHand({ score: 85, company: 'Wrenfield Maps' });
+    const b = await readyHand({ score: 90, url: ROZEE('alert'), company: 'Tidewater Learning' });
+    run("UPDATE jobs SET ai_grade = 'A' WHERE id = ?", a.id);
+    run("UPDATE jobs SET ai_grade = 'S' WHERE id = ?", b.id);
+    const sent: { kind: string; title: string; body: string }[] = [];
+    const notify = async (kind: string, p: { title: string; body: string }) => void sent.push({ kind, ...p });
+    const t = Date.now();
+    assert.equal(await readyAlert(t, notify), 2);
+    assert.equal(sent.length, 1);
+    assert.equal(sent[0].kind, 'ready');
+    assert.equal(sent[0].title, '2 A and S-grade jobs are ready for you');
+    assert.match(sent[0].body, /Wrenfield Maps, Full-Stack Developer \(form filled, press Submit\)/);
+    assert.match(sent[0].body, /Tidewater Learning, Full-Stack Developer \(ready to paste\)/);
+    assert.match(sent[0].body, /About 10 minutes in all/);
+    assert.equal(await readyAlert(t + 60_000, notify), 0, 'nothing new');
+    const c = await readyHand({ score: 85 });
+    assert.equal(await readyAlert(t + 2 * H, notify), 0, 'at most one message every 3 hours');
+    assert.equal(await readyAlert(t + 3 * H + 1, notify), 1, 'then only the new job');
+    assert.match(sent[1].title, /^1 .*job is ready for you$/);
+    void c;
+  });
+
+  await check('the message can be switched off', async () => {
+    saveNotifySettings({ ...DEFAULT_NOTIFY, ready: { enabled: false, everyHours: 3 } });
+    await readyHand({ score: 85 });
+    let n = 0;
+    assert.equal(await readyAlert(Date.now() + 100 * H, async () => void n++), 0);
+    assert.equal(n, 0);
+    saveNotifySettings(DEFAULT_NOTIFY);
+  });
+
   await app.close();
 }

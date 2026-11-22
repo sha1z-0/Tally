@@ -26,6 +26,7 @@ import { hhmm, inEmployerHours, employerTimeZone, inWindow, isoWeek, localParts,
 import { withCampaign } from '../ai/claude.ts';
 import { maybeSent } from '../match/companies.ts';
 import { applyOne, HOLDER, recoverJob, type JobResult, type QueueItem } from './worker.ts';
+import { expireHandJobs, readyAlert } from './handClock.ts';
 
 /**
  * The autopilot. One `tick()` checks the kill switch and budgets, ends,
@@ -369,6 +370,16 @@ export class Engine {
     }
     // Recipe compile and shadow jobs (A06), a few times a day.
     if (this.due('global', 'recipes', 6 * HOUR, now)) this.runTask('global', 'recipes', 'recipe learning jobs', () => this.deps.recipeJobs());
+    // Lanes by grade: the by-hand clock, then one "ready for you" message when new by-hand jobs are waiting.
+    if (this.due('global', 'hand_clock', 5 * MIN, now)) {
+      this.runTask('global', 'hand_clock', 'by-hand clock', async () => {
+        const r = expireHandJobs(now);
+        if (r.fellBack.length) this.say(`${r.fellBack.length} by-hand job${r.fellBack.length === 1 ? '' : 's'} not done in time: applying ${r.fellBack.length === 1 ? 'itself' : 'themselves'}`);
+        if (r.setAside.length) this.say(`${r.setAside.length} by-hand job${r.setAside.length === 1 ? '' : 's'} not done in time and set aside (the bot cannot reach the site)`);
+        const told = await readyAlert(now, (kind, p) => this.deps.notify(kind, p));
+        if (told) this.say(`Told you ${told} by-hand job${told === 1 ? ' is' : 's are'} ready`);
+      });
+    }
     // New unknown questions to Telegram, every tick (cheap when there are none).
     if (!this.tasks.has('global:questions')) {
       const p2 = this.deps

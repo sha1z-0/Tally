@@ -43,7 +43,7 @@ export interface EngineDeps {
   sendEmail(input: { to: string; packet: ApplicationPacket }): Promise<string>;
   emailReady(): boolean;
   /** Deliver to the owner's channels. Resolves with the channels that took it. */
-  notify(kind: 'alert' | 'digest' | 'info', payload: NotifyPayload): Promise<{ via: string[] } | void>;
+  notify(kind: 'alert' | 'digest' | 'info' | 'ready', payload: NotifyPayload): Promise<{ via: string[] } | void>;
   /** Push new unknown questions to Telegram. Resolves with how many went out. */
   pushQuestions(): Promise<number>;
   /** Scout source health for the digest (A01). */

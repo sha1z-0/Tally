@@ -540,6 +540,8 @@ export interface NotifyState {
     telegram: { enabled: boolean; alerts: boolean; digest: boolean; questions: boolean; info: boolean };
     email: { digest: boolean; to: string };
     ntfy: { enabled: boolean; server: string; alerts: boolean; digest: boolean };
+    /** One message when by-hand jobs are ready (Part B3); older servers leave it out. */
+    ready?: { enabled: boolean; everyHours: number };
   };
   telegram: { token: { set: boolean; hint: string | null; updatedAt: string | null }; chatIdSet: boolean; chatIdHint: string | null; configured: boolean };
   ntfy: { topicSet: boolean };

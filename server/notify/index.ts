@@ -21,7 +21,8 @@ export interface NotifyPayload {
   emailHtml?: string;
 }
 
-export type NotifyKind = 'alert' | 'digest' | 'info';
+/** ready: by-hand jobs waiting for the owner (Part B3). */
+export type NotifyKind = 'alert' | 'digest' | 'info' | 'ready';
 
 export interface Delivery {
   via: string[];
@@ -51,18 +52,19 @@ export async function deliver(kind: NotifyKind, payload: NotifyPayload, override
     }
   };
 
-  const tgWanted = s.telegram.enabled && (kind === 'alert' ? s.telegram.alerts : kind === 'digest' ? s.telegram.digest : s.telegram.info);
+  const ready = kind === 'ready' && s.ready.enabled;
+  const tgWanted = s.telegram.enabled && (kind === 'ready' ? ready : kind === 'alert' ? s.telegram.alerts : kind === 'digest' ? s.telegram.digest : s.telegram.info);
   if (tgWanted && telegramCredentials()) await attempt('telegram', () => sendTelegram(telegramHtml(kind, payload)));
 
   const topic = ntfyTopic();
-  const ntfyWanted = s.ntfy.enabled && !!topic && (kind === 'alert' ? s.ntfy.alerts : kind === 'digest' ? s.ntfy.digest : false);
+  const ntfyWanted = s.ntfy.enabled && !!topic && (kind === 'ready' ? ready : kind === 'alert' ? s.ntfy.alerts : kind === 'digest' ? s.ntfy.digest : false);
   if (ntfyWanted && topic) {
     await attempt('ntfy', () =>
       sendNtfy(s.ntfy.server, topic, { title: payload.title, body: payload.body, priority: kind === 'alert' ? 'high' : 'default', tags: [kind], click: payload.url }),
     );
   }
 
-  if (kind === 'digest' && s.email.digest) {
+  if ((kind === 'digest' || ready) && s.email.digest) {
     const to = ownerAddress(s.email.to);
     if (to) await attempt('email', () => sendDigestMail({ to, subject: payload.title, text: payload.body, html: payload.emailHtml }));
     else out.errors.push({ channel: 'email', message: 'No digest address and no SMTP account.' });
