@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod/v4';
-import { aiSettings, DEFAULT_MODELS, MODEL_CHOICES, modelFor, monthSpend, pingKey, resetClient, TASKS, apiKey } from '../ai/claude.ts';
+import { aiSettings, DEFAULT_HAND_MODELS, DEFAULT_MODELS, HAND_TASKS, MODEL_CHOICES, modelFor, monthSpend, monthSpendByLane, pingKey, resetClient, TASKS, apiKey } from '../ai/claude.ts';
 import { UPLOAD_DIR } from '../config.ts';
 import { all, db, get, setSetting } from '../db.ts';
 import { AppError } from '../errors.ts';
@@ -22,6 +22,7 @@ import { body, json } from './util.ts';
 import { uiRoutes } from './ui.ts';
 import { todayRoutes } from './today.ts';
 import { applicationTableRoutes } from './applist.ts';
+import { pasteRoutes } from './paste.ts';
 
 const token = z.string().regex(/^[a-z0-9][a-z0-9-_.]{0,80}$/i, 'Board tokens are letters, digits, dashes');
 
@@ -31,6 +32,7 @@ export async function systemRoutes(app: FastifyInstance) {
   await uiRoutes(app);
   await todayRoutes(app);
   await applicationTableRoutes(app);
+  await pasteRoutes(app);
 
   // ── Overview ──────────────────────────────────────────────────────────
   app.get('/api/overview', async () => {
@@ -168,8 +170,15 @@ export async function systemRoutes(app: FastifyInstance) {
   // ── Settings ─────────────────────────────────────────────────────────
   app.get('/api/settings', async () => ({
     apiKey: { ...secretHint('anthropic_api_key'), fromEnv: !secretHint('anthropic_api_key').set && !!process.env.ANTHROPIC_API_KEY },
-    ai: { ...aiSettings(), models: Object.fromEntries(TASKS.map((t) => [t, modelFor(t)])) },
+    ai: {
+      ...aiSettings(),
+      models: Object.fromEntries(TASKS.map((t) => [t, modelFor(t, 'auto')])),
+      handModels: Object.fromEntries(HAND_TASKS.map((t) => [t, modelFor(t, 'hand')])),
+    },
     defaultModels: DEFAULT_MODELS,
+    defaultHandModels: DEFAULT_HAND_MODELS,
+    handTasks: HAND_TASKS,
+    spendByLane: monthSpendByLane(),
     models: MODEL_CHOICES.map(({ id, label, input, output }) => ({ id, label, input, output })),
     tasks: TASKS,
     smtp: smtpSettings(),
@@ -198,11 +207,13 @@ export async function systemRoutes(app: FastifyInstance) {
     const next = body(
       z.object({
         models: z.record(z.enum(TASKS), z.enum(MODEL_CHOICES.map((m) => m.id) as [string, ...string[]])),
+        handModels: z.record(z.enum(HAND_TASKS), z.enum(MODEL_CHOICES.map((m) => m.id) as [string, ...string[]])).optional(),
         monthlyBudgetUsd: z.number().min(0).max(10_000),
       }),
       req.body,
     );
-    setSetting('ai', next);
+    // A save from a screen that does not show the by-hand column keeps the by-hand choices.
+    setSetting('ai', { ...next, handModels: next.handModels ?? aiSettings().handModels ?? {} });
     return { ok: true };
   });
 

@@ -8,14 +8,16 @@ import { CLASS_LABEL } from '../pages/Inbox';
 import { FormSection, entryText } from '../pages/JobTimeline';
 import { CvTab } from '../pages/Studio';
 import { LinkTabs, Panel, Rows, Seg, Tag } from './components';
+import { ApplyTab, LaneSwitch } from './ApplyTab';
 
 /* The detail panel on Applications: Why, Letter and CV, Form, History. Logic moved from JobTimeline, Studio and Dispatch. */
 
-export type PanelTab = 'why' | 'letter' | 'form' | 'history';
+export type PanelTab = 'why' | 'letter' | 'apply' | 'form' | 'history';
 
 const TABS: { id: PanelTab; label: string }[] = [
   { id: 'why', label: 'Why' },
   { id: 'letter', label: 'Letter and CV' },
+  { id: 'apply', label: 'Apply' },
   { id: 'form', label: 'Form' },
   { id: 'history', label: 'History' },
 ];
@@ -527,19 +529,27 @@ export function JobPanel({ jobId, tab }: { jobId: string; tab: PanelTab }) {
   const j = f?.job;
   const appId = f?.applications[0]?.id;
   const timeline = tl.data?.timeline ?? [];
+  // The Apply tab is the by-hand lane's: shown for by-hand jobs, and whenever the address asks for it.
+  const hand = f?.pipeline?.lane === 'hand';
+  const tabs = TABS.filter((t) => t.id !== 'apply' || hand || tab === 'apply');
   return (
     <Panel
       title={j?.title ?? 'Job'}
       sub={j ? `${j.company}, ${j.remote ? 'remote' : j.location || 'location not given'}.${f?.pipeline ? ` ${f.pipeline.campaignId ? 'In a campaign' : 'Outside campaigns'}, last moved ${stamp(f.pipeline.updatedAt)}.` : ''}` : undefined}
       onClose={close}
-      tabs={<LinkTabs label="Job details" current={tab} items={TABS.map((t) => ({ id: t.id, label: t.label, href: tabHref(t.id) }))} />}
+      tabs={<LinkTabs label="Job details" current={tab} items={tabs.map((t) => ({ id: t.id, label: t.label, href: tabHref(t.id) }))} />}
     >
       {file.isLoading ? (
         <div className="skeleton" style={{ height: 320 }} />
       ) : !f ? (
         <p className="t-calm">This job is no longer here.</p>
       ) : tab === 'why' ? (
-        <Why file={f} match={match.data} />
+        <>
+          <Why file={f} match={match.data} />
+          {hand ? null : <LaneSwitch file={f} />}
+        </>
+      ) : tab === 'apply' ? (
+        <ApplyTab file={f} />
       ) : tab === 'letter' ? (
         appId ? (
           <Letter key={appId} jobId={jobId} appId={appId} />

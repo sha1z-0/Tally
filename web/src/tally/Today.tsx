@@ -4,7 +4,7 @@ import { api, del, post, type PipelineState, type Shell, type TodayData, type To
 import { useShell } from '../App';
 import { clock } from '../kit';
 import { Btn, useToast } from '../ui';
-import { CountStrip, Figures, Seg, Steps, Tag, stepsDone, type StripJob } from './components';
+import { CountStrip, Figures, Seg, Steps, Tag, stepsDone, timeLeft, type StripJob } from './components';
 import './today.css';
 
 /* Today: what happened, what needs the owner, what's moving. docs/build/TALLY-PLAN.md, section 5. */
@@ -15,7 +15,9 @@ const when = (iso: string) => (new Date(iso).toDateString() === new Date().toDat
 const jobHref = (jobId: string) => `#/applications?job=${encodeURIComponent(jobId)}`;
 const stripHref = (j: StripJob) => (j.furthest === 'scored' ? `#/applications?sub=jobs&id=${encodeURIComponent(j.jobId)}` : jobHref(j.jobId));
 
-const KIND: Record<TodayItem['kind'], string> = { question: 'Form question', captcha: 'CAPTCHA', finish: 'To finish', draft: 'Draft', reply: 'Reply' };
+const KIND: Record<TodayItem['kind'], string> = { ready: 'Ready for you', question: 'Form question', captcha: 'CAPTCHA', finish: 'To finish', draft: 'Draft', reply: 'Reply' };
+
+const sentence = (s: string) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 
 /** The state of a job in words, for the In progress list. */
 function nowWords(r: TodayData['inProgress'][number]): string {
@@ -139,6 +141,8 @@ function itemDetail(q: TodayItem): string {
       return q.detail || 'Needs a person to finish it.';
     case 'draft':
       return 'Letter and CV are written. Read them, then approve.';
+    case 'ready':
+      return [q.grade ? `${q.grade} grade.` : '', sentence(q.detail), q.deadline ? timeLeft(q.deadline) : ''].filter(Boolean).join(' ');
   }
 }
 
@@ -237,6 +241,16 @@ function ItemAction({ q, open, primary, size }: { q: TodayItem; open: () => void
           Open reply
         </a>
       );
+    case 'ready':
+      return q.how === 'form' && q.applicationId ? (
+        <Btn size={size} variant={v} busy={finish.isPending} onClick={() => finish.mutate()}>
+          Open the filled form
+        </Btn>
+      ) : (
+        <a className={cls} href={`#/applications?job=${encodeURIComponent(q.jobId)}&tab=apply`}>
+          {q.how === 'email' ? 'Read and send' : 'Open the ready-to-paste view'}
+        </a>
+      );
   }
 }
 
@@ -283,7 +297,9 @@ function NeedsYou({ queue, next }: { queue: TodayItem[]; next: string | null }) 
               <div className="t-ask-row">
                 <small />
                 <div className="t-ask-actions">
-                  {(first.kind === 'captcha' || first.kind === 'finish') && first.applicationId ? <MarkApplied applicationId={first.applicationId} /> : null}
+                  {(first.kind === 'captcha' || first.kind === 'finish' || (first.kind === 'ready' && first.how !== 'email')) && first.applicationId ? (
+                    <MarkApplied applicationId={first.applicationId} />
+                  ) : null}
                   <ItemAction q={first} open={() => undefined} primary size="sm" />
                 </div>
               </div>

@@ -7,9 +7,13 @@ import { APP_NAME } from '../brand';
 
 export interface SettingsData {
   apiKey: { set: boolean; hint: string | null; updatedAt: string | null; fromEnv: boolean };
-  ai: { models: Record<string, string>; monthlyBudgetUsd: number };
+  ai: { models: Record<string, string>; handModels?: Record<string, string>; monthlyBudgetUsd: number };
   models: { id: string; label: string; input: number; output: number }[];
   defaultModels: Record<string, string>;
+  /** Lanes by grade: the writing tasks that have a separate model for by-hand jobs. */
+  defaultHandModels?: Record<string, string>;
+  handTasks?: string[];
+  spendByLane?: { hand: number; auto: number; other: number };
   tasks: string[];
   smtp: { host: string; port: number; secure: boolean; user: string; from: string; bccSelf: boolean } | null;
   smtpPassword: { set: boolean };
@@ -129,11 +133,18 @@ export function ApiKeyCard({ bare }: { bare?: boolean }) {
 
 export function ModelsCard({ data, usage }: { data: SettingsData; usage?: { month: number; byTask: { task: string; model: string; calls: number; cost: number; searches: number }[] } }) {
   const [models, setModels] = useState<Record<string, string>>(data.ai.models);
+  const [hand, setHand] = useState<Record<string, string>>(data.ai.handModels ?? {});
+  const handTasks = new Set(data.handTasks ?? []);
   const [budget, setBudget] = useState(data.ai.monthlyBudgetUsd);
   const [showAll, setShowAll] = useState(false);
   const { done, toast } = useSaved();
   const save = useMutation({
-    mutationFn: () => put('/api/settings/ai', { models: Object.fromEntries(data.tasks.map((t) => [t, models[t] ?? data.defaultModels[t]])), monthlyBudgetUsd: budget }),
+    mutationFn: () =>
+      put('/api/settings/ai', {
+        models: Object.fromEntries(data.tasks.map((t) => [t, models[t] ?? data.defaultModels[t]])),
+        ...(handTasks.size ? { handModels: Object.fromEntries([...handTasks].map((t) => [t, hand[t] ?? data.defaultHandModels?.[t] ?? models[t] ?? data.defaultModels[t]])) } : {}),
+        monthlyBudgetUsd: budget,
+      }),
     onSuccess: () => done('Models saved.'),
     onError: toast.error,
   });
@@ -149,6 +160,15 @@ export function ModelsCard({ data, usage }: { data: SettingsData; usage?: { mont
       </div>
       <div className="table-wrap">
         <table className="table">
+          {handTasks.size ? (
+            <thead>
+              <tr>
+                <th>Task</th>
+                <th>Applies itself</th>
+                <th>By hand</th>
+              </tr>
+            </thead>
+          ) : null}
           <tbody>
             {tasks.map((t) => (
               <tr key={t}>
@@ -167,6 +187,23 @@ export function ModelsCard({ data, usage }: { data: SettingsData; usage?: { mont
                     ))}
                   </select>
                 </td>
+                {handTasks.size ? (
+                  <td style={{ width: 230 }}>
+                    {handTasks.has(t) ? (
+                      <select className="select" value={hand[t] ?? data.defaultHandModels?.[t] ?? ''} onChange={(e) => setHand({ ...hand, [t]: e.target.value })} aria-label={`By-hand model for ${TASK_LABEL[t]?.[0] ?? t}`}>
+                        {data.models.map((m) => (
+                          <option key={m.id} value={m.id}>
+                            {m.label.replace(/^Claude /, '')}: ${m.input} / ${m.output}
+                          </option>
+                        ))}
+                      </select>
+                    ) : (
+                      <span className="faint" style={{ fontSize: '0.8125rem' }}>
+                        Same
+                      </span>
+                    )}
+                  </td>
+                ) : null}
               </tr>
             ))}
           </tbody>
@@ -188,6 +225,11 @@ export function ModelsCard({ data, usage }: { data: SettingsData; usage?: { mont
               ${(usage?.month ?? data.spend).toFixed(2)}
             </div>
             <div className="help">Prices beside each model are dollars per million tokens in and out. Estimates include prompt caching.</div>
+            {data.spendByLane && (data.spendByLane.hand > 0 || data.spendByLane.auto > 0) ? (
+              <div className="help">
+                Writing by hand ${data.spendByLane.hand.toFixed(2)}, applying itself ${data.spendByLane.auto.toFixed(2)}, everything else ${data.spendByLane.other.toFixed(2)}.
+              </div>
+            ) : null}
           </div>
         </div>
         {usage?.byTask.length ? (

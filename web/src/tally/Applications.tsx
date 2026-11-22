@@ -6,7 +6,7 @@ import { clock } from '../kit';
 import { CLASS_LABEL } from '../pages/Inbox';
 import { useCampaigns } from '../pages/Campaigns';
 import { StagesBoard } from '../pages/StagesBoard';
-import { Seg, Steps, stepsDone } from './components';
+import { Seg, Steps, stepsDone, timeLeft } from './components';
 import { JobPanel, type PanelTab } from './JobPanel';
 import './applications.css';
 
@@ -17,7 +17,7 @@ const PAGE = 100;
 /** Old Pipeline addresses (?state=, ?view=) map onto the new filters. */
 function viewFrom(params: URLSearchParams): AppTableView {
   const f = params.get('f');
-  if (f === 'needs' || f === 'sent' || f === 'skipped') return f;
+  if (f === 'needs' || f === 'sent' || f === 'skipped' || f === 'auto' || f === 'hand') return f;
   const s = params.get('state');
   if (s === 'needs_you') return 'needs';
   if (s === 'submitted') return 'sent';
@@ -39,6 +39,7 @@ const whenSent = (iso: string) => {
 export function nowWords(r: AppTableRow): { text: string; hot?: boolean } {
   const a = r.application;
   if (r.replyClass) return { text: `Replied: ${(CLASS_LABEL[r.replyClass] ?? r.replyClass).toLowerCase()}` };
+  if (r.lane === 'hand' && r.state === 'needs_you') return { text: `Ready for you${r.deadline ? `. ${timeLeft(r.deadline)}` : ''}`, hot: true };
   if (r.state === 'needs_you' || (!r.state && a?.status === 'needs_you')) {
     if (r.openQuestion) return { text: 'Waiting on your answer', hot: true };
     if (/captcha/i.test(`${r.lastError ?? ''} ${a?.reason ?? ''}`)) return { text: 'CAPTCHA needs your click', hot: true };
@@ -47,7 +48,7 @@ export function nowWords(r: AppTableRow): { text: string; hot?: boolean } {
   if (r.state === 'submitted' || a?.status === 'sent') return { text: a?.sentAt ? `Sent ${whenSent(a.sentAt)}` : 'Sent' };
   if (r.state === 'rehearsed') return { text: 'Rehearsed, not sent' };
   if (r.state === 'failed') return { text: 'Failed, will try again' };
-  if (r.state === 'selected') return { text: 'Scored, next in line' };
+  if (r.state === 'selected') return { text: r.lane === 'hand' ? `Picked for you, being written${r.deadline ? `. ${timeLeft(r.deadline)}` : ''}` : 'Scored, next in line' };
   if (r.state === 'writing') return { text: 'Writing the letter' };
   if (r.state === 'filling') return { text: 'Filling the form' };
   if (r.state === 'verified') return { text: 'Form checked' };
@@ -78,7 +79,7 @@ export default function Applications() {
   const board = params.get('show') === 'board' || params.get('view') === 'stages';
   const campaign = params.get('campaign') ?? '';
   const job = params.get('job');
-  const tab = (['letter', 'form', 'history'].includes(params.get('tab') ?? '') ? params.get('tab') : 'why') as PanelTab;
+  const tab = (['letter', 'apply', 'form', 'history'].includes(params.get('tab') ?? '') ? params.get('tab') : 'why') as PanelTab;
   const [q, setQ] = useState(params.get('q') ?? '');
   const [limit, setLimit] = useState(PAGE);
   const campaigns = useCampaigns();
@@ -104,6 +105,8 @@ export default function Applications() {
   });
   const counts = data?.counts;
   const rows = data?.rows ?? [];
+  // The lane filters and column appear once a campaign uses lanes (or a job is already in one).
+  const lanes = !!counts?.hand || !!campaigns.data?.campaigns.some((c) => c.status !== 'ended' && (c.config.byHandFrom ?? 'off') !== 'off');
   const total = counts?.[view] ?? 0;
   const setView = (v: AppTableView) => {
     setParam('state', null);
@@ -160,6 +163,12 @@ export default function Applications() {
                   onChange={setView}
                   items={[
                     { id: 'all', label: 'All', count: counts?.all ?? null },
+                    ...(lanes
+                      ? [
+                          { id: 'auto' as const, label: 'Applies itself', count: counts?.auto ?? null },
+                          { id: 'hand' as const, label: 'By hand', count: counts?.hand ?? null },
+                        ]
+                      : []),
                     { id: 'needs', label: 'Needs you', count: counts?.needs ?? null },
                     { id: 'sent', label: 'Sent', count: counts?.sent ?? null },
                   ]}
@@ -193,6 +202,10 @@ export default function Applications() {
                     ? 'Nothing needs you.'
                     : view === 'sent'
                       ? 'Nothing sent yet. Applications appear here as they go out.'
+                      : view === 'hand'
+                        ? 'No jobs by hand yet. The best-graded jobs a campaign picks land here, written and ready for you to send.'
+                        : view === 'auto'
+                          ? 'Nothing applying itself yet.'
                       : view === 'skipped'
                         ? 'Nothing set aside.'
                         : 'No applications yet. Start a campaign, and every job it picks shows up here with its full story.'}
@@ -204,6 +217,7 @@ export default function Applications() {
                     <th>Role</th>
                     {view === 'skipped' ? null : <th>Progress</th>}
                     <th className="r">Match</th>
+                    {lanes && view !== 'skipped' ? <th>Lane</th> : null}
                     <th>{view === 'skipped' ? 'Why it was set aside' : 'Now'}</th>
                   </tr>
                 </thead>
@@ -225,6 +239,7 @@ export default function Applications() {
                           </td>
                         )}
                         <td className="r t-num t-match">{r.score ?? ''}</td>
+                        {lanes && view !== 'skipped' ? <td className="t-lane">{r.lane === 'hand' ? 'By hand' : r.lane === 'auto' ? 'Applies itself' : ''}</td> : null}
                         <td className="t-now">
                           <small className={now.hot && view !== 'skipped' ? 'hot' : undefined}>{view === 'skipped' ? (r.skipReason ?? 'No reason kept') : now.text}</small>
                         </td>

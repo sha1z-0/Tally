@@ -38,6 +38,7 @@ for (const id of demoJobs) {
   run('DELETE FROM pipeline_log WHERE job_id = ?', id);
   run('DELETE FROM pipeline WHERE job_id = ?', id);
   run('DELETE FROM unknown_questions WHERE job_id = ?', id);
+  run('DELETE FROM campaign_steps WHERE job_id = ?', id);
 }
 run("DELETE FROM jobs WHERE id LIKE 'demo-%'");
 run("DELETE FROM inbox_messages WHERE id LIKE 'demo-%'");
@@ -222,6 +223,47 @@ reply('orbital', 'Orbital Maps', 'recruiter_question', 'Quick question about you
 reply('juniper', 'Juniper Health', 'confirmation_received', 'We received your application', 'An automatic receipt. Nothing to do.', 200, true);
 reply('fernhill', 'Fernhill Health', 'rejection', 'Thank you for applying', 'They decided to move forward with other candidates.', 26 * 60, true);
 
+// Two A-grade jobs in the by-hand lane, written and waiting for the owner: one form filled, one on a site the bot can't open.
+const byHand = (title: string, company: string, score: number, how: 'form' | 'paste', pickedHoursAgo: number) => {
+  const id = insertJob(title, company, now - (pickedHoursAgo + 1) * 3600_000, score);
+  if (how === 'paste') run('UPDATE jobs SET url = ?, ats = NULL WHERE id = ?', `https://www.rozee.pk/job/${id}`, id);
+  const at = now - pickedHoursAgo * 3600_000;
+  const reason =
+    how === 'form'
+      ? 'Ready for you: the form is filled and checked. Open the filled form, read it, and press Submit yourself.'
+      : "Ready for you: the CV, the letter and the answers are ready to paste. Apply on the site, then press 'I've applied'.";
+  setState(id, 'needs_you', at + 30 * 60_000, reason);
+  run("UPDATE pipeline SET lane = 'hand', lane_at = ? WHERE job_id = ?", iso(at), id);
+  run("INSERT INTO campaign_steps (ts, campaign_id, job_id, step, status, detail) VALUES (?, ?, ?, 'ready', ?, '{}')", iso(at + 30 * 60_000), campaign.id, id, how);
+  const appId = addApp(id, 'needs_you', at + 30 * 60_000, { reason });
+  const notes = {
+    writer: {
+      status: 'written',
+      shortAnswers: {
+        why_company: `${company} builds the kind of product I like working on: small, careful tools people use every day.`,
+        notice_period: 'I can start two weeks after an offer.',
+      },
+      quality: { critic: null, lint: { pass: how === 'form', checks: how === 'form' ? [] : [{ id: 'sentence_spread', pass: false, value: '0.24', target: '0.35' }] }, truth: { pass: true, issues: [] } },
+    },
+  };
+  run(
+    "UPDATE applications SET lane = 'hand', channel = ?, subject = ?, cover_letter = ?, notes = ?, answers = ? WHERE id = ?",
+    how === 'form' ? 'ats' : 'email',
+    `${title} application`,
+    `Dear ${company} team,
+
+A made-up letter for the demo. It would be written in the owner's own voice, from their own facts.
+
+Best regards`,
+    JSON.stringify(notes),
+    JSON.stringify(how === 'form' ? [{ label: 'Years of React', value: '3', source: 'profile' }] : []),
+    appId,
+  );
+  return id;
+};
+byHand('Senior-track Frontend Engineer', 'Wren Atlas', 90, 'form', 9);
+byHand('Frontend Developer', 'Saltmarsh Learning', 86, 'paste', 30);
+
 // Spend: some today, the rest earlier this month.
 const usage: number[] = [];
 const spend = (ms: number, task: string, cost: number) => {
@@ -246,4 +288,4 @@ event(now - 52 * 60_000, 'writer', 'Wrote the application for Frontend Developer
 event(now - 30 * 60_000, 'filter', 'Set aside 183 jobs: not remote, or locked to another country');
 setSetting('demo.rows', { events, usage, campaign: campaign.id });
 
-console.log(`demo-seed: ${TOTAL} jobs found today, 1 draft, 3 questions, 1 reply, campaign "${campaign.name}" (paused).`);
+console.log(`demo-seed: ${TOTAL} jobs found today, 2 by hand, 1 draft, 3 questions, 1 reply, campaign "${campaign.name}" (paused).`);

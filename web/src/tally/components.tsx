@@ -283,3 +283,13 @@ export function CountStrip({
     </section>
   );
 }
+
+/** The by-hand clock in words: "31 hours left", "40 minutes left", "Time is up". */
+export function timeLeft(deadline: string, now = Date.now()): string {
+  const ms = Date.parse(deadline) - now;
+  if (!Number.isFinite(ms) || ms <= 0) return 'Time is up.';
+  const h = Math.floor(ms / 3_600_000);
+  if (h >= 1) return `${h} hour${h === 1 ? '' : 's'} left.`;
+  const m = Math.max(1, Math.round(ms / 60_000));
+  return `${m} minute${m === 1 ? '' : 's'} left.`;
+}

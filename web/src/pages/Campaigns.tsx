@@ -233,6 +233,22 @@ export function CampaignEditor({ campaign, onDone, onCancel, startLabel = 'Save 
               <option value="quality">Quality: two drafts, recruiter critic, one revision</option>
             </select>
           </Field>
+          <Field
+            label="Jobs you apply to by hand"
+            help="The best-graded jobs get the best writing and a filled form, and you press Submit yourself. Sites the bot cannot open are kept for you too. Everything below the cut-off applies itself."
+          >
+            <select className="select" value={cfg.byHandFrom ?? 'off'} onChange={(e) => set('byHandFrom', e.target.value as CampaignConfig['byHandFrom'])} data-testid="by-hand-from">
+              <option value="S">S grade only (88 and up)</option>
+              <option value="A">A and S (78 and up)</option>
+              <option value="B">B and up (65 and up)</option>
+              <option value="off">None: every job applies itself</option>
+            </select>
+          </Field>
+          {(cfg.byHandFrom ?? 'off') !== 'off' ? (
+            <Field label="Hours to do a by-hand job" help="After this, a job whose form the bot can reach applies itself; any other is set aside. 0 waits for you however long it takes.">
+              <input className="input" type="number" min={0} max={336} value={cfg.byHandHours ?? 48} onChange={(e) => set('byHandHours', Math.max(0, Math.min(336, Math.round(Number(e.target.value) || 0))))} />
+            </Field>
+          ) : null}
           <Field label="If a form asks something you haven't answered">
             <select className="select" value={cfg.onUnknownQuestion} onChange={(e) => set('onUnknownQuestion', e.target.value as CampaignConfig['onUnknownQuestion'])}>
               <option value="skip">Skip the job and ask me (it comes back once I answer)</option>

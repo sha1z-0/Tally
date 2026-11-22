@@ -397,6 +397,7 @@ db.exec('CREATE INDEX IF NOT EXISTS profile_facts_source ON profile_facts(source
 addColumn('pipeline', 'lane', 'TEXT');
 addColumn('pipeline', 'lane_at', 'TEXT');
 addColumn('applications', 'lane', 'TEXT');
+addColumn('ai_usage', 'lane', 'TEXT');
 
 // API rate-limit counters (A07): one row per bucket ("req:<keyId>", "ai:<keyId>", "fail:<addr>") and time slot, so
 // limits hold across restarts and across processes (the HTTP server and each stdio MCP process share them).

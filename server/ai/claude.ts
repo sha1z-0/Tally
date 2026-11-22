@@ -6,7 +6,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
 import type { z } from 'zod/v4';
 import { ROOT } from '../config.ts';
-import { get, getSetting, now, run } from '../db.ts';
+import { all, get, getSetting, now, run } from '../db.ts';
 import { AppError } from '../errors.ts';
 import { getSecret } from '../security/vault.ts';
 
@@ -86,6 +86,22 @@ export const DEFAULT_MODELS: Record<Task, string> = {
   gap_report: SONNET,
   answer_q: DEFAULT_MODEL,
 };
+/**
+ * Lanes by grade: the tasks that write what a hiring manager reads in a by-hand application. They run on their own
+ * model choice (Opus 5.5 by default) whatever the owner set for the auto lane. Every other task uses one model for both.
+ */
+export const HAND_TASKS = ['evidence', 'write_cv', 'write_letter', 'critic', 'humanize', 'answer_q'] as const satisfies readonly Task[];
+export type HandTask = (typeof HAND_TASKS)[number];
+export const DEFAULT_HAND_MODELS: Record<HandTask, string> = {
+  evidence: DEFAULT_MODEL,
+  write_cv: DEFAULT_MODEL,
+  write_letter: DEFAULT_MODEL,
+  critic: DEFAULT_MODEL,
+  humanize: DEFAULT_MODEL,
+  answer_q: DEFAULT_MODEL,
+};
+const isHandTask = (t: Task): t is HandTask => (HAND_TASKS as readonly string[]).includes(t);
+
 const DEFAULT_EFFORT: Record<Task, Effort> = {
   profile: 'medium',
   score: 'low',
@@ -228,6 +244,8 @@ function saveRecording(rec: Recording) {
 
 export interface AiSettings {
   models: Partial<Record<Task, string>>;
+  /** By-hand lane overrides for HAND_TASKS. */
+  handModels?: Partial<Record<HandTask, string>>;
   monthlyBudgetUsd: number;
 }
 
@@ -235,9 +253,16 @@ export function aiSettings(): AiSettings {
   return getSetting<AiSettings>('ai', { models: {}, monthlyBudgetUsd: 25 });
 }
 
-export function modelFor(task: Task): string {
-  const chosen = aiSettings().models[task];
-  return MODEL_CHOICES.some((m) => m.id === chosen) ? chosen! : DEFAULT_MODELS[task];
+/** The model for a task. Inside withLane('hand', …) the writing tasks use the by-hand lane's choice. */
+export function modelFor(task: Task, lane: 'auto' | 'hand' | null = aiScope.getStore()?.lane ?? null): string {
+  const valid = (id: string | undefined) => MODEL_CHOICES.some((m) => m.id === id);
+  const s = aiSettings();
+  if (lane === 'hand' && isHandTask(task)) {
+    const chosen = s.handModels?.[task];
+    return valid(chosen) ? chosen! : DEFAULT_HAND_MODELS[task];
+  }
+  const chosen = s.models[task];
+  return valid(chosen) ? chosen! : DEFAULT_MODELS[task];
 }
 
 let cached: { key: string; client: Anthropic } | null = null;
@@ -266,6 +291,17 @@ export function monthSpend(): number {
   return Number(row?.total ?? 0);
 }
 
+/** This month's spend split by lane: writing for by-hand jobs, for jobs that apply themselves, and everything else. */
+export function monthSpendByLane(): { hand: number; auto: number; other: number } {
+  const start = new Date();
+  start.setUTCDate(1);
+  start.setUTCHours(0, 0, 0, 0);
+  const rows = all<{ lane: string | null; total: number }>('SELECT lane, COALESCE(SUM(cost_usd), 0) AS total FROM ai_usage WHERE ts >= ? GROUP BY lane', start.toISOString());
+  const out = { hand: 0, auto: 0, other: 0 };
+  for (const r of rows) out[r.lane === 'hand' ? 'hand' : r.lane === 'auto' ? 'auto' : 'other'] += Number(r.total);
+  return out;
+}
+
 export function guardBudget() {
   const { monthlyBudgetUsd } = aiSettings();
   if (monthlyBudgetUsd > 0 && monthSpend() >= monthlyBudgetUsd) {
@@ -282,9 +318,14 @@ export interface Usage {
 }
 
 /** Tags AI spend with the campaign whose work caused it (A08 wraps each job). */
-const aiScope = new AsyncLocalStorage<{ campaignId: string | null }>();
+const aiScope = new AsyncLocalStorage<{ campaignId: string | null; lane?: 'auto' | 'hand' | null }>();
 export function withCampaign<T>(campaignId: string | null, fn: () => T): T {
-  return aiScope.run({ campaignId }, fn);
+  return aiScope.run({ campaignId, lane: aiScope.getStore()?.lane ?? null }, fn);
+}
+
+/** Run AI work for a job in a lane: picks the lane's models and tags the spend with it. */
+export function withLane<T>(lane: 'auto' | 'hand' | null, fn: () => T): T {
+  return aiScope.run({ campaignId: aiScope.getStore()?.campaignId ?? null, lane }, fn);
 }
 
 /** The campaign the current AI work is for (set by withCampaign), if any. */
@@ -320,8 +361,8 @@ function meter(task: Task, model: string, usage: Usage, priceFactor = 1, campaig
       1_000_000 +
     searches * 0.01;
   run(
-    `INSERT INTO ai_usage (ts, task, model, input_tokens, output_tokens, cache_read, cache_write, web_searches, cost_usd, campaign_id)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO ai_usage (ts, task, model, input_tokens, output_tokens, cache_read, cache_write, web_searches, cost_usd, campaign_id, lane)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     now(),
     task,
     model,
@@ -332,6 +373,7 @@ function meter(task: Task, model: string, usage: Usage, priceFactor = 1, campaig
     searches,
     cost,
     campaignId,
+    aiScope.getStore()?.lane ?? null,
   );
 }
 

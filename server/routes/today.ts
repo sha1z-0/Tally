@@ -3,6 +3,7 @@ import { aiSettings, apiKey, monthSpend } from '../ai/claude.ts';
 import { all, get } from '../db.ts';
 import { listCampaigns } from '../campaign/campaigns.ts';
 import { getEngine } from '../campaign/index.ts';
+import { handDeadline, READY_PREFIX } from '../campaign/lanes.ts';
 import { listUnknown } from '../profile/unknown.ts';
 import { json } from './util.ts';
 
@@ -39,10 +40,28 @@ export type QueueItem =
   | { kind: 'reply'; id: string; at: string; title: string; detail: string; replyClass: string; interview: boolean; href: string }
   | { kind: 'question'; id: string; at: string; question: string; fieldKind: string; options: string[]; jobId: string | null; title: string | null; company: string | null; unblocks: number }
   | { kind: 'captcha' | 'finish'; id: string; at: string; jobId: string; applicationId: string | null; title: string; company: string; detail: string | null; channel: string | null; url: string }
-  | { kind: 'draft'; id: string; at: string; jobId: string; applicationId: string; title: string; company: string };
+  | { kind: 'draft'; id: string; at: string; jobId: string; applicationId: string; title: string; company: string }
+  /** A by-hand job written (and its form filled, when the bot can open it) and waiting for the owner to apply. */
+  | {
+      kind: 'ready';
+      id: string;
+      at: string;
+      jobId: string;
+      applicationId: string | null;
+      title: string;
+      company: string;
+      grade: string | null;
+      /** form: the form is filled, open it and press Submit; paste: apply on the site with the ready-to-paste view; email: read and send. */
+      how: 'form' | 'paste' | 'email';
+      detail: string;
+      /** When the 48-hour clock runs out; null when it is off. */
+      deadline: string | null;
+      url: string;
+    };
 
+// Interview replies first, then the best-graded jobs waiting for the owner, then what unblocks the most work.
 const RANK = (q: QueueItem) =>
-  q.kind === 'reply' ? (q.interview ? 0 : 5) : q.kind === 'question' ? 1 : q.kind === 'captcha' ? 2 : q.kind === 'finish' ? 3 : 4;
+  q.kind === 'reply' ? (q.interview ? 0 : 6) : q.kind === 'ready' ? 1 : q.kind === 'question' ? 2 : q.kind === 'captcha' ? 3 : q.kind === 'finish' ? 4 : 5;
 
 /** Everything only the owner can do, in the order the plan gives (section 5, Today). */
 export function needsYouQueue(): QueueItem[] {
@@ -89,8 +108,8 @@ export function needsYouQueue(): QueueItem[] {
   }
 
   // Forms handed back: the campaign's needs_you jobs, and hand-made applications waiting to be finished.
-  for (const r of all<{ job_id: string; title: string; company: string; url: string; last_error: string | null; p_updated: string | null; app_id: string | null; app_status: string | null; channel: string | null; reason: string | null; a_updated: string | null }>(
-    `SELECT j.id AS job_id, j.title, j.company, j.url, p.last_error, p.updated_at AS p_updated,
+  for (const r of all<{ job_id: string; title: string; company: string; url: string; last_error: string | null; p_updated: string | null; app_id: string | null; app_status: string | null; channel: string | null; reason: string | null; a_updated: string | null; lane: string | null; grade: string | null }>(
+    `SELECT j.id AS job_id, j.title, j.company, j.url, p.last_error, p.updated_at AS p_updated, p.lane, j.ai_grade AS grade,
             a.id AS app_id, a.status AS app_status, a.channel, COALESCE(a.reason, a.error) AS reason, a.updated_at AS a_updated
        FROM jobs j
        LEFT JOIN pipeline p ON p.job_id = j.id
@@ -100,8 +119,27 @@ export function needsYouQueue(): QueueItem[] {
         AND (p.state = 'needs_you' OR p.state IS NULL)
       LIMIT 200`,
   )) {
-    if (questionJobs.has(r.job_id)) continue;
     const detail = r.reason || r.last_error;
+    // By hand: the owner fills the form themselves, so an open question on it is answered there, not held back.
+    if (r.lane === 'hand' && detail?.startsWith(READY_PREFIX)) {
+      const how = get<{ status: string }>("SELECT status FROM campaign_steps WHERE job_id = ? AND step = 'ready' ORDER BY id DESC LIMIT 1", r.job_id)?.status;
+      out.push({
+        kind: 'ready',
+        id: r.job_id,
+        at: r.a_updated || r.p_updated || '',
+        jobId: r.job_id,
+        applicationId: r.app_id,
+        title: r.title,
+        company: r.company,
+        grade: r.grade,
+        how: how === 'form' || how === 'email' ? how : 'paste',
+        detail: detail.slice(READY_PREFIX.length).trim(),
+        deadline: handDeadline(r.job_id),
+        url: r.url,
+      });
+      continue;
+    }
+    if (questionJobs.has(r.job_id)) continue;
     out.push({
       kind: isCaptcha(detail) ? 'captcha' : 'finish',
       id: r.job_id,

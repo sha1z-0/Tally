@@ -281,7 +281,7 @@ export async function uiRoutes(app: FastifyInstance) {
         grade: j.ai_grade,
       },
       pipeline: pipeline
-        ? { state: pipeline.state, campaignId: pipeline.campaign_id, attempts: pipeline.attempts, nextActionAt: pipeline.next_action_at, lastError: pipeline.last_error, updatedAt: pipeline.updated_at }
+        ? { state: pipeline.state, campaignId: pipeline.campaign_id, attempts: pipeline.attempts, nextActionAt: pipeline.next_action_at, lastError: pipeline.last_error, updatedAt: pipeline.updated_at, lane: pipeline.lane ?? null, laneAt: pipeline.lane_at ?? null }
         : null,
       applications: applications.map((a) => ({
         id: a.id,

@@ -84,6 +84,12 @@ function SettingsTab({ c }: { c: Campaign }) {
             ['Lowest match', `${cfg.minScore} out of 100`],
             ['Stretch', plain(cfg.stretchLevel)],
             ['Writing', (cfg.writingMode ?? 'volume') === 'volume' ? 'Volume' : 'Quality: writes, checks and rewrites'],
+            [
+              'By hand',
+              (cfg.byHandFrom ?? 'off') === 'off'
+                ? 'None: every job applies itself'
+                : `${cfg.byHandFrom === 'S' ? 'S grade' : cfg.byHandFrom === 'A' ? 'A and S grades' : 'B grade and up'}, ${cfg.byHandHours ? `${cfg.byHandHours} hours each` : 'no time limit'}`,
+            ],
             ['Applies by', [cfg.channels.forms && 'the company form', cfg.channels.email && 'email', cfg.channels.agent && 'the browser agent'].filter(Boolean).join(', ')],
             ['Questions it cannot answer', cfg.onUnknownQuestion === 'skip' ? 'Skip the job and ask me' : 'Keep the job for me'],
           ]}

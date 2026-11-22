@@ -132,7 +132,7 @@ export default async function b1Lanes({ check, section }: Harness) {
     emails: number;
   }
 
-  function worker(opts: { emailReady?: boolean; fill?: (o: FillOptions) => FillOutcome } = {}) {
+  function worker(opts: { emailReady?: boolean; fill?: (o: FillOptions) => FillOutcome; styleNotes?: boolean } = {}) {
     const L: Ledger = { writes: 0, fills: [], emails: 0 };
     const clock = new FakeClock(T0);
     const deps = {
@@ -141,7 +141,10 @@ export default async function b1Lanes({ check, section }: Harness) {
         L.writes++;
         const appId = uid(`app-${jobId}`);
         run("INSERT INTO applications (id, job_id, status, created_at, updated_at) VALUES (?, ?, 'draft', ?, ?)", appId, jobId, dbNow(), dbNow());
-        return packetFor(jobId, appId);
+        const p = packetFor(jobId, appId);
+        // A by-hand letter kept with style notes (Part B2).
+        if (opts.styleNotes) p.quality.lint = { pass: false, checks: [{ id: 'sentence_spread', pass: false, value: '0.2', target: '0.35' }] };
+        return p;
       },
       fill: async (_p: ApplicationPacket, o: FillOptions) => {
         L.fills.push(o);
@@ -386,6 +389,15 @@ export default async function b1Lanes({ check, section }: Harness) {
     assert.equal(w.L.fills[0]?.submit, true);
     assert.equal(pipelineState(id)?.state, 'submitted');
     assert.equal(appFor(id)?.lane, 'auto', 'the lane is recorded on the sent application');
+  });
+
+  await check('a letter kept only for the owner (style notes) is never sent by the bot, even after a switch to auto', async () => {
+    const { c, id } = await queued({ score: 70 }, { byHandFrom: 'A' }, 'auto');
+    const w = worker({ styleNotes: true });
+    await applyOne(w.ctx, { jobId: id, campaign: c });
+    assert.equal(w.L.fills.length, 0);
+    assert.equal(w.L.emails, 0);
+    assert.equal(pipelineState(id)?.state, 'needs_you');
   });
 
   await check('an old campaign: an unreachable job is still set aside before writing, a reachable one submits', async () => {

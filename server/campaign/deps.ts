@@ -6,7 +6,7 @@ import type { GapReport } from '../contracts/learning.ts';
 import type { ApplicationPacket, WriteResult } from '../contracts/writer.ts';
 import type { NotifyPayload } from '../notify/index.ts';
 import { matchJobs, pendingForMatch, selectForCampaign } from '../match/index.ts';
-import { aiSettings, monthSpend } from '../ai/claude.ts';
+import { aiSettings, monthSpend, withLane } from '../ai/claude.ts';
 import { get } from '../db.ts';
 import { sourceHealth as scoutHealth } from '../scout/index.ts';
 import { secretHint } from '../security/vault.ts';
@@ -109,7 +109,14 @@ export function realDeps(over: Partial<EngineDeps> = {}): EngineDeps {
       const c = (await import('./campaigns.ts')).getCampaign(campaignId);
       // A letter the form has no field for is skipped only when the owner switched that on.
       const letter = autopilotSettings().skipUnneededLetters ? ('auto' as const) : ('always' as const);
-      return (await import('../writer/index.ts')).writeApplication(jobId, campaignId, { mode: c?.config.writingMode ?? 'volume', roles: c?.config.roles ?? [], letter });
+      // By hand: quality mode on the by-hand lane's models, and a letter that misses a style measure is kept for the owner.
+      const { laneOf } = await import('./lanes.ts');
+      const lane = get<{ lane: string | null }>('SELECT lane FROM pipeline WHERE job_id = ?', jobId)?.lane ?? null;
+      const hand = laneOf(jobId) === 'hand';
+      const w = await import('../writer/index.ts');
+      return withLane(lane as 'auto' | 'hand' | null, () =>
+        w.writeApplication(jobId, campaignId, { mode: hand ? 'quality' : (c?.config.writingMode ?? 'volume'), roles: c?.config.roles ?? [], letter, forOwner: hand }),
+      );
     },
     freshPacket: async (applicationId) => {
       const w = await import('../writer/packet.ts');
@@ -119,7 +126,11 @@ export function realDeps(over: Partial<EngineDeps> = {}): EngineDeps {
       return row && w.readNotes(row.notes).writer?.status === 'written' ? null : undefined;
     },
     postingOpen: async (url) => (await import('../scout/liveness.ts')).postingOpen(url),
-    fill: async (packet, opts) => (await import('../forms/index.ts')).fillApplication(packet, opts),
+    fill: async (packet, opts) => {
+      const lane = get<{ lane: string | null }>('SELECT lane FROM pipeline WHERE job_id = ?', packet.jobId)?.lane ?? null;
+      const f = await import('../forms/index.ts');
+      return withLane(lane as 'auto' | 'hand' | null, () => f.fillApplication(packet, opts));
+    },
     sendEmail: async ({ to, packet }) => {
       const file = packet.cvPdfPath;
       const content = fs.readFileSync(file);

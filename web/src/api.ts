@@ -393,6 +393,10 @@ export interface CampaignConfig {
   onUnknownQuestion: 'skip' | 'needs_you';
   scoutEveryHours: number;
   writingMode?: 'volume' | 'quality';
+  /** Lanes by grade: jobs graded at or above this are done by hand ('off' for campaigns from before lanes). */
+  byHandFrom?: 'S' | 'A' | 'B' | 'off';
+  /** Hours a by-hand job waits for the owner before it falls back (0: no clock). */
+  byHandHours?: number;
 }
 
 export interface TaskRun {
@@ -583,7 +587,8 @@ export interface Shell {
 }
 
 /** GET /api/applications/table: the Applications screen (server/routes/applist.ts). */
-export type AppTableView = 'all' | 'needs' | 'sent' | 'skipped';
+export type AppTableView = 'all' | 'auto' | 'hand' | 'needs' | 'sent' | 'skipped';
+export type Lane = 'auto' | 'hand';
 
 export interface AppTableRow {
   jobId: string;
@@ -603,6 +608,11 @@ export interface AppTableRow {
   openQuestion: boolean;
   updatedAt: string | null;
   skipReason: string | null;
+  /** Null for jobs outside campaigns. */
+  lane: Lane | null;
+  grade: string | null;
+  /** When a by-hand job's clock runs out. */
+  deadline: string | null;
 }
 
 export interface AppTable {
@@ -617,7 +627,42 @@ export type TodayItem =
   | { kind: 'reply'; id: string; at: string; title: string; detail: string; replyClass: string; interview: boolean; href: string }
   | { kind: 'question'; id: string; at: string; question: string; fieldKind: string; options: string[]; jobId: string | null; title: string | null; company: string | null; unblocks: number }
   | { kind: 'captcha' | 'finish'; id: string; at: string; jobId: string; applicationId: string | null; title: string; company: string; detail: string | null; channel: string | null; url: string }
-  | { kind: 'draft'; id: string; at: string; jobId: string; applicationId: string; title: string; company: string };
+  | { kind: 'draft'; id: string; at: string; jobId: string; applicationId: string; title: string; company: string }
+  | {
+      kind: 'ready';
+      id: string;
+      at: string;
+      jobId: string;
+      applicationId: string | null;
+      title: string;
+      company: string;
+      grade: string | null;
+      how: 'form' | 'paste' | 'email';
+      detail: string;
+      deadline: string | null;
+      url: string;
+    };
+
+/** GET /api/applications/:id/paste: the by-hand lane's ready-to-paste view (server/routes/paste.ts). */
+export interface PasteView {
+  applicationId: string;
+  jobId: string;
+  title: string;
+  company: string;
+  applyUrl: string;
+  listingUrl: string;
+  applyEmail: string | null;
+  subject: string;
+  letter: string;
+  cvPdf: string;
+  answers: { label: string; answer: string; yours: boolean }[];
+  styleNotes: { id: string; value: string; target: string }[];
+  truthNotes: string[];
+  lane: Lane | null;
+  deadline: string | null;
+  status: string;
+  reason: string | null;
+}
 
 export interface TodayData {
   date: string;
@@ -669,7 +714,7 @@ export interface JobFile {
     score: number | null;
     grade: string | null;
   };
-  pipeline: { state: PipelineState; campaignId: string | null; attempts: number; nextActionAt: string | null; lastError: string | null; updatedAt: string } | null;
+  pipeline: { state: PipelineState; campaignId: string | null; attempts: number; nextActionAt: string | null; lastError: string | null; updatedAt: string; lane?: Lane | null; laneAt?: string | null } | null;
   applications: {
     id: string;
     status: string;

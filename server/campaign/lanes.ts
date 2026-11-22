@@ -86,3 +86,24 @@ export function handReady(jobId: string): boolean {
 
 /** Every by-hand stop's reason starts with this, so the queue and the lane switch can tell them from other holds. */
 export const READY_PREFIX = 'Ready for you:';
+
+/**
+ * When a by-hand job's clock runs out: the moment it entered the lane plus the campaign's byHandHours. Null when the job
+ * is not by hand, has no campaign, or the campaign's clock is off (0 hours).
+ */
+export function handDeadline(jobId: string): string | null {
+  const r = get<{ lane: string | null; lane_at: string | null; config: string | null }>(
+    'SELECT p.lane, p.lane_at, c.config FROM pipeline p LEFT JOIN campaigns c ON c.id = p.campaign_id WHERE p.job_id = ?',
+    jobId,
+  );
+  if (!r || r.lane !== 'hand' || !r.lane_at || !r.config) return null;
+  let hours = 48;
+  try {
+    const h = (JSON.parse(r.config) as { byHandHours?: number }).byHandHours;
+    if (typeof h === 'number') hours = h;
+  } catch {
+    /* keep the default */
+  }
+  if (hours <= 0) return null;
+  return new Date(Date.parse(r.lane_at) + hours * 3_600_000).toISOString();
+}

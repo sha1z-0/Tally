@@ -539,6 +539,32 @@ export default async function a04({ check, section }: Harness) {
     const { calls } = await skippedRun({ critic: storyOnly, letters: withStory(bad), humanize: { edits: [] }, lint_fix: { edits: [] } }, /^lint: .*no_passionate/);
     assert.ok(calls.includes('lint_fix'));
   });
+  await check('by hand (forOwner): the same failing letter is kept, with its failing measures, never discarded', async () => {
+    F.seedScenario();
+    const bad = R.LETTER_STORY.replace('which is the part of this work I like most', "which I'm passionate about").replace('He still prints it out, though.', 'He still prints it out — every week — on paper.');
+    const calls: string[] = [];
+    const r = await writeApplicationRun(F.JOB_ID, F.CAMPAIGN_ID, {
+      ai: fakeAi({ critic: storyOnly, letters: withStory(bad), humanize: { edits: [] }, lint_fix: { edits: [] } }, calls),
+      rng: seededRng(F.SEED),
+      forOwner: true,
+    });
+    assert.ok(!('skipped' in r.result), `kept, not skipped: ${JSON.stringify(r.result).slice(0, 200)}`);
+    const p = r.result as { quality: { lint: { pass: boolean; checks: { id: string; pass: boolean }[] }; truth: { pass: boolean } } };
+    assert.equal(p.quality.lint.pass, false);
+    assert.ok(p.quality.lint.checks.some((c) => c.id === 'no_passionate' && !c.pass), 'the failing measure is recorded on the packet');
+    assert.equal(p.quality.truth.pass, true, 'the truth lock still holds');
+    assert.equal(pipelineState(F.JOB_ID)?.state, 'written');
+  });
+  await check('assertGates: style notes pass only for the owner; the critic bar and the truth lock never bend', async () => {
+    const { assertGates } = await import('../../server/writer/pipeline.ts');
+    const good = { score: 8, scores: { specificity: 8, evidence: 8, voice: 8, clarity: 8, ask: 8, aiTells: 8 }, demands: [] };
+    const lintBad = { pass: false, checks: [{ id: 'no_passionate', pass: false, value: '1', target: '0' }] };
+    const truthOk = { pass: true, issues: [] };
+    assert.throws(() => assertGates(good, lintBad, truthOk, 'quality', true), /lint/);
+    assert.doesNotThrow(() => assertGates(good, lintBad, truthOk, 'quality', true, true));
+    assert.throws(() => assertGates(good, lintBad, { pass: false, issues: [] }, 'quality', true, true), /truth/);
+    assert.throws(() => assertGates({ ...good, score: 3 }, lintBad, truthOk, 'quality', true, true), /critic/);
+  });
   await check('a lint failure the targeted rewrite fixes → written', async () => {
     F.seedScenario();
     const bad = R.LETTER_STORY.replace('which is the part of this work I like most', "which I'm passionate about");

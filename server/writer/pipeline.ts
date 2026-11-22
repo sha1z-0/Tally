@@ -68,6 +68,12 @@ export interface WriteOptions {
    * has no cover-letter field; see letterNeed.ts. The CV and short answers are written either way.
    */
   letter?: 'always' | 'auto';
+  /**
+   * The by-hand lane: the owner reads the application before it goes anywhere, so a letter that misses a style measure
+   * is kept, with the failing measures recorded on the packet, instead of discarding the job. The critic bar and the
+   * truth lock still hold.
+   */
+  forOwner?: boolean;
 }
 
 export interface WriteRun {
@@ -357,7 +363,8 @@ async function run_(jobId: string, campaignId: string | null, opts: WriteOptions
     if (volume) lint = tolerateStyle(lint, step);
     chosen.text = letter;
     chosen.lint = lint;
-    if (!lint.pass) throw new Skip(`lint: ${lint.checks.filter((c) => !c.pass).map((c) => `${c.id} ${c.value} (target ${c.target})`).join('; ')}`);
+    if (!lint.pass && opts.forOwner) step('lint', `kept for you with style notes: ${lint.checks.filter((c) => !c.pass).map((c) => c.id).join(', ')}`);
+    else if (!lint.pass) throw new Skip(`lint: ${lint.checks.filter((c) => !c.pass).map((c) => `${c.id} ${c.value} (target ${c.target})`).join('; ')}`);
     } else {
       lint = noLetterLint(noLetter);
       step('letters', 'skipped: the form has no cover-letter field');
@@ -433,7 +440,7 @@ async function run_(jobId: string, campaignId: string | null, opts: WriteOptions
           lint = lintLetter(chosen.text, lintCtxFor(passagesUsed));
           if (volume) lint = tolerateStyle(lint, step);
           chosen.lint = lint;
-          if (!lint.pass) throw new Skip(`lint after truth rewrite: ${lint.checks.filter((c) => !c.pass).map((c) => `${c.id} ${c.value}`).join('; ')}`);
+          if (!lint.pass && !opts.forOwner) throw new Skip(`lint after truth rewrite: ${lint.checks.filter((c) => !c.pass).map((c) => `${c.id} ${c.value}`).join('; ')}`);
         }
       }
       truthIssues = await audit('audit_recheck');
@@ -453,7 +460,7 @@ async function run_(jobId: string, campaignId: string | null, opts: WriteOptions
     }
     if (!volume && chosen && (!finalCritic || finalCritic.score < CRITIC_BAR)) throw new Skip(`critic: final letter scored ${finalCritic?.score ?? 0}/10 (needs ${CRITIC_BAR})`);
 
-    assertGates(finalCritic, finalLint, finalTruth, mode, !noLetter);
+    assertGates(finalCritic, finalLint, finalTruth, mode, !noLetter, !!opts.forOwner);
     const applicationId = await persist('written', null);
     const verdict = finalCritic ? `critic ${finalCritic.score}` : noLetter ? 'CV and answers only' : 'volume mode';
     const what = chosen ? `${chosen.strategy} letter` : 'no letter (the form has no field for one)';
@@ -509,9 +516,10 @@ export function tolerateStyle(lint: LintResult, note?: (stage: string, detail: s
   return { ...lint, pass: true };
 }
 
-export function assertGates(critic: CriticResult | null, lint: LintResult | null, truth: TruthResult | null, mode: 'volume' | 'quality' = 'quality', hasLetter = true) {
+export function assertGates(critic: CriticResult | null, lint: LintResult | null, truth: TruthResult | null, mode: 'volume' | 'quality' = 'quality', hasLetter = true, styleNotesAllowed = false) {
   if (mode === 'quality' && hasLetter && (!critic || critic.score < CRITIC_BAR)) throw new Skip(`gate: critic ${critic?.score ?? 'missing'} < ${CRITIC_BAR}`);
-  if (!lint?.pass) throw new Skip('gate: lint did not pass');
+  if (!lint) throw new Skip('gate: lint missing');
+  if (!lint.pass && !styleNotesAllowed) throw new Skip('gate: lint did not pass');
   if (!truth?.pass) throw new Skip('gate: truth lock not clean');
 }
 

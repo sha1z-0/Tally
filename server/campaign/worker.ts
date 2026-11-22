@@ -315,6 +315,12 @@ export async function applyOne(ctx: WorkerCtx, item: QueueItem): Promise<JobResu
       updateApplication(packet.applicationId, 'needs_you', { reason: route.reason, campaignId });
       return 'quick';
     }
+    if (!packet.quality.lint.pass) {
+      transition(jobId, 'filling', { reason: 'Checking the packet' });
+      transition(jobId, 'needs_you', { reason: 'The letter was written for you to read and has style notes; read it before it goes out.' });
+      updateApplication(packet.applicationId, 'needs_you', { reason: 'Letter has style notes', campaignId });
+      return 'quick';
+    }
     if (!packet.quality.truth.pass) {
       transition(jobId, 'filling', { reason: 'Checking the packet' });
       transition(jobId, 'needs_you', { reason: 'The truth lock did not pass; review the draft.' });

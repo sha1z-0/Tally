@@ -542,3 +542,137 @@
 .t-history > .t-rows {
   margin-bottom: 4px;
 }
+
+/* ── Lanes (Part B) ─────────────────────────────────────────────────── */
+
+.t-table .t-lane {
+  font-size: 13.5px;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.t-lane-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 0;
+  margin-top: 18px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.t-apply > .t-lane-switch:first-child {
+  margin-top: 0;
+  margin-bottom: 18px;
+  border-top: 0;
+  padding-top: 0;
+}
+
+.t-lane-switch p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.t-lane-switch b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.t-apply .t-handed {
+  margin-bottom: 18px;
+}
+
+.t-paste h3 {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.t-paste h3:not(:first-child) {
+  margin-top: 22px;
+}
+
+.t-paste dl {
+  margin: 0;
+  border-top: 1px solid var(--line);
+}
+
+.t-paste dl > div {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  min-height: 46px;
+}
+
+.t-paste dt {
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+
+.t-paste dd {
+  margin: 0;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.t-paste dd a {
+  color: var(--ink);
+}
+
+.t-paste-block,
+.t-paste-answers li {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.t-paste-answers {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+
+.t-paste-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+  font-size: 13.5px;
+}
+
+.t-paste-head b {
+  font-weight: 600;
+}
+
+.t-paste-text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  color: var(--ink-2);
+}
+
+.t-paste-note {
+  margin: 12px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+
+@media (max-width: 719px) {
+  .t-lane-switch {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .t-paste dl > div {
+    grid-template-columns: 64px minmax(0, 1fr) auto;
+  }
+}
