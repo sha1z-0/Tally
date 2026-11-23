@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>By hand board</title>
+<!-- Portfolio board: lanes by grade. Demo data only (scripts/demo-seed.ts). Render: node design/render/render.mjs -->
+<link rel="stylesheet" href="board.css">
+<style>
+  .phone { left: 1330px; top: 470px; }
+  .side .shot img { width: 1440px; transform: translate(-212px, -520px) scale(.9); }
+</style>
+</head>
+<body>
+  <div class="copy">
+    <div class="brand">
+      <svg viewBox="0 0 26 22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M4 3v16M9.5 3v16M15 3v16M20.5 3v16"/><path d="M1 17 24 5" stroke="#ff4d00"/></svg>
+      Tally
+    </div>
+    <p class="kicker">Lanes by grade</p>
+    <h1>The best matches, <span>finished by you</span>.</h1>
+    <p class="lede">The top-graded jobs get the strongest writing and a form filled in your browser. The app stops before Submit. For a site no bot can open, everything is ready to paste.</p>
+    <div class="facts">
+      <div><span>By hand</span><b>S and A grades</b></div>
+      <div><span>Applies itself</span><b>B grade</b></div>
+      <div><span>Not done in 48 hours</span><b>falls back, or is set aside</b></div>
+    </div>
+  </div>
+
+  <div class="win main">
+    <div class="bar"><i></i><i></i><i></i><div class="url">127.0.0.1:4317 / applications / by hand</div></div>
+    <div class="shot"><img src="../shots/tally/by-hand-apply-1440-light.png" alt=""></div>
+  </div>
+
+  <div class="win dark side">
+    <div class="bar"><i></i><i></i><i></i><div class="url">127.0.0.1:4317 / today</div></div>
+    <div class="shot"><img src="../shots/tally/today-1440-dark.png" alt=""></div>
+  </div>
+
+  <div class="phone"><div class="screen"><img src="../shots/tally/by-hand-390-light.png" alt=""></div></div>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Measured board</title>
+<!-- Portfolio board: results by lane, and a second opinion from career-ops. Demo data only. Render: node design/render/render.mjs -->
+<link rel="stylesheet" href="board.css">
+<style>
+  .side .shot img { width: 1440px; transform: translate(-868px, -206px) scale(.9); }
+</style>
+</head>
+<body>
+  <div class="copy">
+    <div class="brand">
+      <svg viewBox="0 0 26 22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M4 3v16M9.5 3v16M15 3v16M20.5 3v16"/><path d="M1 17 24 5" stroke="#ff4d00"/></svg>
+      Tally
+    </div>
+    <p class="kicker">Results and a second opinion</p>
+    <h1>Measured, <span>not guessed</span>.</h1>
+    <p class="lede">Sent, replies and interviews, split by lane, grade and source: the evidence for where the by-hand cut-off belongs. Works with career-ops for a deep review, shown beside the app's own score, never in place of it.</p>
+  </div>
+
+  <div class="win main">
+    <div class="bar"><i></i><i></i><i></i><div class="url">127.0.0.1:4317 / campaigns / reports</div></div>
+    <div class="shot"><img src="../shots/tally/results-1440-light.png" alt=""></div>
+  </div>
+
+  <div class="win side">
+    <div class="bar"><i></i><i></i><i></i><div class="url">127.0.0.1:4317 / applications / deep review</div></div>
+    <div class="shot"><img src="../shots/tally/deep-review-1440-light.png" alt=""></div>
+  </div>
+</body>
+</html>

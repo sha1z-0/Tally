@@ -1,5 +1,5 @@
 import { z } from 'zod/v4';
-import { db, getSetting, setSetting } from '../db.ts';
+import { getSetting, setSetting } from '../db.ts';
 import { AppError } from '../errors.ts';
 
 /**
@@ -98,12 +98,4 @@ export function ownerRulesBlock(book: Rulebook = rulebook()): string {
   return lines.length ? `\n\nTHE CANDIDATE'S OWN RULES:\n${lines.join('\n')}` : '';
 }
 
-// Phrases removed in the owner's edits, one row per phrase per application (learnEdits.ts).
-db.exec(`
-  CREATE TABLE IF NOT EXISTS edit_phrases (
-    phrase         TEXT NOT NULL,
-    application_id TEXT NOT NULL,
-    at             TEXT NOT NULL,
-    PRIMARY KEY (phrase, application_id)
-  );
-`);
+// The edit_phrases table (phrases removed in the owner's edits, read by learnEdits.ts) is created in db.ts.

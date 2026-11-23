@@ -67,6 +67,16 @@ Open an issue or a pull request. Please keep the line above: nothing that fabric
 |---|---|
 | ![Applications](design/shots/tally/applications-letter-1440-light.png) **Applications**: every job that passed the checks, how far it got, and why. Open one to read, edit and approve its letter and CV. | ![Inbox](design/shots/tally/inbox-1440-light.png) **Inbox**: replies sorted and linked to their application, never answered for you. |
 | ![Campaigns](design/shots/tally/campaigns-1440-light.png) **Campaigns**: roles, places, stretch level, daily cap, hours and budget, and what each campaign has done. | ![Dark mode](design/shots/tally/today-1440-dark.png) **Dark mode**, and it works on a phone as an installable app. |
+| ![By hand](design/shots/tally/by-hand-apply-1440-light.png) **By hand**: the best-graded jobs are written in full and the form filled, and you press Submit. A site no bot can open gets a ready-to-paste view. | ![Writing rules](design/shots/tally/writing-rules-1440-light.png) **Writing rules**: every rule the writer follows, in plain words, with the research behind it in [docs/WRITING-RULES.md](docs/WRITING-RULES.md). |
+| ![Results](design/shots/tally/results-1440-light.png) **Results**: sent, replies and interviews by lane, grade and source. | ![Deep review](design/shots/tally/deep-review-1440-light.png) **Works with career-ops**: an optional second opinion on by-hand jobs, shown beside the app's own score. |
+
+![Lanes by grade](design/shots/portfolio/by-hand.png)
+
+![The writing rulebook](design/shots/portfolio/writing.png)
+
+![Results and a second opinion](design/shots/portfolio/measured.png)
+
+Every picture shows made-up people and companies from the sample data (`node scripts/dev-sample.mjs --demo`). Redraw them with `node design/render/shoot.mjs`, then `node design/render/render.mjs`.
 
 ## Quick start (Windows)
 

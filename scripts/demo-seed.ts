@@ -229,6 +229,40 @@ reply('orbital', 'Orbital Maps', 'recruiter_question', 'Quick question about you
 reply('juniper', 'Juniper Health', 'confirmation_received', 'We received your application', 'An automatic receipt. Nothing to do.', 200, true);
 reply('fernhill', 'Fernhill Health', 'rejection', 'Thank you for applying', 'They decided to move forward with other candidates.', 26 * 60, true);
 
+// Letters for the demo, written for the made-up candidate in fixtures/profile from her made-up facts. Nobody real.
+const LETTERS: Record<string, string> = {
+  'Saltmarsh Learning': `Dear Saltmarsh Learning team,
+
+Your course builder is the part of Saltmarsh I keep coming back to. Teachers in small schools need something that works on a slow connection, and that is the problem I spent my final year on: an offline-first attendance app for rural schools, in React Native and SQLite.
+
+At Tessellate Labs I build React screens on top of services I also look after. Last spring I rewrote our refund screens so a support agent could finish a refund without asking an engineer. Nobody has filed a ticket about them since.
+
+I would like to hear how your team decides what goes into the builder next.
+
+Best regards,
+Rania Haroon`,
+  'Wren Atlas': `Dear Wren Atlas team,
+
+I built a small React and Leaflet map of city bus stops that about 300 people use each month. Getting the arrival gaps to read clearly on a phone taught me more about map interfaces than any course did.
+
+At Tessellate Labs I work across the stack, but the work I enjoy most is the screen a person actually touches. I own the admin screens for refunds and credit notes, and the API checks behind them.
+
+Your rebuild of the map interface sounds like the right next step for me. Could we talk about what the first months on the team would look like?
+
+Best regards,
+Rania Haroon`,
+  'Juniper Health': `Dear Juniper Health team,
+
+Clinic staff fill in your intake forms between patients, so every extra click costs someone time. I care about that kind of detail: at Tessellate Labs I cut a nightly reconciliation job from 41 minutes to 6, and the finance team noticed before I told them.
+
+Most of my work is TypeScript on both sides of the API. I build the React screens and the Node.js services behind them, and I write the runbook when something breaks.
+
+I would be glad to show you the admin screens I built for refunds and credit notes.
+
+Best regards,
+Rania Haroon`,
+};
+
 // Two A-grade jobs in the by-hand lane, written and waiting for the owner: one form filled, one on a site the bot can't open.
 const byHand = (title: string, company: string, score: number, how: 'form' | 'paste', pickedHoursAgo: number) => {
   const id = insertJob(title, company, now - (pickedHoursAgo + 1) * 3600_000, score);
@@ -256,11 +290,7 @@ const byHand = (title: string, company: string, score: number, how: 'form' | 'pa
     "UPDATE applications SET lane = 'hand', channel = ?, subject = ?, cover_letter = ?, notes = ?, answers = ? WHERE id = ?",
     how === 'form' ? 'ats' : 'email',
     `${title} application`,
-    `Dear ${company} team,
-
-A made-up letter for the demo. It would be written in the owner's own voice, from their own facts.
-
-Best regards`,
+    LETTERS[company] ?? `Dear ${company} team,\n\nA made-up letter for the demo.\n\nBest regards`,
     JSON.stringify(notes),
     JSON.stringify(how === 'form' ? [{ label: 'Years of React', value: '3', source: 'profile' }] : []),
     appId,
@@ -309,6 +339,27 @@ const wren = byHand('Senior-track Frontend Engineer', 'Wren Atlas', 90, 'form', 
   );
 }
 byHand('Frontend Developer', 'Saltmarsh Learning', 86, 'paste', 30);
+
+// The written draft waiting its turn gets a real-looking letter too.
+if (ids['Juniper Health']) run("UPDATE applications SET subject = 'Frontend Developer application', cover_letter = ? WHERE job_id = ?", LETTERS['Juniper Health'], ids['Juniper Health']);
+
+// Where today's sent jobs came from, so the Results view reads like a real week (made-up, deterministic).
+run(
+  "UPDATE jobs SET source = CASE CAST(substr(id, 6) AS INTEGER) % 3 WHEN 0 THEN 'greenhouse' WHEN 1 THEN 'lever' ELSE 'ashby' END WHERE id LIKE 'demo-%' AND source = 'fixture'",
+);
+run("UPDATE jobs SET source = 'rozee' WHERE url LIKE 'https://www.rozee.pk/%' AND id LIKE 'demo-%'");
+
+// The writing rulebook: two phrases the owner banned, and one the app learned from two edited letters.
+setSetting('writing.rules', {
+  off: [],
+  banned: [
+    { phrase: 'hit the ground running', at: iso(now - 5 * 86_400_000), from: 'you' },
+    { phrase: 'fast-paced environment', at: iso(now - 3 * 86_400_000), from: 'you' },
+  ],
+  dismissed: [],
+});
+run("DELETE FROM edit_phrases WHERE application_id LIKE 'demo-%'");
+for (const appId of ['demo-edit-1', 'demo-edit-2']) run("INSERT OR IGNORE INTO edit_phrases (phrase, application_id, at) VALUES ('proven track record', ?, ?)", appId, iso(now - 86_400_000));
 
 // Spend: some today, the rest earlier this month.
 const usage: number[] = [];

@@ -398,6 +398,15 @@ addColumn('pipeline', 'lane', 'TEXT');
 addColumn('pipeline', 'lane_at', 'TEXT');
 addColumn('applications', 'lane', 'TEXT');
 addColumn('ai_usage', 'lane', 'TEXT');
+// Phrases removed in the owner's edits, one row per phrase per application (learnEdits.ts).
+db.exec(`
+  CREATE TABLE IF NOT EXISTS edit_phrases (
+    phrase         TEXT NOT NULL,
+    application_id TEXT NOT NULL,
+    at             TEXT NOT NULL,
+    PRIMARY KEY (phrase, application_id)
+  );
+`);
 // Works with career-ops (Part C): its deep review of a job, imported from its report files (server/careerops).
 db.exec(`
   CREATE TABLE IF NOT EXISTS career_ops_reviews (
