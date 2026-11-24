@@ -13,6 +13,7 @@ import { parseEmail, type ParsedEmail } from './parse.ts';
 import { inboxSettings } from './settings.ts';
 import { advanceStage, recordOutcome } from './stage.ts';
 import { publicUrl } from './url.ts';
+import { matchLeadReply, recordLeadReply } from '../leads/actions.ts';
 import { ownerTimeZone, showTime } from './when.ts';
 
 /**
@@ -275,6 +276,12 @@ export async function processRaw(raw: Buffer | string, opts: { internalDate?: Da
   const c = await classifyEmail(email);
   const link = c.class === 'verification_code' ? linkEmail(email, c.class, []) : linkEmail(email, c.class, linkCandidates());
   const m = buildRecord(email, c, link);
+  // A reply to a lead email (server/leads): named for the company, and the lead moves to Replied. Auto-replies do not count.
+  const lead = !m.applicationId && c.class !== 'verification_code' && !c.suspicious && !email.autoReply && !email.bulk ? matchLeadReply(email) : null;
+  if (lead) {
+    m.company = lead.company;
+    m.link = { ...m.link, reasons: [...m.link.reasons, `reply to your lead email (${lead.how})`] };
+  }
 
   if (c.class === 'verification_code') {
     const fresh = deps.now() - Date.parse(email.receivedAt) < CODE_TTL_MS;
@@ -285,6 +292,7 @@ export async function processRaw(raw: Buffer | string, opts: { internalDate?: Da
   }
 
   saveMessage(m); // handled = 0 until the effects finish
+  if (lead) recordLeadReply(lead.leadId, { messageId: m.id, class: m.class, at: m.receivedAt });
   const done = await act(m, email, opts);
   emit({ type: 'inbox.message', id: done.id, class: done.class, applicationId: done.applicationId });
   return done;

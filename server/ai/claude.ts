@@ -40,6 +40,8 @@ export const TASKS = [
   'learning_plan',
   'gap_report',
   'answer_q',
+  // Leads: a short cold email to a company that looks like it is hiring (server/leads).
+  'lead_draft',
 ] as const;
 export type Task = (typeof TASKS)[number];
 type Effort = 'low' | 'medium' | 'high' | 'xhigh' | 'max';
@@ -85,6 +87,8 @@ export const DEFAULT_MODELS: Record<Task, string> = {
   learning_plan: DEFAULT_MODEL,
   gap_report: SONNET,
   answer_q: DEFAULT_MODEL,
+  // A hiring manager reads it, but it is under 130 words from a fixed set of facts: Sonnet writes it well for less.
+  lead_draft: SONNET,
 };
 /**
  * Lanes by grade: the tasks that write what a hiring manager reads in a by-hand application. They run on their own
@@ -125,6 +129,7 @@ const DEFAULT_EFFORT: Record<Task, Effort> = {
   learning_plan: 'medium',
   gap_report: 'low',
   answer_q: 'medium',
+  lead_draft: 'medium',
 };
 
 /**

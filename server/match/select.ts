@@ -1,7 +1,7 @@
 import { all, now as nowIso } from '../db.ts';
 import { transition } from '../campaign/pipeline.ts';
 import type { CampaignConfig } from '../contracts/campaign.ts';
-import { activityFor, byCompany, companyKeys, inFlight, recentSubmissions } from './companies.ts';
+import { activityFor, byCompany, companyKeys, contactVerb, inFlight, recentSubmissions } from './companies.ts';
 import { SENIORITY_CAP } from './scoring.ts';
 import { setDecision, type StoredMatch } from './store.ts';
 import { inHandLane, setLane } from '../campaign/lanes.ts';
@@ -160,7 +160,7 @@ export function planSelection(cfg: CampaignConfig, campaignId: string, slots: nu
       const sent = activityFor(submitted, ref);
       const sentInCooldown = cfg.companyCooldownDays > 0 ? sent.filter((a) => a.at >= cooldownSince) : [];
       if (sentInCooldown.length) {
-        plan.skipped.push({ ...c, reason: `applied to ${sentInCooldown[0].company} on ${sentInCooldown[0].at.slice(0, 10)} (cooldown ${cfg.companyCooldownDays} days)` });
+        plan.skipped.push({ ...c, reason: `${contactVerb(sentInCooldown[0])} ${sentInCooldown[0].company} on ${sentInCooldown[0].at.slice(0, 10)} (cooldown ${cfg.companyCooldownDays} days)` });
         continue;
       }
       const busy = activityFor(flying, ref);

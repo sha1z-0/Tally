@@ -12,6 +12,26 @@ export type ByHandFrom = z.infer<typeof ByHandFrom>;
 export const Lane = z.enum(['auto', 'hand']);
 export type Lane = z.infer<typeof Lane>;
 
+/** Which kinds of "why them" signal make a company a lead. */
+export const LEAD_SIGNAL_KINDS = ['roles_growth', 'news', 'yc', 'hn', 'field_roles'] as const;
+export const LeadSignalKind = z.enum(LEAD_SIGNAL_KINDS);
+export type LeadSignalKind = z.infer<typeof LeadSignalKind>;
+
+const LEAD_SIGNALS_DEFAULT = { roles_growth: true, news: true, yc: true, hn: true, field_roles: false };
+
+export const LeadsConfigSchema = z.object({
+  enabled: z.boolean().default(false),
+  /** Lead emails a day, counted apart from applications. */
+  perDay: z.number().int().min(0).max(50).default(10),
+  /** A follow-up draft is suggested this many days after sending when there is no reply. */
+  followUpDays: z.number().int().min(1).max(60).default(7),
+  signals: z
+    .object({ roles_growth: z.boolean().default(true), news: z.boolean().default(true), yc: z.boolean().default(true), hn: z.boolean().default(true), field_roles: z.boolean().default(false) })
+    .default(LEAD_SIGNALS_DEFAULT),
+});
+export type LeadsConfig = z.infer<typeof LeadsConfigSchema>;
+export const DEFAULT_LEADS: LeadsConfig = { enabled: false, perDay: 10, followUpDays: 7, signals: LEAD_SIGNALS_DEFAULT };
+
 export const CampaignConfigSchema = z.object({
   startsAt: z.string(),
   endsAt: z.string(),
@@ -53,6 +73,11 @@ export const CampaignConfigSchema = z.object({
   byHandFrom: ByHandFrom.default('off'),
   /** Hours a by-hand job waits for the owner before it falls back (0: it waits until the owner acts). */
   byHandHours: z.number().int().min(0).max(336).default(48),
+  /**
+   * Leads: cold emails to companies that look like they are hiring people like the owner. Off unless the owner turns
+   * it on (campaigns saved before leads existed read as off). Drafts wait for the owner's Send; nothing goes out by itself.
+   */
+  leads: LeadsConfigSchema.default(DEFAULT_LEADS),
 });
 export type CampaignConfig = z.infer<typeof CampaignConfigSchema>;
 

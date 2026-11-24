@@ -17,6 +17,7 @@ import { smtpSettings } from '../services/mailer.ts';
 import { loadProfile } from '../services/profileStore.ts';
 import { body, json } from './util.ts';
 import { needsYouQueue } from './today.ts';
+import { listLeads } from '../leads/store.ts';
 
 /**
  * UI-only read models and the onboarding state (A10). These sit beside the v1
@@ -171,6 +172,8 @@ export async function uiRoutes(app: FastifyInstance) {
         drafts: count("SELECT COUNT(*) AS n FROM applications WHERE status = 'draft'"),
         // Everything on Today's needs-you queue (replies, questions, forms handed back, drafts to approve).
         today: needsYouQueue().length,
+        // Leads waiting on the owner: drafts ready and follow-ups due (the Leads tab's count).
+        leads: listLeads({ limit: 1 }).needsYou,
       },
       onboarding: { done: ob.done, firstRun: ob.firstRun, ready: ob.ready, total: ob.total },
       // Optional integrations the screens show only when they are on.

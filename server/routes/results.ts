@@ -50,8 +50,8 @@ interface Row {
   reply_class: string | null;
 }
 
-const LANE_LABEL: Record<string, string> = { hand: 'By hand', auto: 'Applies itself', before: 'Before lanes' };
-const LANE_ORDER = ['hand', 'auto', 'before'];
+const LANE_LABEL: Record<string, string> = { hand: 'By hand', auto: 'Applies itself', before: 'Before lanes', leads: 'Lead emails' };
+const LANE_ORDER = ['hand', 'auto', 'before', 'leads'];
 const GRADE_ORDER = ['S', 'A', 'B', 'C', 'D', 'none'];
 
 function tally(key: string, label: string, rows: Row[]): ResultRow {
@@ -97,15 +97,30 @@ export function resultsView(opts: { campaignId?: string | null; days?: number | 
       WHERE ${where.join(' AND ')}`,
     ...params,
   );
+  // Lead emails (server/leads) are their own lane: one row per company emailed, replied when the lead moved to Replied.
+  const leadWhere = ["e.kind = 'first'", "e.status = 'sent'", 'e.sent_at IS NOT NULL'];
+  const leadParams: string[] = [];
+  if (opts.campaignId) {
+    leadWhere.push('l.campaign_id = ?');
+    leadParams.push(opts.campaignId);
+  }
+  if (since) {
+    leadWhere.push('e.sent_at >= ?');
+    leadParams.push(since);
+  }
+  const leadRows = all<{ replied: number; reply_class: string | null }>(
+    `SELECT (l.state = 'replied') AS replied, l.reply_class FROM lead_emails e JOIN leads l ON l.id = e.lead_id WHERE ${leadWhere.join(' AND ')}`,
+    ...leadParams,
+  ).map((r): Row => ({ lane: 'leads', source: 'leads', grade: null, replied: r.replied ? 1 : 0, reply_class: r.reply_class }));
   const s = inboxSettings();
   const connected = !!(process.env.BUREAU_INBOX_EML_DIR || (s.enabled && s.host && s.user && imapPassword()));
   return {
     since,
     campaignId: opts.campaignId ?? null,
     mailbox: { connected, lastPoll: getSetting<string | null>('inbox.lastPoll', null) },
-    totals: tally('all', 'All', rows),
-    byLane: split(rows, (r) => (r.lane === 'hand' || r.lane === 'auto' ? r.lane : 'before'), (k) => LANE_LABEL[k] ?? k, LANE_ORDER),
-    bySource: split(rows, (r) => r.source || 'unknown', sourceLabel),
+    totals: tally('all', 'All', [...rows, ...leadRows]),
+    byLane: split([...rows, ...leadRows], (r) => (r.lane === 'hand' || r.lane === 'auto' || r.lane === 'leads' ? r.lane : 'before'), (k) => LANE_LABEL[k] ?? k, LANE_ORDER),
+    bySource: split([...rows, ...leadRows], (r) => r.source || 'unknown', (k) => (k === 'leads' ? 'Lead emails' : sourceLabel(k))),
     byGrade: split(rows, (r) => r.grade || 'none', (k) => (k === 'none' ? 'Not graded' : k), GRADE_ORDER),
     minForRate: MIN_FOR_RATE,
   };

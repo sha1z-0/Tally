@@ -38,7 +38,12 @@ export interface CompanyActivity {
   jobId: string;
   at: string;
   kind: 'submitted' | 'in_flight';
+  /** A lead email (server/leads), not an application: the same company cooldown covers both. */
+  lead?: boolean;
 }
+
+/** "applied to X" or "emailed X", for cooldown reasons. */
+export const contactVerb = (a: Pick<CompanyActivity, 'lead'>) => (a.lead ? 'emailed' : 'applied to');
 
 /** States where an application to this company is under way but not yet sent. */
 export const IN_FLIGHT_STATES = ['selected', 'writing', 'written', 'filling', 'verified', 'rehearsed'] as const;
@@ -63,7 +68,19 @@ export function recentSubmissions(days: number, nowIso: string): CompanyActivity
       WHERE (p.state = 'submitted' OR (p.state = 'needs_you' AND ${maybeSentSql('p.job_id')})) AND p.updated_at >= ?`,
     since,
   );
-  return expand([...apps, ...piped], 'submitted');
+  // Lead emails sent to a company count as contact too (applications respect them; leads respect applications).
+  let mailed: { job_id: string; company: string; company_id: string | null; at: string }[] = [];
+  try {
+    mailed = all(
+      `SELECT 'lead:' || l.id AS job_id, l.company, l.company_id, e.sent_at AS at
+         FROM lead_emails e JOIN leads l ON l.id = e.lead_id
+        WHERE e.status IN ('sent', 'sending') AND e.sent_at >= ?`,
+      since,
+    );
+  } catch {
+    /* an older database without the leads tables */
+  }
+  return [...expand([...apps, ...piped], 'submitted'), ...expand(mailed, 'submitted').map((a) => ({ ...a, lead: true }))];
 }
 
 /**

@@ -1,7 +1,7 @@
 import { all } from '../db.ts';
 import type { CampaignConfig } from '../contracts/campaign.ts';
 import type { Legitimacy } from '../contracts/job.ts';
-import { activityFor, byCompany, recentSubmissions, type CompanyActivity } from './companies.ts';
+import { activityFor, byCompany, contactVerb, recentSubmissions, type CompanyActivity } from './companies.ts';
 import type { MatchJob } from './jobs.ts';
 import type { MatchProfile } from './profile.ts';
 import { parseSalaryText, annualise as annualiseFor } from '../scout/normalize.ts';
@@ -283,7 +283,7 @@ export function hardFilter(job: MatchJob, ctx: FilterContext): FilterVerdict {
   if (cfg.companyCooldownDays > 0) {
     const recent = activityFor(ctx.submissions, { companyId: job.companyId, company: job.company, jobId: job.id });
     if (recent.length) {
-      return reject('cooldown', `applied to ${recent[0].company} on ${recent[0].at.slice(0, 10)} (cooldown ${cfg.companyCooldownDays} days)`);
+      return reject('cooldown', `${contactVerb(recent[0])} ${recent[0].company} on ${recent[0].at.slice(0, 10)} (cooldown ${cfg.companyCooldownDays} days)`);
     }
   }
 

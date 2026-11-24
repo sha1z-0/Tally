@@ -29,6 +29,7 @@ import { agentRoutes } from './agent/routes.ts';
 import { campaignRoutes } from './campaign/routes.ts';
 import { inboxRoutes } from './inbox/routes.ts';
 import { learningRoutes } from './learning/routes.ts';
+import { startLeadsWorker } from './leads/worker.ts';
 
 initVault();
 
@@ -154,6 +155,7 @@ try {
 startScheduler(() => huntSettings().enabled);
 startHuntTimer();
 startAutopilot();
+startLeadsWorker();
 
 const url = `http://${HOST === '::1' ? '[::1]' : HOST}:${PORT}`;
 console.log(`\n  ⟡ Bureau is listening on ${url}\n`);

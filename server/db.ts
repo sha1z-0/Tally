@@ -423,6 +423,77 @@ db.exec(`
   );
 `);
 
+// Leads (server/leads): companies that look like they are hiring people like the owner, the sourced reasons why, and the
+// cold emails the owner reads and sends. Nothing is sent without the owner pressing Send.
+db.exec(`
+  CREATE TABLE IF NOT EXISTS leads (
+    id              TEXT PRIMARY KEY,
+    campaign_id     TEXT,
+    company_id      TEXT,
+    company         TEXT NOT NULL,
+    company_key     TEXT NOT NULL,
+    domain          TEXT,
+    blurb           TEXT NOT NULL DEFAULT '',
+    why             TEXT NOT NULL DEFAULT '',
+    state           TEXT NOT NULL DEFAULT 'new' CHECK (state IN ('new','waiting','draft','sent','replied','skipped')),
+    contact_email   TEXT,
+    contact_name    TEXT,
+    contact_url     TEXT,
+    contact_where   TEXT,
+    contact_kind    TEXT,
+    contact_checked_at TEXT,
+    skip_reason     TEXT,
+    reply_message_id TEXT,
+    reply_class     TEXT,
+    replied_at      TEXT,
+    found_at        TEXT NOT NULL,
+    updated_at      TEXT NOT NULL
+  );
+  CREATE UNIQUE INDEX IF NOT EXISTS leads_company ON leads(company_key);
+  CREATE INDEX IF NOT EXISTS leads_state ON leads(state, found_at DESC);
+
+  CREATE TABLE IF NOT EXISTS lead_signals (
+    id       TEXT PRIMARY KEY,
+    lead_id  TEXT NOT NULL REFERENCES leads(id) ON DELETE CASCADE,
+    kind     TEXT NOT NULL,
+    title    TEXT NOT NULL,
+    detail   TEXT NOT NULL DEFAULT '',
+    source   TEXT NOT NULL,
+    url      TEXT,
+    at       TEXT NOT NULL,
+    job_id   TEXT
+  );
+  CREATE INDEX IF NOT EXISTS lead_signals_lead ON lead_signals(lead_id);
+
+  CREATE TABLE IF NOT EXISTS lead_emails (
+    id          TEXT PRIMARY KEY,
+    lead_id     TEXT NOT NULL REFERENCES leads(id) ON DELETE CASCADE,
+    kind        TEXT NOT NULL CHECK (kind IN ('first','follow_up')),
+    status      TEXT NOT NULL CHECK (status IN ('draft','sending','sent','failed')),
+    to_addr     TEXT,
+    subject     TEXT NOT NULL DEFAULT '',
+    body        TEXT NOT NULL DEFAULT '',
+    original    TEXT NOT NULL DEFAULT '',
+    facts       TEXT NOT NULL DEFAULT '[]',
+    signals     TEXT NOT NULL DEFAULT '[]',
+    lint        TEXT,
+    truth       TEXT,
+    notes       TEXT,
+    message_id  TEXT,
+    error       TEXT,
+    sent_at     TEXT,
+    created_at  TEXT NOT NULL,
+    updated_at  TEXT NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS lead_emails_lead ON lead_emails(lead_id, created_at);
+  CREATE INDEX IF NOT EXISTS lead_emails_sent ON lead_emails(status, sent_at);
+
+  CREATE TABLE IF NOT EXISTS lead_blocks (
+    company_key TEXT PRIMARY KEY,
+    company     TEXT NOT NULL,
+    at          TEXT NOT NULL
+  );
+`);
 
 // API rate-limit counters (A07): one row per bucket ("req:<keyId>", "ai:<keyId>", "fail:<addr>") and time slot, so
 // limits hold across restarts and across processes (the HTTP server and each stdio MCP process share them).

@@ -37,6 +37,7 @@ const ASSUMED: Partial<Record<Task, Shape>> = {
   learning_plan: { input: 6_000, cacheRead: 0, output: 4_000 },
   gap_report: { input: 10_000, cacheRead: 0, output: 2_500 },
   answer_q: { input: 3_000, cacheRead: 6_000, output: 600 },
+  lead_draft: { input: 4_000, cacheRead: 4_000, output: 1_500 },
 };
 
 /** Estimated (or measured) cost of one call of any task on its current model. */
