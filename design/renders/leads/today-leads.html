@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tally: Today, with leads</title>
+<link rel="stylesheet" href="leads.css">
+<script src="shell.js"></script>
+<style>
+  .today-top { margin-bottom: 22px; }
+  .today-top p { color: var(--ink-3); margin-top: 5px; }
+  .count { border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line); padding: 16px 0 12px; }
+  .count-head { display: flex; align-items: baseline; gap: 8px 26px; margin-bottom: 12px; }
+  .count-head div { font-size: 13.5px; color: var(--ink-3); }
+  .count-head b { font-size: 22px; font-weight: 600; color: var(--ink); margin-right: 7px; letter-spacing: -.02em; }
+  .count-head .hot b { color: var(--signal); }
+  .count-head small { margin-left: auto; color: var(--ink-3); font-size: 13px; }
+  .axis { display: flex; justify-content: space-between; color: var(--ink-3); font-size: 12px; margin-top: 6px; }
+  .cols { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, .82fr); margin-top: 26px; }
+  .col { padding: 0 28px; border-left: 1px solid var(--line); min-width: 0; }
+  .col:first-child { padding-left: 0; border-left: 0; }
+  .col:last-child { padding-right: 0; }
+  .open h3 { font-size: 19px; font-weight: 600; line-height: 1.3; letter-spacing: -.02em; }
+  .who { color: var(--ink-3); font-size: 13.5px; margin-top: 8px; line-height: 1.6; }
+  .who .tag, .next p .tag { margin-right: 8px; vertical-align: 1px; }
+  .ask-row { display: flex; justify-content: flex-end; margin-top: 12px; }
+  .next { margin-top: 20px; border-top: 1px solid var(--line); }
+  .next li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .next b { font-weight: 600; display: block; }
+  .next p { color: var(--ink-3); font-size: 13.5px; margin-top: 2px; line-height: 1.6; }
+  .all { display: inline-block; margin-top: 12px; }
+
+  /* New: Leads to review. Same hairline rows as the Needs you list, one line each. */
+  .leads { margin-top: 30px; }
+  .leads h2 { margin-bottom: 0; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+  .leads h2 .cap { margin-left: auto; font-weight: 400; }
+  .lead-rows li { display: grid; grid-template-columns: 150px minmax(0, 1fr) auto; gap: 14px; align-items: baseline; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .lead-rows b { font-weight: 600; }
+  .lead-rows span { color: var(--ink-3); font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lead-rows small { font-size: 13.5px; font-weight: 600; color: var(--signal); white-space: nowrap; }
+  .leads-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 14px; }
+
+  .prog { border-top: 1px solid var(--line); }
+  .prog li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding: 11px 0; border-bottom: 1px solid var(--line); align-items: center; }
+  .prog b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .prog .steps { justify-self: end; }
+  .prog small { color: var(--ink-3); font-size: 13.5px; }
+  .prog small:last-child { justify-self: end; }
+  .prog small.hot { color: var(--signal); font-weight: 600; }
+  .figs { border-top: 1px solid var(--line); }
+  .figs > div { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14.5px; }
+  .figs span { color: var(--ink-2); }
+  .figs b { font-weight: 500; font-variant-numeric: tabular-nums; }
+  .recent { margin-top: 26px; }
+  .recent ul { border-top: 1px solid var(--line); }
+  .recent li { padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 13.5px; line-height: 1.45; }
+  .recent time { color: var(--ink-3); margin-right: 10px; font-size: 12.5px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <script>rail('Today')</script>
+  <main>
+    <div class="today-top"><h1>Today</h1><p>Monday, November 23</p></div>
+
+    <div class="count">
+      <div class="count-head">
+        <div><b>260</b>found</div><div><b>27</b>scored</div><div><b>15</b>picked</div><div><b>6</b>sent</div><div class="hot"><b>9</b>need you</div>
+        <small>One line per job found today. Taller means it got further.</small>
+      </div>
+      <svg id="strip" width="100%" height="96" viewBox="0 0 1152 96" preserveAspectRatio="none"></svg>
+      <div class="axis tn"><span>04:22</span><span>06:00</span><span>07:38</span><span>09:14</span><span>09:49</span></div>
+    </div>
+
+    <div class="cols">
+      <section class="col">
+        <h2>Needs you <span>9 things only you can do</span></h2>
+        <div class="open">
+          <h3>Lattice Schools replied</h3>
+          <p class="who"><span class="tag strong">Reply</span>A 30-minute call this week. Prep plan ready.</p>
+          <div class="ask-row"><button class="btn primary">Open reply</button></div>
+        </div>
+        <ul class="next">
+          <li><div><b>Wren Atlas, Senior-track Frontend Engineer</b><p><span class="tag signal">Ready for you</span>A grade. The form is filled and checked. Open it, read it, and press Submit yourself. 38 hours left.</p></div><button class="btn sm">Open the filled form</button></li>
+          <li><div><b>Will you now or in the future require visa sponsorship to work in the EU?</b><p><span class="tag strong">Question</span>Tessellate Labs, Frontend Engineer. Asked once, remembered after.</p></div><button class="btn sm">Answer</button></li>
+        </ul>
+        <a class="link all" href="#">All 3 in Applications</a>
+
+        <div class="leads">
+          <h2>Leads to review <span>4 drafts ready to send, 2 follow-ups due</span></h2>
+          <ul class="lead-rows">
+            <li><b>Wren Atlas</b><span>5 frontend roles open, up from 2</span><small>Draft ready</small></li>
+            <li><b>Saltmarsh Learning</b><span>Raised a seed round</span><small>Draft ready</small></li>
+            <li><b>Juniper Health</b><span>In a "Who is hiring" post, React</span><small>Draft ready</small></li>
+            <li><b>Harbor Grid</b><span>In the current Y Combinator batch</span><small>Draft ready</small></li>
+            <li><b>Tessellate Labs</b><span>Sent Nov 15, no reply in 8 days</span><small>Follow-up due</small></li>
+            <li><b>Paper Crane</b><span>Sent Nov 14, no reply in 9 days</span><small>Follow-up due</small></li>
+          </ul>
+          <div class="leads-foot">
+            <div class="cap"><b class="tn">3 of 10</b> sent today<div class="meter"><i style="width:30%"></i></div></div>
+            <button class="btn sm">Review the first draft</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="col">
+        <h2>In progress <span class="tn">12</span></h2>
+        <ul class="prog">
+          <li><b>Web Developer</b><span class="steps"><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i></i></span><small>Saffron Works</small><small class="tn">Sent 09:51</small></li>
+          <li><b>Frontend Engineer</b><span class="steps"><i class="d"></i><i class="d"></i><i class="d"></i><i class="h"></i><i></i></span><small>Tessellate Labs</small><small class="hot">Waiting on you</small></li>
+          <li><b>Full-Stack Developer</b><span class="steps"><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i></i></span><small>Willow Logistics</small><small class="tn">Sent 08:19</small></li>
+          <li><b>Flutter Developer</b><span class="steps"><i class="d"></i><i class="d"></i><i class="d"></i><i></i><i></i></span><small>Harbor Grid</small><small>Filling the form</small></li>
+          <li><b>Frontend Developer</b><span class="steps"><i class="d"></i><i class="d"></i><i class="d"></i><i></i><i></i></span><small>Juniper Health</small><small>Written, waiting its turn</small></li>
+          <li><b>UI Engineer</b><span class="steps"><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i></i></span><small>Marble Goods</small><small class="tn">Sent 07:42</small></li>
+          <li><b>React Developer</b><span class="steps"><i class="d"></i><i class="d"></i><i></i><i></i><i></i></span><small>Quill Analytics</small><small>Writing the letter</small></li>
+          <li><b>Web Developer</b><span class="steps"><i class="d"></i><i class="d"></i><i></i><i></i><i></i></span><small>Paper Crane</small><small>Scored, next in line</small></li>
+        </ul>
+        <a class="link all" href="#">All 12 in Applications</a>
+      </section>
+
+      <section class="col">
+        <h2>Spend</h2>
+        <div class="figs">
+          <div><span>Today</span><b>$1.82</b></div>
+          <div><span>November</span><b>$11.40</b></div>
+          <div><span>Budget</span><b>$20.00</b></div>
+          <div><span>Per application sent</span><b>$1.63</b></div>
+        </div>
+        <div class="recent">
+          <h2>Recent</h2>
+          <ul>
+            <li><time class="tn">09:40</time>Drafted an email to Wren Atlas, a lead: 5 frontend roles open</li>
+            <li><time class="tn">09:22</time>Set aside 183 jobs: not remote, or locked to another country</li>
+            <li><time class="tn">09:00</time>Wrote the application for Frontend Developer at Juniper Health</li>
+            <li><time class="tn">08:42</time>Scouted 52,300 postings, 214 new</li>
+            <li><time class="tn">08:17</time>Lattice Schools replied to your lead email: wants a call</li>
+          </ul>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+<script>
+  // The count strip: one line per job, taller means further. Fixed seed so every render is the same.
+  let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  let out = '';
+  for (let x = 1; x < 1152; x += 4.43) out += `<rect x="${x.toFixed(1)}" y="74" width="1" height="22" fill="var(--faint)"/>`;
+  for (let i = 0; i < 27; i++) {
+    const x = 100 + Math.pow(rnd(), 1.5) * 780; const r = rnd();
+    const h = r > 0.78 ? 96 : r > 0.45 ? 62 : 44; const hot = i % 7 === 3;
+    out += `<rect x="${x.toFixed(1)}" y="${96 - h}" width="${h === 96 ? 3 : 1.6}" height="${h}" fill="${hot ? 'var(--signal-fill)' : 'var(--ink)'}"/>`;
+  }
+  document.getElementById('strip').innerHTML = out;
+</script>
+</body>
+</html>

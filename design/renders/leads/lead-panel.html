@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tally: a lead, opened</title>
+<link rel="stylesheet" href="leads.css">
+<script src="shell.js"></script>
+<script src="list.js"></script>
+<style>
+  main.has-panel .bar { flex-wrap: wrap; }
+  main.has-panel .bar .field { flex-basis: 100%; }
+  [data-tab='email'] .t-why, [data-tab='why'] .t-email { display: none; }
+</style>
+</head>
+<body>
+<div class="app">
+  <script>rail('Applications')</script>
+  <main class="has-panel">
+    <script>subnav(); leadsList(true)</script>
+
+    <aside class="panel">
+      <div class="panel-head">
+        <div><h3>Wren Atlas</h3><p>Maps for delivery fleets, remote. A lead, found Nov 22.</p></div>
+        <i class="x"></i>
+      </div>
+      <script>
+        const tab = document.documentElement.dataset.tab;
+        document.write(`<div class="tabs"><a class="${tab === 'why' ? 'on' : ''}" href="#">Why them <span class="m">3</span></a><a class="${tab === 'email' ? 'on' : ''}" href="#">Email</a><a href="#">History</a></div>`);
+      </script>
+
+      <!-- Email -->
+      <div class="panel-body t-email">
+        <div class="rows to">
+          <div><span>To</span><span>Hiring team, careers@wrenatlas.example<small>A public address, printed on <a href="#">their careers page</a>. Never guessed.</small></span></div>
+          <div><span>From</span><span>Your mailbox, rania@haroon.example</span></div>
+        </div>
+
+        <div class="doc-switch"><b>Draft</b><button class="btn sm quiet">Edit</button></div>
+        <div class="doc">
+          <div class="subj">Subject <b>Frontend work on your route planner</b></div>
+          <p>Hello Wren Atlas team,</p>
+          <p>Your careers page went from two frontend roles to five this month, and you launched route planning for small fleets on November 14. That reads like more screens to build than hands to build them.</p>
+          <p>I build <mark>React and TypeScript screens and the Node.js services behind them</mark>. At Tessellate Labs I <mark>cut a nightly reconciliation job from 41 minutes to 6</mark>, and I <mark>built the admin screens for refunds and credit notes</mark>.</p>
+          <p>Your open roles ask for more years than I have, so I am writing instead of applying. If you open a frontend seat below senior, I would be glad to show you that work.</p>
+          <p>Rania Haroon</p>
+        </div>
+
+        <div class="rows checks">
+          <div><span>Your facts</span><span>3 used, all in your profile. They are underlined.<small>Stack and years, from your CV. The 41 to 6 minutes job and the refund screens, from Tessellate Labs.</small></span></div>
+          <div><span>Their side</span><span>2 signals quoted, both with a source.</span></div>
+          <div><span>Writing rules</span><span>Passes. Under 130 words, no banned phrases, no dashes.</span></div>
+          <div><span>Follow-up</span><span>Suggested on Dec 1 if there is no reply. You send that one too.</span></div>
+        </div>
+
+        <div class="notes"><div class="field ph">Notes for a rewrite, like "shorter"</div><button class="btn sm quiet">Rewrite</button></div>
+        <div class="final"><button class="btn primary">Send from your mailbox</button><button class="btn">Skip</button></div>
+        <div class="after">
+          <div class="cap"><b class="tn">3 of 10</b> sent today<div class="meter"><i style="width:30%"></i></div></div>
+          <a class="link" href="#">Not this company</a>
+        </div>
+        <p class="fine" style="margin-top:12px">Nothing is sent until you press Send. Replies land in Inbox. "Not this company" stops Tally suggesting Wren Atlas again.</p>
+      </div>
+
+      <!-- Why them -->
+      <div class="panel-body t-why">
+        <p class="verdict">Wren Atlas is adding frontend people and just launched a new product. Your React and TypeScript work is in their field, but none of their roles matches your two years. That makes it a lead, not an application.</p>
+
+        <h4>Signals <span>3, each with its source</span></h4>
+        <ul class="signals">
+          <li><b>5 frontend roles open, up from 2</b><p>Their careers board listed 2 frontend roles on Oct 20 and 5 on Nov 21.</p>
+            <div class="src"><span class="tag">Careers board</span><a href="#">wrenatlas.example/careers</a><span>checked Nov 21</span></div></li>
+          <li><b>Launched route planning for small fleets</b><p>Announced as a new product for fleets under 20 vehicles.</p>
+            <div class="src"><span class="tag">Public news</span><a href="#">fleetweekly.example/wren-atlas-launch</a><span>Nov 14</span></div></li>
+          <li><b>Roles in your field, none an exact match</b><p>Senior Frontend Engineer and Design Engineer both ask for 5 years. You have 2.</p>
+            <div class="src"><span class="tag">Their postings</span><a href="#">wrenatlas.example/careers/senior-frontend</a><span>Nov 21</span></div></li>
+        </ul>
+
+        <h4>What you bring <span>from your profile</span></h4>
+        <div class="rows">
+          <div><span>Stack</span><span>React, TypeScript and Node.js, 2 years<small>Your CV, Tessellate Labs</small></span></div>
+          <div><span>Proof</span><span>Nightly reconciliation job cut from 41 minutes to 6<small>Your CV, Tessellate Labs</small></span></div>
+          <div><span>Close work</span><span>Admin screens for refunds and credit notes<small>Your CV, Tessellate Labs</small></span></div>
+        </div>
+
+        <h4>Contact</h4>
+        <div class="rows">
+          <div><span>Who</span><span>Hiring team</span></div>
+          <div><span>Address</span><span>careers@wrenatlas.example</span></div>
+          <div><span>Found on</span><span><a href="#">wrenatlas.example/careers</a>, at the foot of the page<small>Only addresses a company prints itself. Tally never guesses one.</small></span></div>
+        </div>
+
+        <div class="final"><button class="btn primary">Read the draft</button><button class="btn">Skip</button></div>
+        <div class="after"><span class="fine">Draft ready. Nothing is sent without your click.</span><a class="link" href="#">Not this company</a></div>
+      </div>
+    </aside>
+  </main>
+</div>
+</body>
+</html>

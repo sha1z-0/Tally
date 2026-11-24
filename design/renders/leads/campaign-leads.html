@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tally: campaign settings, Leads</title>
+<link rel="stylesheet" href="leads.css">
+<script src="shell.js"></script>
+<style>
+  main { max-width: none; padding: 0; display: grid; grid-template-columns: 340px minmax(0, 1fr); }
+  .clist { border-right: 1px solid var(--line); padding: 26px 0 40px; }
+  .clist-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; padding: 0 24px 0 32px; }
+  .clist-head p, .chead p { color: var(--ink-3); margin-top: 5px; }
+  .citems { margin-top: 22px; border-top: 1px solid var(--line-strong); }
+  .citems li { padding: 14px 24px 14px 32px; border-bottom: 1px solid var(--line); position: relative; background: var(--fill); }
+  .citems li::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--line-strong); }
+  .citems b { font-weight: 600; }
+  .cstate { display: flex; align-items: center; gap: 7px; font-size: 13.5px; color: var(--ink-2); margin-top: 3px; }
+  .citems dl { display: grid; grid-template-columns: 1fr 1fr; margin-top: 10px; font-size: 13px; color: var(--ink-3); }
+  .citems dd { margin: 0; color: var(--ink); font-size: 14px; font-weight: 500; }
+  .citems dd span { color: var(--ink-3); font-weight: 400; }
+  .citems .meter { margin-top: 6px; width: 88%; }
+  .cpad { padding: 16px 24px 0 32px; }
+  .detail { padding: 26px 40px 48px; max-width: 1000px; min-width: 0; }
+  .chead { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 20px; }
+  .chead p { display: flex; align-items: baseline; gap: 8px; }
+  .chead .sq { transform: translateY(-1px); }
+  .sum { display: grid; grid-template-columns: repeat(4, 1fr); margin: 22px 0 8px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .sum > div { padding: 12px 20px 12px 0; font-size: 13.5px; color: var(--ink-3); }
+  .sum > div + div { padding-left: 20px; border-left: 1px solid var(--line); }
+  .sum b { display: block; font-size: 22px; font-weight: 600; letter-spacing: -.02em; color: var(--ink); line-height: 1.25; }
+  .sum b small { font-size: 14px; font-weight: 500; color: var(--ink-3); letter-spacing: 0; margin-left: 6px; }
+  .detail section { margin-top: 26px; }
+  .detail section h2 { margin-bottom: 10px; }
+  .detail .rows > div { grid-template-columns: 220px minmax(0, 1fr); }
+  .save { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-top: 20px; }
+
+  /* The Leads section while changing settings. */
+  .edit { border-top: 1px solid var(--line); }
+  .edit > div { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 14px; align-items: start; }
+  .edit > div > label { color: var(--ink-3); padding-top: 6px; }
+  .edit .inline { display: flex; align-items: center; gap: 10px; min-height: 32px; }
+  .edit .field { width: 72px; height: 32px; font-size: 14px; }
+  .edit .help { color: var(--ink-3); font-size: 13px; line-height: 1.45; margin-top: 6px; max-width: 60ch; }
+  .picks { display: grid; gap: 10px; padding-top: 6px; }
+  .picks li { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 10px; align-items: start; line-height: 1.4; }
+  .picks .box { margin-top: 2px; }
+  .picks small { display: block; color: var(--ink-3); font-size: 13px; }
+  .fixed { padding-top: 6px; line-height: 1.5; }
+  .fixed small { display: block; color: var(--ink-3); font-size: 13px; }
+  [data-mode='read'] .is-edit, [data-mode='edit'] .is-read { display: none; }
+</style>
+</head>
+<body>
+<div class="app">
+  <script>rail('Campaigns')</script>
+  <main>
+    <div class="clist">
+      <div class="clist-head"><div><h1>Campaigns</h1><p>1 running</p></div><button class="btn sm">New campaign</button></div>
+      <ul class="citems">
+        <li><b>Frontend roles</b>
+          <div class="cstate"><i class="sq"></i>Running</div>
+          <dl><div><dt>Sent today</dt><dd class="tn">6 <span>of 10</span></dd></div><div><dt>Budget</dt><dd class="tn">$11.40 <span>of $20.00</span></dd><div class="meter"><i style="width:57%"></i></div></div></dl>
+        </li>
+      </ul>
+      <p class="fine cpad">A campaign pauses itself when its budget or daily limit is reached.</p>
+    </div>
+
+    <div class="detail">
+      <div class="chead">
+        <div><h1>Frontend roles</h1><p><i class="sq"></i>Running. Applies between 09:00 and 18:00.</p></div>
+        <div class="acts"><button class="btn quiet">End</button><button class="btn quiet">Delete</button><button class="btn primary">Pause</button></div>
+      </div>
+      <div class="tabs"><a class="on" href="#">Settings</a><a href="#">Reports</a><a href="#">Sources</a></div>
+
+      <div class="sum">
+        <div>Sent<b class="tn">31<small>6 today</small></b></div>
+        <div>Today<b class="tn">6<small>of 10</small></b></div>
+        <div>Lead emails today<b class="tn">3<small>of 10</small></b></div>
+        <div>Budget<b class="tn">$11.40<small>of $20.00</small></b></div>
+      </div>
+
+      <section class="is-read">
+        <h2>What to look for</h2>
+        <div class="rows">
+          <div><span>Roles</span><span>Every role in its categories</span></div>
+          <div><span>Categories</span><span>All of yours</span></div>
+          <div><span>Where</span><span>Remote only</span></div>
+          <div><span>Posted within</span><span>14 days</span></div>
+        </div>
+      </section>
+
+      <section class="is-read">
+        <h2>How to pick</h2>
+        <div class="rows">
+          <div><span>Lowest match</span><span>60 out of 100</span></div>
+          <div><span>Writing</span><span>Volume</span></div>
+          <div><span>By hand</span><span>A and S grades, 48 hours each</span></div>
+          <div><span>Applies by</span><span>the company form, email, the browser agent</span></div>
+        </div>
+      </section>
+
+      <!-- Leads, as it reads -->
+      <section class="is-read">
+        <h2>Leads <span>Cold emails to companies that look like they are hiring people like you</span></h2>
+        <div class="rows">
+          <div><span>Find leads</span><span>On. Drafts wait for your Send; nothing goes out by itself.</span></div>
+          <div><span>Emails a day</span><span>10, counted apart from applications</span></div>
+          <div><span>Follow-up</span><span>Suggested after 7 days without a reply</span></div>
+          <div><span>Signals that count</span><span>Open roles growing, funding or a launch in public news, a Y Combinator batch, "Who is hiring" posts, roles in your field</span></div>
+          <div><span>Contacts</span><span>Public addresses only, from the company's own site or posting</span></div>
+          <div><span>Sends from</span><span>Your mailbox, rania@haroon.example</span></div>
+        </div>
+      </section>
+
+      <section class="is-read">
+        <h2>Limits</h2>
+        <div class="rows">
+          <div><span>Applications a day</span><span>10</span></div>
+          <div><span>Budget</span><span>$20.00</span></div>
+          <div><span>Hours</span><span>09:00 to 18:00</span></div>
+          <div><span>Same company again after</span><span>90 days, applications and lead emails together</span></div>
+        </div>
+      </section>
+      <div class="save is-read"><span class="fine">Changes apply from the next scout.</span><button class="btn primary">Change settings</button></div>
+
+      <!-- Leads, while changing settings -->
+      <section class="is-edit">
+        <h2>Leads <span>Cold emails to companies that look like they are hiring people like you</span></h2>
+        <div class="edit">
+          <div><label>Find leads</label><div><div class="inline"><i class="switch on"></i>On</div><p class="help">Tally finds the companies and writes a draft. You read each one and press Send.</p></div></div>
+          <div><label>Emails a day</label><div><div class="inline"><div class="field tn">10</div>at most, from your own mailbox</div><p class="help">Counted apart from applications. Sending stops for the day when this is reached.</p></div></div>
+          <div><label>Suggest a follow-up after</label><div><div class="inline"><div class="field tn">7</div>days without a reply</div><p class="help">One follow-up per company. It is a draft like the first, and you send it.</p></div></div>
+          <div><label>Signals that count</label>
+            <ul class="picks">
+              <li><i class="box on"></i><div>Open roles growing<small>More roles on their careers board than a month ago</small></div></li>
+              <li><i class="box on"></i><div>Funding or a launch<small>Found in public news, with the article linked</small></div></li>
+              <li><i class="box on"></i><div>Y Combinator batch<small>Listed in the current or last batch</small></div></li>
+              <li><i class="box on"></i><div>"Who is hiring" posts<small>The company posted in a monthly hiring thread</small></div></li>
+              <li><i class="box"></i><div>Roles in your field, none an exact match<small>Off: these companies stay out of Leads</small></div></li>
+            </ul>
+          </div>
+          <div><label>Always</label><div class="fixed">Public addresses only<small>From the company's own site or posting. No guessed addresses, so some leads wait without a contact.</small><div style="margin-top:8px">Your real facts only<small>Every line about you comes from your profile, and every reason names its source.</small></div></div></div>
+        </div>
+      </section>
+      <div class="save is-edit"><span class="fine">Changes apply from the next scout.</span><div class="acts"><button class="btn quiet">Cancel</button><button class="btn primary">Save</button></div></div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tally: Apply tab, fill it with career-ops</title>
+<link rel="stylesheet" href="leads.css">
+<script src="shell.js"></script>
+<style>
+  .lane { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: 14px; margin-bottom: 18px; border-bottom: 1px solid var(--line); }
+  .lane p { font-size: 14px; line-height: 1.5; color: var(--ink-2); }
+  .lane b { color: var(--ink); font-weight: 600; }
+  .handed { padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+  .handed p { margin-bottom: 12px; font-size: 14px; line-height: 1.6; }
+  .handed .tag { margin-right: 6px; }
+  .handed .btns { display: flex; gap: 8px; }
+
+  /* New: Fill it with career-ops. Two numbered steps, hairline rows like the rest of the panel. */
+  .co { padding: 18px 0 18px; border-bottom: 1px solid var(--line); }
+  .co h4 { margin: 0 0 6px; }
+  .co > p { font-size: 14px; line-height: 1.55; color: var(--ink-2); }
+  .co-steps { margin-top: 12px; border-top: 1px solid var(--line); }
+  .co-steps > li { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 10px; align-items: start; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .co-steps .n { font-size: 12.5px; font-weight: 600; line-height: 22px; width: 22px; height: 22px; text-align: center; border-radius: 3px; box-shadow: inset 0 0 0 1px var(--line-strong); }
+  .co-steps .n.done { background: var(--ink); color: var(--ground); }
+  .co-steps .n.wait { box-shadow: inset 0 0 0 1px var(--line); color: var(--ink-3); }
+  .co-steps b { font-weight: 600; font-size: 14px; display: block; line-height: 22px; }
+  .co-steps small { display: block; color: var(--ink-3); font-size: 13px; line-height: 1.5; margin-top: 1px; }
+  .co-steps .full { grid-column: 2 / -1; }
+  .co-steps li.later b { color: var(--ink-3); font-weight: 500; }
+  .btn.off { box-shadow: inset 0 0 0 1px var(--line); color: var(--ink-3); font-weight: 500; }
+  .ans { margin-top: 10px; border-top: 1px solid var(--line); }
+  .ans > div { padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 13.5px; line-height: 1.5; }
+  .ans dt { color: var(--ink-3); font-size: 12.5px; }
+  .ans dd { margin: 1px 0 0; }
+  .need { margin-top: 14px; }
+  .need h5 { font-size: 13.5px; font-weight: 600; color: var(--signal); margin-bottom: 8px; }
+  .need label { display: block; font-size: 13.5px; margin-bottom: 6px; }
+  .need .field { height: 32px; font-size: 14px; margin-bottom: 10px; }
+  .need .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .co .fine { margin-top: 12px; }
+
+  .paste { border-top: 1px solid var(--line); }
+  .paste > div { display: grid; grid-template-columns: 84px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); min-height: 46px; }
+  .paste dt { font-size: 12.5px; color: var(--ink-3); }
+  .paste dd { margin: 0; font-size: 14px; }
+  [data-mode='start'] .is-drafted, [data-mode='drafted'] .is-start { display: none; }
+</style>
+</head>
+<body>
+<div class="app">
+  <script>rail('Applications')</script>
+  <main class="has-panel">
+    <nav class="subnav"><a class="on" href="#">Applications</a><a href="#">Leads <span class="m hot">6</span></a><a href="#">All jobs</a><a href="#">Drafts</a><a href="#">Sending</a></nav>
+    <div class="list">
+      <div class="top">
+        <div><h1>Applications</h1><p>Every job that passed the checks, in one list.</p></div>
+        <div class="acts"><div class="field sm" style="width:168px">All campaigns<i class="chev"></i></div><div class="seg sm"><button class="on">Table</button><button>Board</button></div></div>
+      </div>
+      <div class="bar">
+        <div class="seg"><button>All <span class="m">19</span></button><button>Applies itself <span class="m">15</span></button><button class="on">By hand <span class="m">2</span></button><button>Needs you <span class="m">7</span></button><button>Sent <span class="m">7</span></button></div>
+        <div class="field ph">Search role or company</div>
+      </div>
+      <div class="under"><span>Newest first. Match is out of 100.</span><a class="link strong" href="#">Skipped <span class="tn">104</span>, with reasons</a></div>
+      <table>
+        <thead><tr><th>Role</th><th>Progress</th><th class="r">Match</th><th class="r">Deep review</th><th>Lane</th><th>Now</th></tr></thead>
+        <tbody>
+          <tr class="sel"><td><b>Senior-track Frontend Engineer</b><small>Wren Atlas, Remote</small></td><td><span class="steps"><i class="d"></i><i class="d"></i><i class="d"></i><i class="h"></i><i></i></span></td><td class="r tn">90</td><td class="r tn">4.4/5</td><td style="font-size:13.5px;color:var(--ink-2);white-space:nowrap">By hand</td><td><small class="hot">Ready for you. 38 hours left.</small></td></tr>
+          <tr><td><b>Frontend Developer</b><small>Saltmarsh Learning, Remote</small></td><td><span class="steps"><i class="d"></i><i class="d"></i><i class="d"></i><i class="h"></i><i></i></span></td><td class="r tn">86</td><td></td><td style="font-size:13.5px;color:var(--ink-2);white-space:nowrap">By hand</td><td><small class="hot">Ready for you. 17 hours left.</small></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <aside class="panel">
+      <div class="panel-head">
+        <div><h3>Senior-track Frontend Engineer</h3><p>Wren Atlas, remote. In a campaign, last moved Nov 22, 04:22.</p></div>
+        <i class="x"></i>
+      </div>
+      <div class="tabs"><a href="#">Why</a><a href="#">Letter and CV</a><a class="on" href="#">Apply</a><a href="#">Deep review</a><a href="#">Form</a><a href="#">History</a></div>
+
+      <div class="panel-body">
+        <div class="lane"><p><b>By hand.</b> Written in full for you; the app never presses Submit.</p><button class="btn sm">Let it apply itself</button></div>
+
+        <div class="handed">
+          <p><span class="tag signal">Ready for you</span>The CV, the letter and the answers are ready to paste. Apply on the site, then press 'I've applied'. 38 hours left.</p>
+          <div class="btns"><button class="btn">I've applied</button><button class="btn primary">Open the site</button></div>
+        </div>
+
+        <!-- New block -->
+        <div class="co">
+          <h4>Fill it with career-ops <span>instead of pasting</span></h4>
+          <p>career-ops drafts the form answers from its report, then fills Wren Atlas's Greenhouse form in its own browser window. It never presses Submit, and any CAPTCHA is yours to solve.</p>
+
+          <ol class="co-steps is-start">
+            <li><span class="n">1</span><div><b>Draft answers with career-ops</b><small>From its deep review of this job.</small></div><button class="btn sm">Draft answers</button></li>
+            <li class="later"><span class="n wait">2</span><div><b>Open it in career-ops</b><small>Opens a terminal in your career-ops folder. Ready after step 1.</small></div><button class="btn sm off">Open</button></li>
+          </ol>
+
+          <ol class="co-steps is-drafted">
+            <li><span class="n done">1</span><div><b>Answers drafted by career-ops</b><small>9 of the form's 11 questions, from its report.</small></div><button class="btn sm quiet">Draft again</button>
+              <div class="full">
+                <dl class="ans">
+                  <div><dt>Why do you want to work at Wren Atlas?</dt><dd>Route planning for small fleets is the kind of screen-heavy product I like building, and your stack is the one I use every day.</dd></div>
+                  <div><dt>Years of experience with React</dt><dd>2</dd></div>
+                  <div><dt>Are you able to work remotely from your current country?</dt><dd>Yes</dd></div>
+                </dl>
+                <a class="link" href="#" style="display:inline-block;margin-top:10px">All 9 drafted answers</a>
+                <div class="need">
+                  <h5>2 questions career-ops needs you to answer</h5>
+                  <label>What is the earliest date you could start?</label><div class="field ph">Your answer</div>
+                  <label>Have you worked with map or routing libraries before? Which ones?</label><div class="field ph">Your answer</div>
+                  <div class="row"><span class="fine">It does not guess. Your answers are saved for next time.</span><button class="btn sm">Save answers</button></div>
+                </div>
+              </div>
+            </li>
+            <li><span class="n">2</span><div><b>Open it in career-ops</b><small>Opens a terminal in your career-ops folder. It fills the form in its own window and stops before Submit.</small></div><button class="btn sm primary">Open</button></li>
+          </ol>
+
+          <p class="fine">Employer sites only: Greenhouse, Lever, Ashby, Workable, Workday. Never LinkedIn or Indeed. The job moves to Sent when you press 'I've applied', or when career-ops' tracker says Applied.</p>
+        </div>
+
+        <h4>Ready to paste</h4>
+        <dl class="paste">
+          <div><dt>Apply at</dt><dd><a href="#">wrenatlas.example/careers/apply</a></dd><button class="btn sm quiet">Copy</button></div>
+          <div><dt>CV</dt><dd><a href="#">Download the CV (PDF)</a></dd></div>
+          <div><dt>Subject</dt><dd>Senior-track Frontend Engineer application</dd><button class="btn sm quiet">Copy</button></div>
+        </dl>
+      </div>
+    </aside>
+  </main>
+</div>
+</body>
+</html>
