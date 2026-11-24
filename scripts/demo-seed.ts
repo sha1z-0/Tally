@@ -383,6 +383,296 @@ event(now - 95 * 60_000, 'inbox', 'Lattice Schools replied: an interview invite'
 event(now - 70 * 60_000, 'scout', 'Scouted 52,300 postings, 214 new');
 event(now - 52 * 60_000, 'writer', 'Wrote the application for Frontend Developer at Juniper Health', ids['Juniper Health']);
 event(now - 30 * 60_000, 'filter', 'Set aside 183 jobs: not remote, or locked to another country');
+// ── Leads (design/renders/leads/) ────────────────────────────────────
+// Sixteen made-up companies at every step: drafts to read, follow-ups due, one reply, sends, one waiting for a public
+// address, skips. Every address is on a made-up .example domain; every fact is the demo candidate's (fixtures/profile).
+{
+  // The lead emails are written from profile facts: give the scratch install the demo candidate when it has none.
+  if (!get('SELECT 1 FROM profile WHERE id = 1')) {
+    const { seedProfile } = await import('./e2e/seed.ts');
+    seedProfile();
+  }
+  // The owner's mailbox, made up. Replay mode (dev-sample) never sends mail, so Send there says so instead.
+  if (!getSetting('smtp', null)) {
+    setSetting('smtp', { host: 'smtp.haroon.example', port: 587, secure: false, user: 'rania@haroon.example', from: 'rania@haroon.example', bccSelf: false });
+    const { setSecret } = await import('../server/security/vault.ts');
+    try {
+      setSecret('smtp_password', 'demo-only-not-a-password');
+    } catch {
+      /* no vault key: the panel then says no mailbox is connected */
+    }
+  }
+  const cfg = JSON.parse(get<{ config: string }>('SELECT config FROM campaigns WHERE id = ?', campaign.id)!.config);
+  cfg.leads = { enabled: true, perDay: 10, followUpDays: 7, signals: { roles_growth: true, news: true, yc: true, hn: true, field_roles: false } };
+  run('UPDATE campaigns SET config = ? WHERE id = ?', JSON.stringify(cfg), campaign.id);
+
+  run("DELETE FROM leads WHERE id LIKE 'demo-lead-%'");
+  const D = 86_400_000;
+  const { companyNameKey: key } = await import('../server/match/companies.ts');
+  type Sig = { kind: string; title: string; detail: string; source: string; url: string | null; daysAgo: number };
+  type Mail = { kind: 'first' | 'follow_up'; status: 'draft' | 'sent'; subject: string; body: string; facts: { factId: string; kind: string; phrase: string; text: string; source: string }[]; sentDaysAgo?: number; sentMinutesAgo?: number };
+  let n = 0;
+  const lead = (o: {
+    company: string;
+    domain: string;
+    blurb: string;
+    why: string;
+    state: 'new' | 'waiting' | 'draft' | 'sent' | 'replied' | 'skipped';
+    foundDaysAgo: number;
+    contact?: { email: string; name: string; url: string | null; where: string; kind: 'site' | 'posting' } | null;
+    signals: Sig[];
+    mails?: Mail[];
+    skip?: string;
+    reply?: { class: string; daysAgo: number };
+  }) => {
+    const id = `demo-lead-${++n}`;
+    const found = iso(now - o.foundDaysAgo * D);
+    run(
+      `INSERT INTO leads (id, campaign_id, company, company_key, domain, blurb, why, state, contact_email, contact_name, contact_url, contact_where, contact_kind, contact_checked_at, skip_reason, reply_class, replied_at, found_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      id,
+      campaign.id,
+      o.company,
+      key(o.company),
+      o.domain,
+      o.blurb,
+      o.why,
+      o.state,
+      o.contact?.email ?? null,
+      o.contact?.name ?? null,
+      o.contact?.url ?? null,
+      o.contact?.where ?? null,
+      o.contact?.kind ?? null,
+      o.contact?.kind === 'site' || o.state === 'waiting' ? iso(now - o.foundDaysAgo * D + 3600_000) : null,
+      o.skip ?? null,
+      o.reply?.class ?? null,
+      o.reply ? iso(now - o.reply.daysAgo * D) : null,
+      found,
+      found,
+    );
+    o.signals.forEach((s, i) =>
+      run('INSERT INTO lead_signals (id, lead_id, kind, title, detail, source, url, at, job_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, NULL)', `${id}-s${i}`, id, s.kind, s.title, s.detail, s.source, s.url, iso(now - s.daysAgo * D)),
+    );
+    (o.mails ?? []).forEach((m, i) => {
+      const sentAt = m.status === 'sent' ? iso(m.sentMinutesAgo !== undefined ? now - m.sentMinutesAgo * 60_000 : now - (m.sentDaysAgo ?? 1) * D) : null;
+      const created = iso(now - o.foundDaysAgo * D + 2 * 3600_000 + i * 60_000);
+      run(
+        `INSERT INTO lead_emails (id, lead_id, kind, status, to_addr, subject, body, original, facts, signals, message_id, sent_at, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        `${id}-m${i}`,
+        id,
+        m.kind,
+        m.status,
+        o.contact?.email ?? null,
+        m.subject,
+        m.body,
+        m.body,
+        JSON.stringify(m.facts),
+        JSON.stringify(o.signals.slice(0, 2).map((_, j) => `${id}-s${j}`)),
+        m.status === 'sent' ? `<${id}-m${i}@haroon.example>` : null,
+        sentAt,
+        created,
+        created,
+      );
+    });
+  };
+  const fact = (factId: string, kind: string, phrase: string, text: string) => ({ factId, kind, phrase, text, source: 'Your CV, Tessellate Labs' });
+  const F_STACK = fact('f-tess-invoicing', 'achievement', 'the Node.js services behind them', 'Built and maintain the invoicing service (Node.js, TypeScript, PostgreSQL) that issues about 9,000 invoices a month for the company\'s logistics clients.');
+  const F_RECON = fact('f-tess-recon', 'metric', 'cut a nightly reconciliation job from 41 minutes to 6', 'Cut the nightly reconciliation job from 41 minutes to 6 by replacing row-by-row updates with set-based SQL and adding two partial indexes.');
+  const F_REACT = fact('f-tess-react', 'achievement', 'built the admin screens for refunds and credit notes', 'Built the React (TypeScript) admin screens for refunds and credit notes, including role-based access checks on the API side.');
+  const note = (company: string, opening: string, close: string) =>
+    `Hello ${company} team,\n\n${opening}\n\nI build React and TypeScript screens and the Node.js services behind them. At Tessellate Labs I cut a nightly reconciliation job from 41 minutes to 6, and I built the admin screens for refunds and credit notes.\n\n${close}\n\nRania Haroon`;
+  const facts3 = [F_STACK, F_RECON, F_REACT];
+  const draft = (subject: string, body: string): Mail => ({ kind: 'first', status: 'draft', subject, body, facts: facts3 });
+  const sentMail = (subject: string, body: string, when: { days?: number; minutes?: number }): Mail => ({ kind: 'first', status: 'sent', subject, body, facts: facts3, sentDaysAgo: when.days, sentMinutesAgo: when.minutes });
+  const site = (email: string, name: string, domain: string, page = 'careers', where = 'their careers page') => ({ email, name, url: `https://${domain}/${page}`, where, kind: 'site' as const });
+  const ASK = 'Your open roles ask for more years than I have, so I am writing instead of applying. If you open a frontend seat below senior, I would be glad to show you that work.';
+
+  lead({
+    company: 'Wren Atlas',
+    domain: 'wrenatlas.example',
+    blurb: 'maps for delivery fleets, remote',
+    why: 'Wren Atlas is adding frontend people and just launched a new product. Your React and TypeScript work is in their field, but none of their roles matches your two years. That makes it a lead, not an application.',
+    state: 'draft',
+    foundDaysAgo: 1,
+    contact: { ...site('careers@wrenatlas.example', 'Hiring team', 'wrenatlas.example'), where: 'their careers page, at the foot of the page' },
+    signals: [
+      { kind: 'roles_growth', title: '5 frontend roles open, up from 2', detail: 'Their careers board listed 2 frontend roles at one check and 5 at the last.', source: 'Careers board', url: 'https://wrenatlas.example/careers', daysAgo: 2 },
+      { kind: 'news', title: 'Launched route planning for small fleets', detail: 'Announced on November 14 as a new product for fleets under 20 vehicles.', source: 'Public news', url: 'https://fleetweekly.example/wren-atlas-launch', daysAgo: 9 },
+      { kind: 'field_roles', title: 'Roles in your field, none an exact match', detail: 'Senior Frontend Engineer and Design Engineer both ask for 5 years. You have 2.', source: 'Their postings', url: 'https://wrenatlas.example/careers/senior-frontend', daysAgo: 2 },
+    ],
+    mails: [
+      draft(
+        'Frontend work on your route planner',
+        note('Wren Atlas', 'Your careers page at Wren Atlas went from two frontend roles to five this month, and you launched route planning for small fleets on November 14. That reads like more screens to build than hands to build them.', ASK),
+      ),
+    ],
+  });
+  lead({
+    company: 'Saltmarsh Learning',
+    domain: 'saltmarsh.example',
+    blurb: 'course builder for schools, remote',
+    why: 'Saltmarsh Learning raised a seed round to grow its course builder. None of its open roles is an exact match for you, so this is a short note, not an application.',
+    state: 'draft',
+    foundDaysAgo: 1,
+    contact: site('founders@saltmarsh.example', 'Founders', 'saltmarsh.example', 'about', 'their about page'),
+    signals: [{ kind: 'news', title: 'Raised a seed round to grow its course builder', detail: 'A seed round to hire for the course builder.', source: 'Public news', url: 'https://edtechbrief.example/saltmarsh-seed', daysAgo: 4 }],
+    mails: [draft('Building the Saltmarsh Learning course builder', note('Saltmarsh Learning', 'Saltmarsh Learning raised a seed round to grow its course builder, which usually means more screens than people to build them.', ASK))],
+  });
+  lead({
+    company: 'Juniper Health',
+    domain: 'juniperhealth.example',
+    blurb: 'clinic intake forms, remote',
+    why: 'Juniper Health asked for React developers in a "Who is hiring" post. The post asks for more years than you have, so this is a short note, not an application.',
+    state: 'draft',
+    foundDaysAgo: 2,
+    contact: { email: 'eng@juniperhealth.example', name: 'Engineering lead', url: 'https://news.ycombinator.com/item?id=demo-juniper', where: 'in the post', kind: 'posting' },
+    signals: [{ kind: 'hn', title: 'Asked for React developers in a "Who is hiring" post', detail: 'They posted in Hacker News\' "Who is hiring" thread this month.', source: '"Who is hiring"', url: 'https://news.ycombinator.com/item?id=demo-juniper', daysAgo: 2 }],
+    mails: [draft('React help with Juniper Health intake forms', note('Juniper Health', 'Juniper Health asked for React developers in this month\'s "Who is hiring" thread.', ASK))],
+  });
+  lead({
+    company: 'Harbor Grid',
+    domain: 'harborgrid.example',
+    blurb: 'energy dashboards, remote',
+    why: 'Harbor Grid is in the current Y Combinator batch and is building a web app. None of its open roles is an exact match for you, so this is a short note, not an application.',
+    state: 'draft',
+    foundDaysAgo: 2,
+    contact: site('hello@harborgrid.example', 'Founders', 'harborgrid.example', 'contact', 'their contact page'),
+    signals: [{ kind: 'yc', title: 'In the current Y Combinator batch, building a web app', detail: 'Listed with Y Combinator startups this batch.', source: 'Y Combinator directory', url: 'https://www.workatastartup.com/companies/harbor-grid-demo', daysAgo: 5 }],
+    mails: [draft('Web app help at Harbor Grid', note('Harbor Grid', 'Harbor Grid is in the current Y Combinator batch and building its web app.', ASK))],
+  });
+  lead({
+    company: 'Tesselate Labs',
+    domain: 'tesselate.example',
+    blurb: 'design tools, remote',
+    why: 'Tesselate Labs has 3 roles in your field, none an exact match. This is a short note, not an application.',
+    state: 'sent',
+    foundDaysAgo: 9,
+    contact: site('jobs@tesselate.example', 'Hiring team', 'tesselate.example'),
+    signals: [{ kind: 'field_roles', title: '3 roles in your field, none an exact match', detail: 'Three frontend roles, each asking for 4 or more years.', source: 'Careers board', url: 'https://tesselate.example/careers', daysAgo: 9 }],
+    mails: [sentMail('Frontend help at Tesselate Labs', note('Tesselate Labs', 'Tesselate Labs has three frontend roles open, each a level above mine.', ASK), { days: 8 })],
+  });
+  lead({
+    company: 'Paper Crane',
+    domain: 'papercrane.example',
+    blurb: 'print-on-demand shop, remote',
+    why: 'Paper Crane launched a storefront builder this month. None of its open roles is an exact match for you, so this is a short note, not an application.',
+    state: 'sent',
+    foundDaysAgo: 10,
+    contact: { email: 'eng@papercrane.example', name: 'Engineering lead', url: 'https://papercrane.example/jobs/backend', where: 'in their posting', kind: 'posting' },
+    signals: [{ kind: 'news', title: 'Launched a storefront builder this month', detail: 'A storefront builder for print-on-demand sellers.', source: 'Public news', url: 'https://shopwire.example/paper-crane-storefront', daysAgo: 11 }],
+    mails: [sentMail('Storefront screens at Paper Crane', note('Paper Crane', 'Paper Crane launched a storefront builder this month.', ASK), { days: 9 })],
+  });
+  lead({
+    company: 'Lattice Schools',
+    domain: 'latticeschools.example',
+    blurb: 'school timetables, remote',
+    why: 'Lattice Schools doubled its open engineering roles. None was an exact match for you, so this was a short note, not an application.',
+    state: 'replied',
+    foundDaysAgo: 11,
+    contact: site('careers@latticeschools.example', 'Hiring team', 'latticeschools.example'),
+    signals: [{ kind: 'roles_growth', title: 'Engineering team doubled its open roles', detail: 'Their careers board listed 3 engineering roles at one check and 6 at the next.', source: 'Careers board', url: 'https://latticeschools.example/careers', daysAgo: 13 }],
+    mails: [sentMail('Frontend help at Lattice Schools', note('Lattice Schools', 'Lattice Schools doubled its open engineering roles this month.', ASK), { days: 6 })],
+    reply: { class: 'interview_invite', daysAgo: 0.1 },
+  });
+  lead({
+    company: 'Marble Goods',
+    domain: 'marblegoods.example',
+    blurb: 'homeware shop, remote',
+    why: 'Marble Goods is hiring in a "Who is hiring" post for React and Node. The post asks for more years than you have, so this is a short note, not an application.',
+    state: 'sent',
+    foundDaysAgo: 3,
+    contact: { email: 'jobs@marblegoods.example', name: 'Founders', url: 'https://news.ycombinator.com/item?id=demo-marble', where: 'in the post', kind: 'posting' },
+    signals: [{ kind: 'hn', title: 'Hiring in a "Who is hiring" post, React and Node', detail: 'They posted in Hacker News\' "Who is hiring" thread this month.', source: '"Who is hiring"', url: 'https://news.ycombinator.com/item?id=demo-marble', daysAgo: 3 }],
+    mails: [sentMail('React and Node help at Marble Goods', note('Marble Goods', 'Marble Goods asked for React and Node developers in this month\'s "Who is hiring" thread.', ASK), { days: 2 })],
+  });
+  lead({
+    company: 'Cobalt Rail',
+    domain: 'cobaltrail.example',
+    blurb: 'freight booking, remote',
+    why: 'Cobalt Rail went from 1 engineering role to 4. None is an exact match for you, so this is a short note, not an application.',
+    state: 'sent',
+    foundDaysAgo: 4,
+    contact: site('careers@cobaltrail.example', 'Hiring team', 'cobaltrail.example'),
+    signals: [{ kind: 'roles_growth', title: '4 engineering roles open, up from 1', detail: 'Their careers board listed 1 engineering role at one check and 4 at the last.', source: 'Careers board', url: 'https://cobaltrail.example/careers', daysAgo: 6 }],
+    mails: [sentMail('Booking screens at Cobalt Rail', note('Cobalt Rail', 'Cobalt Rail went from one engineering role to four this month.', ASK), { days: 3 })],
+  });
+  lead({
+    company: 'Quill Analytics',
+    domain: 'quillanalytics.example',
+    blurb: 'reports for small shops, remote',
+    why: 'Quill Analytics raised a Series A and is hiring across engineering. None of its open roles is an exact match for you, so this is a short note, not an application.',
+    state: 'new',
+    foundDaysAgo: 0,
+    contact: site('jobs@quillanalytics.example', 'Hiring team', 'quillanalytics.example'),
+    signals: [{ kind: 'news', title: 'Raised a Series A, hiring across engineering', detail: 'A Series A, with hiring across engineering named as the plan.', source: 'Public news', url: 'https://startupledger.example/quill-series-a', daysAgo: 1 }],
+  });
+  lead({
+    company: 'Kestrel Freight',
+    domain: 'kestrelfreight.example',
+    blurb: 'shipment tracking, remote',
+    why: 'Kestrel Freight has 2 roles in your field, none an exact match. It prints no public address yet, so it waits.',
+    state: 'waiting',
+    foundDaysAgo: 0,
+    contact: null,
+    signals: [{ kind: 'field_roles', title: '2 roles in your field, none an exact match', detail: 'Frontend Engineer and Platform Engineer, both asking for 5 years.', source: 'Careers board', url: 'https://kestrelfreight.example/careers', daysAgo: 1 }],
+  });
+  lead({
+    company: 'Bramble Commerce',
+    domain: 'bramble.example',
+    blurb: 'checkout tools, remote',
+    why: 'Bramble Commerce is in the current Y Combinator batch. You skipped it.',
+    state: 'skipped',
+    foundDaysAgo: 4,
+    contact: site('hello@bramble.example', 'Founders', 'bramble.example', 'contact', 'their contact page'),
+    signals: [{ kind: 'yc', title: 'In the current Y Combinator batch', detail: 'Listed with Y Combinator startups this batch.', source: 'Y Combinator directory', url: 'https://www.workatastartup.com/companies/bramble-demo', daysAgo: 5 }],
+    skip: 'Checkout tools are far from my field',
+  });
+  // Today's three sends, and one more skip: the rows under "Show 4 more".
+  for (const [i, [company, domain, blurb]] of [
+    ['Alder Studio', 'alderstudio.example', 'booking pages for gyms, remote'],
+    ['Moss Systems', 'moss.example', 'inventory for cafes, remote'],
+    ['Heron Logistics', 'heronlogistics.example', 'route sheets for couriers, remote'],
+  ].entries()) {
+    lead({
+      company,
+      domain,
+      blurb,
+      why: `${company} went from 2 open roles to 4. None is an exact match for you, so this is a short note, not an application.`,
+      state: 'sent',
+      foundDaysAgo: 5 + i,
+      contact: site(`careers@${domain}`, 'Hiring team', domain),
+      signals: [{ kind: 'roles_growth', title: '4 roles open, up from 2', detail: 'Their careers board listed 2 open roles at one check and 4 at the last.', source: 'Careers board', url: `https://${domain}/careers`, daysAgo: 2 }],
+      mails: [sentMail(`Frontend help at ${company}`, note(company, `${company} went from two open roles to four this month.`, ASK), { minutes: 40 + i * 70 })],
+    });
+  }
+  lead({
+    company: 'Cinder Works',
+    domain: 'cinderworks.example',
+    blurb: 'quotes for builders, remote',
+    why: 'Cinder Works launched a quoting app. You said "Not this company".',
+    state: 'skipped',
+    foundDaysAgo: 6,
+    contact: site('hello@cinderworks.example', 'Team', 'cinderworks.example', 'contact', 'their contact page'),
+    signals: [{ kind: 'news', title: 'Launched a quoting app for builders', detail: 'A quoting app for small building firms.', source: 'Public news', url: 'https://buildnews.example/cinder-quotes', daysAgo: 7 }],
+    skip: 'Not this company',
+  });
+  run('INSERT OR IGNORE INTO lead_blocks (company_key, company, at) VALUES (?, ?, ?)', key('Cinder Works'), 'Cinder Works', iso(now - 5 * D));
+  // The last pass's set-asides, each with its reason.
+  setSetting(
+    'leads.notAFit',
+    [
+      ['Pebble Health', 'Applied to Pebble Health on an earlier day, inside the 90-day gap between contacts.'],
+      ['Granite Freight', 'An application to Granite Freight is under way.'],
+      ['Tidal Systems', 'Applied to Tidal Systems on an earlier day, inside the 90-day gap between contacts.'],
+      ['Foxglove Goods', 'You said "Not this company".'],
+      ['Copper Analytics', 'An application to Copper Analytics is under way.'],
+      ['Meridian Works', 'Applied to Meridian Works on an earlier day, inside the 90-day gap between contacts.'],
+    ].map(([company, reason]) => ({ company, reason, at: iso(now - 3600_000) })),
+  );
+}
+event(now - 60 * 60_000, 'leads', 'Lattice Schools replied to your lead email: wants a call');
+event(now - 12 * 60_000, 'leads', 'Drafted an email to Wren Atlas, a lead: 5 frontend roles open');
 setSetting('demo.rows', { events, usage, campaign: campaign.id });
 
-console.log(`demo-seed: ${TOTAL} jobs found today, 2 by hand, 1 draft, 3 questions, 1 reply, campaign "${campaign.name}" (paused).`);
+console.log(`demo-seed: ${TOTAL} jobs found today, 2 by hand, 1 draft, 3 questions, 1 reply, 16 leads, campaign "${campaign.name}" (paused).`);
