@@ -1,0 +1,35 @@
+Reading reports/003-wren-atlas-2026-11-22.md and cv.md.
+Opened the form in the project's own browser. Not submitting.
+
+## Responses for Wren Atlas — Senior-track Frontend Engineer
+
+Based on: Report #003 | Score: 4.4/5 | Archetype: Frontend / product engineering
+
+---
+
+### 1. Why do you want to work at Wren Atlas?
+> Route planning for small fleets is the kind of screen-heavy product I like building, and your stack is the one I use every day.
+Length: 130/1000 characters
+
+### 2. Years of experience with React
+> 2
+Length: limit unknown
+
+### 3. Are you able to work remotely from your current country?
+> Yes
+Length: limit unknown
+
+### 4. What is the earliest date you could start?
+> Ask candidate: your earliest start date
+Length: limit unknown
+
+### 5. Have you worked with map or routing libraries before? Which ones?
+> Ask candidate: which map or routing libraries you have used, if any
+Length: limit unknown
+
+---
+
+Notes:
+- Left 2 fields blank for you.
+
+needs_confirmation: apply_input 2 questions - answer them, then rerun

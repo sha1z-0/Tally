@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { api, post, put, type CareerOpsState, type DeepReview } from '../api';
+import { api, post, put, type CareerOpsApply, type CareerOpsState, type DeepReview, type JobFile } from '../api';
 import { useShell } from '../App';
 import { stamp } from '../kit';
 import { Btn, Switch, useToast } from '../ui';
 import { Rows, Tag } from './components';
+import './careerops.css';
 
 /*
  * Works with career-ops (Part C). career-ops (github.com/career-ops-hq/career-ops) is a separate MIT project the owner
@@ -280,5 +281,193 @@ export function PractiseWithCareerOps({ company, role }: { company: string | nul
         Open career-ops in your terminal and ask it for interview practice. Copy this to start: <span className="t-dim">"{prompt}"</span> <CopyLine text={prompt} label="the request" />
       </p>
     </section>
+  );
+}
+
+/**
+ * "Fill it with career-ops", on a by-hand job's Apply tab: step 1 drafts the form's answers with career-ops (no one
+ * needed), step 2 opens it in a terminal to fill the form in its own browser window, stopping before Submit.
+ * server/careerops/apply.ts. Employer sites only; the person always submits.
+ */
+export function FillWithCareerOps({ file }: { file: JobFile }) {
+  const on = useCareerOpsOn();
+  const toast = useToast();
+  const qc = useQueryClient();
+  const jobId = file.job.id;
+  const hand = file.pipeline?.lane === 'hand';
+  const sent = file.pipeline?.state === 'submitted' || file.applications[0]?.status === 'sent';
+  const { data } = useQuery({
+    queryKey: ['careerops', 'apply', jobId],
+    queryFn: () => api<CareerOpsApply>(`/api/careerops/apply/${encodeURIComponent(jobId)}`),
+    enabled: on && hand && !sent,
+    refetchInterval: (q) => (q.state.data?.state === 'drafting' || q.state.data?.state === 'queued' ? 5_000 : false),
+  });
+  const [all, setAll] = useState(false);
+  const [typed, setTyped] = useState<Record<string, string>>({});
+  // Opening the panel checks career-ops's tracker; when it says Applied, the job has just moved to Sent.
+  const moved = !!data?.applied?.moved;
+  useEffect(() => {
+    if (!moved) return;
+    for (const k of ['applications', 'pipeline', 'today', 'shell', 'paste', 'jobs']) qc.invalidateQueries({ queryKey: [k] });
+  }, [moved, qc]);
+  const again = () => qc.invalidateQueries({ queryKey: ['careerops', 'apply', jobId] });
+  const base = `/api/careerops/apply/${encodeURIComponent(jobId)}`;
+  const draft = useMutation({ mutationFn: () => post<{ message: string }>(`${base}/draft`), onSuccess: (r) => (toast.success(r.message), again()), onError: toast.error });
+  const saveAnswers = useMutation({
+    mutationFn: (answers: { question: string; answer: string }[]) => post<{ saved: number }>(`${base}/answers`, { answers }),
+    onSuccess: (r) => {
+      toast.success(`${r.saved} answer${r.saved === 1 ? '' : 's'} saved for next time. Draft again so career-ops uses ${r.saved === 1 ? 'it' : 'them'}.`);
+      setTyped({});
+      again();
+    },
+    onError: toast.error,
+  });
+  const open = useMutation({
+    mutationFn: () => post<{ opened: boolean; command: string; message: string }>(`${base}/open`),
+    onSuccess: (r) => (r.opened ? toast.success(r.message) : toast.error(new Error(r.message))),
+    onError: toast.error,
+  });
+
+  if (!on || !hand || sent || !data) return null;
+  if (!data.gate.ok) return <p className="t-cofill-note">{data.gate.note}</p>;
+
+  const drafted = data.state === 'drafted';
+  const working = data.state === 'drafting' || data.state === 'queued';
+  const shown = all ? data.drafted : data.drafted.slice(0, 3);
+  const value = (q: string, saved: string | null) => typed[q] ?? saved ?? '';
+  const toSave = data.needs.map((n) => ({ question: n.question, answer: value(n.question, n.saved).trim() })).filter((a) => a.answer);
+  const missing = data.needsCount - data.needs.length;
+
+  return (
+    <section className="t-cofill" aria-label="Fill it with career-ops">
+      <h3>
+        Fill it with career-ops <span>instead of pasting</span>
+      </h3>
+      <p>
+        career-ops drafts the form answers from its report, then fills {data.company}'s {data.gate.atsName} form in its own browser window. It never presses Submit, and any CAPTCHA is yours to solve.
+      </p>
+      <ol className="t-cofill-steps">
+        <li>
+          <span className={`t-cofill-n ${drafted ? 'done' : ''}`}>1</span>
+          <div>
+            {drafted ? (
+              <>
+                <b>Answers drafted by career-ops</b>
+                <small>
+                  {data.drafted.length} of the form's {data.total} questions, from its report.
+                </small>
+              </>
+            ) : (
+              <>
+                <b>Draft answers with career-ops</b>
+                <small>
+                  {data.state === 'queued'
+                    ? 'career-ops is reviewing this job first; the answers are drafted as soon as its report is read.'
+                    : data.state === 'drafting'
+                      ? `Drafting${data.startedAt ? ` since ${stamp(data.startedAt)}` : ''}. It takes a few minutes and never submits.`
+                      : data.hasReview
+                        ? 'From its deep review of this job.'
+                        : 'career-ops reviews this job first, then drafts from its report.'}
+                </small>
+                {data.state === 'none' ? <small>{data.estimate}</small> : null}
+                {!data.cliFound ? <small>Your career-ops command was not found on this computer; check it in Settings, Integrations.</small> : null}
+              </>
+            )}
+            {data.message ? <p className="t-cofill-msg">{data.message}</p> : null}
+          </div>
+          {working ? (
+            <Btn size="sm" busy>
+              {data.state === 'queued' ? 'Reviewing' : 'Drafting'}
+            </Btn>
+          ) : (
+            <Btn size="sm" variant={drafted ? 'quiet' : undefined} disabled={!data.cliFound} busy={draft.isPending} onClick={() => draft.mutate()}>
+              {data.state === 'none' ? 'Draft answers' : 'Draft again'}
+            </Btn>
+          )}
+          {drafted ? (
+            <div className="t-cofill-full">
+              {data.drafted.length ? (
+                <dl className="t-cofill-ans">
+                  {shown.map((a) => (
+                    <div key={a.question}>
+                      <dt>{a.question}</dt>
+                      <dd>{a.answer}</dd>
+                    </div>
+                  ))}
+                </dl>
+              ) : null}
+              {data.drafted.length > 3 ? (
+                <button type="button" className="t-textbtn t-cofill-more" aria-expanded={all} onClick={() => setAll(!all)}>
+                  {all ? 'Fewer answers' : `All ${data.drafted.length} drafted answers`}
+                </button>
+              ) : null}
+              {data.needsCount ? (
+                <div className="t-cofill-need">
+                  <h4>
+                    {data.needsCount} question{data.needsCount === 1 ? '' : 's'} career-ops needs you to answer
+                  </h4>
+                  {data.needs.map((n) => (
+                    <label key={n.question}>
+                      <span>{n.question}</span>
+                      <input className="input" value={value(n.question, n.saved)} placeholder="Your answer" onChange={(e) => setTyped({ ...typed, [n.question]: e.target.value })} />
+                    </label>
+                  ))}
+                  {missing > 0 ? <p className="t-fine">career-ops did not name {missing === 1 ? 'one of them' : `${missing} of them`}; it asks again in step 2.</p> : null}
+                  {data.needs.length ? (
+                    <div className="t-cofill-row">
+                      <span className="t-fine">It does not guess. Your answers are saved for next time.</span>
+                      <Btn size="sm" disabled={!toSave.length} busy={saveAnswers.isPending} onClick={() => saveAnswers.mutate(toSave)}>
+                        Save answers
+                      </Btn>
+                    </div>
+                  ) : null}
+                </div>
+              ) : null}
+            </div>
+          ) : null}
+        </li>
+        <li className={drafted ? '' : 'later'}>
+          <span className={`t-cofill-n ${drafted ? '' : 'wait'}`}>2</span>
+          <div>
+            <b>Open it in career-ops</b>
+            <small>{drafted ? 'Opens a terminal in your career-ops folder. It fills the form in its own window and stops before Submit.' : 'Opens a terminal in your career-ops folder. Ready after step 1.'}</small>
+            {drafted && data.command ? (
+              <div className="t-cofill-copy">
+                <CopyCommand text={data.command} />
+              </div>
+            ) : null}
+          </div>
+          <Btn size="sm" variant={drafted ? 'primary' : undefined} disabled={!drafted} busy={open.isPending} onClick={() => open.mutate()}>
+            Open
+          </Btn>
+        </li>
+      </ol>
+      <p className="t-fine">
+        Employer sites only: Greenhouse, Lever, Ashby, Workable, Workday. Never LinkedIn or Indeed. The job moves to Sent when you press 'I've applied', or when career-ops' tracker says Applied.
+      </p>
+    </section>
+  );
+}
+
+/** "Copy the command": run career-ops yourself, like "Or run it yourself" in Settings. */
+function CopyCommand({ text }: { text: string }) {
+  const [done, setDone] = useState(false);
+  return (
+    <button
+      type="button"
+      className="t-textbtn"
+      title={text}
+      onClick={async () => {
+        try {
+          await navigator.clipboard.writeText(text);
+          setDone(true);
+          setTimeout(() => setDone(false), 1600);
+        } catch {
+          /* the browser refused */
+        }
+      }}
+    >
+      {done ? 'Copied' : 'Copy the command'}
+    </button>
   );
 }

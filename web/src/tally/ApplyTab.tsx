@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, post, type JobFile, type Lane, type PasteView } from '../api';
 import { Btn, useToast } from '../ui';
+import { FillWithCareerOps } from './CareerOps';
 import { Tag, timeLeft } from './components';
 
 /*
@@ -90,7 +91,10 @@ export function ApplyTab({ file }: { file: JobFile }) {
     <div className="t-apply">
       <LaneSwitch file={file} />
       {!app ? (
-        <p className="t-calm">Nothing is written yet. It appears here as soon as the letter and CV are ready.</p>
+        <>
+          <p className="t-calm">Nothing is written yet. It appears here as soon as the letter and CV are ready.</p>
+          <FillWithCareerOps file={file} />
+        </>
       ) : paste.isLoading ? (
         <div className="skeleton" style={{ height: 240 }} />
       ) : !v ? (
@@ -121,6 +125,8 @@ export function ApplyTab({ file }: { file: JobFile }) {
               </div>
             </div>
           ) : null}
+
+          <FillWithCareerOps file={file} />
 
           <section className="t-paste" aria-label="Ready to paste">
             <h3>Ready to paste</h3>

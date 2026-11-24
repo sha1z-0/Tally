@@ -293,3 +293,205 @@ export function writeLaneInbox(root: string, items: LaneItem[], now = new Date()
   fs.writeFileSync(file, body);
   return file;
 }
+
+// ── Apply mode (modes/apply.md) ──────────────────────────────────────────────
+//
+// Read from career-ops on 24 November 2026 (main; CHANGELOG top entry 1.40.0):
+// - modes/apply.md, Step 8: apply mode writes an additive `## Application Answers` section into the matched report, with
+//   `**Date:**`, `**State:** filled` or `**State:** submitted`, and the answers. application-answers.mjs
+//   (formatApplicationAnswersSection) renders it as four `###` groups: "Free-text answers" (`1. **Question**` then a
+//   `> ` quote block), "Selections made" and "Other field values" (`1. **Question:** value`), and "Files used".
+//   "- None captured." is an empty group; "> Not recorded." and "Not recorded" are empty answers.
+// - modes/apply.md, top: an unattended run must "never ask, never wait and never submit", and ends with a line such as
+//   `needs_confirmation: apply_input {n} questions - answer them, then rerun` (other kinds: blacklist, apply_preflight,
+//   posting_closed, liveness_unverified).
+// - modes/apply.md, Step 7: its output lists `### 1. [Exact form question]` then `> [response]`, where a field that needs
+//   the candidate reads `> Ask candidate: ...`.
+// - modes/apply.md, Step 9 and AGENTS.md: once the person confirms, `node set-status.mjs --report <n> Applied` updates
+//   data/applications.md; the status cell holds exactly one canonical state from templates/states.yml.
+
+export interface DraftedAnswer {
+  question: string;
+  /** Empty when career-ops left the field blank for the person. */
+  answer: string;
+  kind: 'text' | 'choice' | 'field';
+}
+
+export interface ApplicationAnswers {
+  date: string | null;
+  /** "filled" or "submitted" (application-answers.mjs VALID_STATES); anything else is kept as written. */
+  state: string | null;
+  answers: DraftedAnswer[];
+}
+
+const isNotRecorded = (s: string) => /^not recorded\.?$/i.test(s.trim());
+
+/** The `## Application Answers` section of a report, or null when it has none. Tolerant: unknown lines are skipped. */
+export function parseApplicationAnswers(text: string): ApplicationAnswers | null {
+  const lines = text.split(/\r?\n/);
+  let fence = false;
+  let start = -1;
+  for (let i = 0; i < lines.length; i++) {
+    if (/^ {0,3}(`{3,}|~{3,})/.test(lines[i])) fence = !fence;
+    if (!fence && /^ {0,3}##[ \t]+Application Answers\s*$/i.test(lines[i])) {
+      start = i;
+      break;
+    }
+  }
+  if (start < 0) return null;
+  const body: string[] = [];
+  for (const l of lines.slice(start + 1)) {
+    if (/^ {0,3}#{1,2}(?:[ \t]+|$)/.test(l)) break; // a level-1/2 heading ends it; ### groups stay inside
+    body.push(l);
+  }
+  const out: ApplicationAnswers = { date: null, state: null, answers: [] };
+  let group: 'text' | 'choice' | 'field' | 'files' | null = null;
+  let cur: DraftedAnswer | null = null;
+  const flush = () => {
+    if (cur && cur.question) out.answers.push({ ...cur, answer: isNotRecorded(cur.answer) ? '' : cur.answer.trim() });
+    cur = null;
+  };
+  for (const raw of body) {
+    const l = raw.trim();
+    const meta = /^\*\*(Date|State):\*\*\s*(.+)$/i.exec(l);
+    if (meta) {
+      if (meta[1].toLowerCase() === 'date') out.date = meta[2].trim();
+      else out.state = meta[2].trim().toLowerCase();
+      continue;
+    }
+    const h = /^###\s+(.+)$/.exec(l);
+    if (h) {
+      flush();
+      const name = h[1].toLowerCase();
+      group = /free/.test(name) ? 'text' : /select/.test(name) ? 'choice' : /file/.test(name) ? 'files' : /field|other/.test(name) ? 'field' : null;
+      continue;
+    }
+    if (!group || group === 'files') continue;
+    if (group === 'text') {
+      const q = /^\d+\.\s+\*\*(.+?)\*\*\s*$/.exec(l);
+      if (q) {
+        flush();
+        cur = { question: q[1].trim(), answer: '', kind: 'text' };
+      } else if (cur && /^>/.test(l)) {
+        const t = l.replace(/^>\s?/, '');
+        cur.answer = cur.answer ? `${cur.answer}\n${t}` : t;
+      }
+      continue;
+    }
+    const c = /^\d+\.\s+\*\*(.+?):\*\*\s*(.*)$/.exec(l);
+    if (c) {
+      flush();
+      cur = { question: c[1].trim(), answer: c[2].trim(), kind: group };
+      flush();
+    }
+  }
+  flush();
+  return out;
+}
+
+export interface NeedsConfirmation {
+  /** apply_input, blacklist, apply_preflight, posting_closed, liveness_unverified, or a kind a later release adds. */
+  kind: string;
+  /** For apply_input: how many questions career-ops left for the person. */
+  count: number | null;
+  line: string;
+}
+
+/** The last `needs_confirmation:` line in a run's output, or null. */
+export function parseNeedsConfirmation(output: string): NeedsConfirmation | null {
+  const found = [...output.matchAll(/^[ \t>*`-]*needs_confirmation:\s*([a-z_]+)\b([^\r\n]*)$/gim)];
+  const m = found.at(-1);
+  if (!m) return null;
+  const kind = m[1].toLowerCase();
+  const n = kind === 'apply_input' ? /^\s*(\d+)\s+questions?\b/i.exec(m[2])?.[1] : undefined;
+  return { kind, count: n !== undefined ? Number(n) : null, line: `needs_confirmation: ${m[1]}${m[2]}`.replace(/`+\s*$/, '').trim().slice(0, 300) };
+}
+
+export interface ResponseBlock {
+  question: string;
+  /** The drafted response, or null when career-ops asks the person. */
+  answer: string | null;
+  /** What career-ops asks the person, when it does. */
+  ask: string | null;
+}
+
+/** The `### 1. [Exact form question]` / `> response` blocks apply mode prints (modes/apply.md, Step 7). */
+export function parseResponses(output: string): ResponseBlock[] {
+  const out: ResponseBlock[] = [];
+  let cur: { question: string; lines: string[] } | null = null;
+  const flush = () => {
+    if (!cur) return;
+    const text = cur.lines.join('\n').trim();
+    const ask = /^ask (?:the )?candidate:\s*([\s\S]*)$/i.exec(text);
+    out.push({ question: cur.question, answer: ask || !text || isNotRecorded(text) ? null : text, ask: ask ? ask[1].trim() || cur.question : null });
+    cur = null;
+  };
+  for (const raw of output.split(/\r?\n/)) {
+    const l = raw.trim();
+    const q = /^###\s+\d+\.\s+(.+)$/.exec(l);
+    if (q) {
+      flush();
+      cur = { question: q[1].trim(), lines: [] };
+      continue;
+    }
+    if (!cur) continue;
+    if (/^>/.test(l)) cur.lines.push(l.replace(/^>\s?/, ''));
+    else if (/^(#{1,3}\s|---\s*$|notes:)/i.test(l)) flush();
+  }
+  flush();
+  return out;
+}
+
+/** career-ops's states that mean the application went out (templates/states.yml: Applied and the states after it). */
+const SENT_STATES = new Set(['applied', 'responded', 'assessment', 'interview', 'offer', 'hired']);
+/** The Applied aliases in templates/states.yml. */
+const APPLIED_ALIASES = ['aplicado', 'enviada', 'aplicada', 'sent', 'başvuruldu', 'basvuruldu', '已投递', '已申请', '已投遞', '已申請'];
+
+export interface TrackerRow {
+  num: string | null;
+  /** The report number its Report cell links, e.g. 1 for `[001](../reports/001-...md)`. */
+  report: number | null;
+  status: string;
+  /** True when the status says the application was sent. */
+  sent: boolean;
+}
+
+/** data/applications.md: a Markdown table whose columns are found by name (#, Status, Report), not by position. */
+export function parseTracker(text: string): TrackerRow[] {
+  const cells = (l: string) => l.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
+  const out: TrackerRow[] = [];
+  let cols: { num: number; status: number; report: number } | null = null;
+  for (const l of text.split(/\r?\n/)) {
+    if (!/^\s*\|/.test(l)) {
+      cols = null;
+      continue;
+    }
+    const c = cells(l);
+    if (!cols) {
+      const lower = c.map((x) => x.toLowerCase().replace(/\*/g, ''));
+      const status = lower.findIndex((x) => /^(status|estado|state)$/.test(x));
+      const report = lower.findIndex((x) => /^(report|informe)$/.test(x));
+      if (status >= 0 && report >= 0) cols = { num: lower.indexOf('#'), status, report };
+      continue;
+    }
+    if (c.every((x) => /^:?-{2,}:?$/.test(x))) continue;
+    const status = (c[cols.status] ?? '').replace(/\*\*/g, '').trim();
+    const cell = c[cols.report] ?? '';
+    const n = /\[\s*#?(\d+)\s*\]/.exec(cell)?.[1] ?? /reports\/(\d+)-/.exec(cell)?.[1] ?? null;
+    const key = status.toLowerCase();
+    out.push({ num: cols.num >= 0 ? (c[cols.num] ?? null) : null, report: n ? Number(n) : null, status, sent: SENT_STATES.has(key) || APPLIED_ALIASES.includes(key) });
+  }
+  return out;
+}
+
+/** The tracker career-ops reads: data/applications.md, else applications.md at the data root (AGENTS.md, "Reading"). */
+export function trackerFile(root: string): string | null {
+  for (const f of [path.join(root, 'data', 'applications.md'), path.join(root, 'applications.md')]) if (fs.existsSync(f)) return f;
+  return null;
+}
+
+/** A report's number from its file name (reports/{###}-{company}-{date}.md). */
+export function reportNumber(file: string): number | null {
+  const m = /^(\d+)-/.exec(path.basename(file));
+  return m ? Number(m[1]) : null;
+}

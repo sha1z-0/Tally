@@ -1,0 +1,180 @@
+/* ── Fill it with career-ops, on the Apply tab (Part C) ───────────────── */
+/* Two numbered steps in hairline rows, like the rest of the panel. design/renders/leads/careerops-apply.html */
+
+.t-cofill {
+  padding: 0 0 18px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.t-cofill h3 {
+  margin: 0 0 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.t-cofill h3 span {
+  margin-left: 8px;
+  font-size: 13.5px;
+  font-weight: 400;
+  color: var(--ink-3);
+}
+
+.t-cofill > p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+.t-cofill-note {
+  margin: 0 0 18px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+
+.t-cofill-steps {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+
+.t-cofill-steps > li {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: start;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.t-cofill-n {
+  width: 22px;
+  height: 22px;
+  border-radius: 3px;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 22px;
+  text-align: center;
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+.t-cofill-n.done {
+  background: var(--ink);
+  color: var(--ground);
+}
+
+.t-cofill-n.wait {
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--ink-3);
+}
+
+.t-cofill-steps b {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 22px;
+}
+
+.t-cofill-steps li.later b {
+  color: var(--ink-3);
+  font-weight: 500;
+}
+
+.t-cofill-steps small {
+  display: block;
+  margin-top: 1px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+
+.t-cofill-full {
+  grid-column: 2 / -1;
+  min-width: 0;
+}
+
+.t-cofill-ans {
+  margin: 10px 0 0;
+  border-top: 1px solid var(--line);
+}
+
+.t-cofill-ans > div {
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.t-cofill-ans dt {
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+
+.t-cofill-ans dd {
+  margin: 1px 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.t-cofill-more {
+  margin-top: 10px;
+}
+
+.t-cofill-need {
+  margin-top: 14px;
+}
+
+.t-cofill-need h4 {
+  margin: 0 0 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--signal);
+}
+
+.t-cofill-need label {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 13.5px;
+}
+
+.t-cofill-need label > span {
+  display: block;
+  margin-bottom: 6px;
+}
+
+.t-cofill-need .input {
+  width: 100%;
+}
+
+.t-cofill-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.t-cofill-row .t-fine {
+  margin: 0;
+}
+
+.t-cofill-msg {
+  margin: 8px 0 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+.t-cofill-copy {
+  margin-top: 6px;
+}
+
+@media (max-width: 719px) {
+  .t-cofill-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

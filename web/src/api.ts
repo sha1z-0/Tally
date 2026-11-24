@@ -663,6 +663,28 @@ export interface DeepReview {
   reviewedAt: string;
 }
 
+/** "Fill it with career-ops" on the Apply tab: server/careerops/apply.ts. */
+export interface CareerOpsApply {
+  on: boolean;
+  gate: { ok: boolean; ats: string | null; atsName: string | null; url: string | null; note: string | null };
+  company: string;
+  hasReview: boolean;
+  state: 'none' | 'queued' | 'drafting' | 'drafted' | 'stopped' | 'failed';
+  startedAt: string | null;
+  finishedAt: string | null;
+  message: string | null;
+  drafted: { question: string; answer: string; kind: 'text' | 'choice' | 'field' }[];
+  needs: { question: string; saved: string | null }[];
+  needsCount: number;
+  total: number;
+  command: string | null;
+  cliFound: boolean;
+  applied: { status: string; from: 'tracker' | 'report'; moved: boolean } | null;
+  estimate: string;
+  usedToday: number;
+  dailyLimit: number;
+}
+
 export interface AppTable {
   counts: Record<AppTableView, number>;
   rows: AppTableRow[];

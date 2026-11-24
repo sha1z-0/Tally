@@ -88,7 +88,7 @@ export default async function c1CareerOps({ check, section }: Harness) {
     assert.equal(c.version, '1.40.0');
     assert.equal(c.inbox?.pending, 3);
     assert.equal(c.portals?.companies, 3);
-    assert.equal(c.reports, 2);
+    assert.equal(c.reports, 3);
     assert.equal(c.hasCv, false);
     const noCli = CO.checkCareerOps(CO.careerOpsSettings(), () => false);
     assert.ok(noCli.problems.some((p) => /"claude" command was not found/.test(p)));

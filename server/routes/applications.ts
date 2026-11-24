@@ -107,28 +107,7 @@ export async function applicationRoutes(app: FastifyInstance) {
   /** For ATS forms and DMs: the human submits on the employer's site, then marks it here. */
   app.post('/api/applications/:id/mark-applied', async (req) => {
     const { id } = req.params as { id: string };
-    const a = loadApplication(id);
-    const st = pipelineState(a.job_id);
-    run(
-      "UPDATE applications SET status = 'sent', sent_at = ?, updated_at = ?, lane = COALESCE(?, lane) WHERE id = ?",
-      now(),
-      now(),
-      st?.lane ?? null,
-      id,
-    );
-    run("UPDATE jobs SET stage = 'applied', updated_at = ? WHERE id = ?", now(), a.job_id);
-    // A campaign job the owner finished by hand (a CAPTCHA, an emailed code) leaves "needs you" for good.
-    if (st && st.state !== 'submitted' && canTransition(st.state, 'submitted')) {
-      transition(a.job_id, 'submitted', { reason: st.lane === 'hand' ? 'Applied by you (by-hand lane)' : 'Finished and sent by you' });
-      // A by-hand job counts as sent like any other: the daily totals, the digest and the Results view read these steps.
-      if (st.lane === 'hand') {
-        recordStep(Date.now(), { campaignId: st.campaignId, jobId: a.job_id, step: 'submitted', status: 'ok', detail: { applicationId: id, channel: 'by_hand', lane: 'hand' } });
-      }
-    }
-    learnFromEdit(id);
-    const job = get<{ title: string; company: string }>('SELECT title, company FROM jobs WHERE id = ?', a.job_id);
-    logEvent('applied', `Applied to ${job?.title} at ${job?.company} (${a.channel})`, a.job_id);
-    emit({ type: 'jobs-changed' });
+    markApplied(id);
     return { ok: true };
   });
 
@@ -151,4 +130,34 @@ export async function applicationRoutes(app: FastifyInstance) {
       .header('cache-control', 'no-store');
     return reply.send(content);
   });
+}
+
+/**
+ * "I've applied": the owner submitted on the employer's site. Also called when career-ops's tracker says Applied for a
+ * by-hand job (server/careerops/apply.ts), so both ways move the job to Sent the same way.
+ */
+export function markApplied(id: string, by: 'you' | 'career-ops' = 'you') {
+  const a = loadApplication(id);
+  const st = pipelineState(a.job_id);
+  run(
+    "UPDATE applications SET status = 'sent', sent_at = ?, updated_at = ?, lane = COALESCE(?, lane) WHERE id = ?",
+    now(),
+    now(),
+    st?.lane ?? null,
+    id,
+  );
+  run("UPDATE jobs SET stage = 'applied', updated_at = ? WHERE id = ?", now(), a.job_id);
+  // A campaign job the owner finished by hand (a CAPTCHA, an emailed code) leaves "needs you" for good.
+  if (st && st.state !== 'submitted' && canTransition(st.state, 'submitted')) {
+    const reason = by === 'career-ops' ? "Applied by you (career-ops's tracker says Applied)" : st.lane === 'hand' ? 'Applied by you (by-hand lane)' : 'Finished and sent by you';
+    transition(a.job_id, 'submitted', { reason });
+    // A by-hand job counts as sent like any other: the daily totals, the digest and the Results view read these steps.
+    if (st.lane === 'hand') {
+      recordStep(Date.now(), { campaignId: st.campaignId, jobId: a.job_id, step: 'submitted', status: 'ok', detail: { applicationId: id, channel: 'by_hand', lane: 'hand', ...(by === 'career-ops' ? { via: 'career-ops' } : {}) } });
+    }
+  }
+  learnFromEdit(id);
+  const job = get<{ title: string; company: string }>('SELECT title, company FROM jobs WHERE id = ?', a.job_id);
+  logEvent('applied', `Applied to ${job?.title} at ${job?.company} (${a.channel}${by === 'career-ops' ? ', from career-ops' : ''})`, a.job_id);
+  emit({ type: 'jobs-changed' });
 }

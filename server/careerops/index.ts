@@ -7,6 +7,7 @@ import { AppError } from '../errors.ts';
 import { emit } from '../services/bus.ts';
 import { detectAts } from '../scout/detect.ts';
 import { findByName, upsertCompany } from '../scout/registry.ts';
+import { afterImport } from './apply.ts';
 import { dataRoot, LANE_INBOX, listReports, normUrl, parsePortals, parseReport, readInbox, TESTED_WITH, writeLaneInbox, type LaneItem, type ParsedReport } from './files.ts';
 
 /**
@@ -169,6 +170,22 @@ interface RunMemo {
 const memo = (): RunMemo => getSetting<RunMemo>('careerops.run', { startedAt: null, finishedAt: null, exitCode: null, jobs: [], output: '', perDay: {} });
 const today = () => new Date().toISOString().slice(0, 10);
 
+/** career-ops runs started today (reviews and drafted answers share the one daily limit). */
+export const usedToday = () => memo().perDay[today()] ?? 0;
+
+/** Count `n` more runs against today's limit. */
+export function spendToday(n: number) {
+  const m = memo();
+  m.perDay = { [today()]: (m.perDay[today()] ?? 0) + n };
+  setSetting('careerops.run', m);
+}
+
+/** The job ids of the review run going now, if one is. */
+export const reviewRunJobs = (): string[] => {
+  const m = memo();
+  return m.startedAt && !m.finishedAt ? m.jobs : [];
+};
+
 /** What a run would do, and what it costs, before anything starts. */
 export function reviewPlan(extraJobIds: string[] = []) {
   const s = careerOpsSettings();
@@ -320,6 +337,8 @@ export function importReviews(): { matched: number; unmatched: number; read: num
     );
     matched++;
   }
+  // The same read also notices career-ops's tracker saying Applied, and starts answer drafts that waited for a review.
+  afterImport();
   return { matched, unmatched, read: files.length };
 }
 

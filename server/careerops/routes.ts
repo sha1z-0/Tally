@@ -15,6 +15,7 @@ import {
   saveCareerOpsSettings,
   startReviews,
 } from './index.ts';
+import { applyView, openInCareerOps, saveNeededAnswers, startDraft } from './apply.ts';
 
 /**
  *   GET  /api/careerops                 settings, check, review plan, last run
@@ -24,6 +25,10 @@ import {
  *   POST /api/careerops/import          read new reports now
  *   GET  /api/careerops/reviews/:jobId  one job's deep review
  *   GET  /api/careerops/reviews/:jobId/report   the full report, as text
+ *   GET  /api/careerops/apply/:jobId    "Fill it with career-ops": the gate, the drafted answers, the questions left
+ *   POST /api/careerops/apply/:jobId/draft     step 1, draft the answers (the owner's button)
+ *   POST /api/careerops/apply/:jobId/answers   { answers: [{ question, answer }] } the person's answers, to the answer bank
+ *   POST /api/careerops/apply/:jobId/open      step 2, open a terminal running career-ops (it stops before Submit)
  */
 export async function careerOpsRoutes(app: FastifyInstance) {
   const state = () => {
@@ -48,4 +53,12 @@ export async function careerOpsRoutes(app: FastifyInstance) {
     reply.header('content-type', 'text/plain; charset=utf-8').header('cache-control', 'no-store');
     return reply.send(text);
   });
+  const jobId = (req: { params: unknown }) => z.string().min(1).max(80).parse((req.params as { jobId: string }).jobId);
+  app.get('/api/careerops/apply/:jobId', async (req) => applyView(jobId(req)));
+  app.post('/api/careerops/apply/:jobId/draft', { config: { rateLimit: { max: 4, timeWindow: '1 minute' } } }, async (req) => startDraft(jobId(req)));
+  app.post('/api/careerops/apply/:jobId/answers', async (req) => {
+    const b = body(z.object({ answers: z.array(z.object({ question: z.string().max(1000), answer: z.string().max(4000) })).max(100) }), req.body ?? {});
+    return saveNeededAnswers(jobId(req), b.answers);
+  });
+  app.post('/api/careerops/apply/:jobId/open', { config: { rateLimit: { max: 6, timeWindow: '1 minute' } } }, async (req) => openInCareerOps(jobId(req)));
 }
