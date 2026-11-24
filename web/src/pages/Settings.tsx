@@ -45,6 +45,7 @@ const TASK_LABEL: Record<string, [string, string]> = {
   learning_plan: ['Crash learning plans', 'Built when an interview arrives.'],
   gap_report: ['Weekly gap report', 'The skills most often missing.'],
   answer_q: ['Short answers', 'Written answers to form questions.'],
+  lead_draft: ['Lead emails', 'Short notes to companies that look like they are hiring.'],
 };
 
 export function useSettings() {

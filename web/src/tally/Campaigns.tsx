@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { api, del, post, CATEGORY_LABEL, type Campaign, type StepRow } from '../api';
+import { api, del, post, put, CATEGORY_LABEL, type Campaign, type LeadsConfig, type LeadSignalKind, type StepRow } from '../api';
 import { go, setParam, useRoute } from '../App';
 import { clock, day, plain, stamp, until } from '../kit';
-import { Btn, ago, useToast } from '../ui';
+import { Btn, Switch, ago, useToast } from '../ui';
 import { CampaignEditor, STEP_LABEL, useCampaigns } from '../pages/Campaigns';
 import { LinkTabs, Rows } from './components';
 import { Results } from './Results';
@@ -61,10 +61,149 @@ function tabHref(id: string, tab: CampTab) {
 
 /* ── The open campaign ──────────────────────────────────────────────── */
 
+/* ── Leads settings ───────────────────────────────────────────────── */
+
+const LEADS_OFF: LeadsConfig = { enabled: false, perDay: 10, followUpDays: 7, signals: { roles_growth: true, news: true, yc: true, hn: true, field_roles: false } };
+const leadsOf = (c: Campaign): LeadsConfig => ({ ...LEADS_OFF, ...(c.config.leads ?? {}), signals: { ...LEADS_OFF.signals, ...(c.config.leads?.signals ?? {}) } });
+
+const SIGNALS: { id: LeadSignalKind; label: string; help: string; short: string }[] = [
+  { id: 'roles_growth', label: 'Open roles growing', help: 'More roles on their careers board than at an earlier check', short: 'open roles growing' },
+  { id: 'news', label: 'Funding or a launch', help: 'Found in public news, with the article linked', short: 'funding or a launch in public news' },
+  { id: 'yc', label: 'Y Combinator batch', help: 'Listed with Y Combinator startups', short: 'a Y Combinator batch' },
+  { id: 'hn', label: '"Who is hiring" posts', help: 'The company posted in a monthly hiring thread', short: '"Who is hiring" posts' },
+  { id: 'field_roles', label: 'Roles in your field, none an exact match', help: 'Off: these companies stay out of Leads', short: 'roles in your field' },
+];
+
+/** Today's lead sends and the owner's mailbox, from the leads list. */
+function useLeadsDay() {
+  return useQuery({ queryKey: ['leads', 'day'], queryFn: () => api<{ sentToday: number; cap: number; mailbox: { connected: boolean; from: string | null } }>('/api/leads?limit=1'), refetchInterval: 30_000 });
+}
+
+function LeadsRows({ c }: { c: Campaign }) {
+  const l = leadsOf(c);
+  const day = useLeadsDay();
+  const on = SIGNALS.filter((s) => l.signals[s.id]).map((s) => s.short);
+  const list = on.length > 1 ? `${on.slice(0, -1).join(', ')}, ${on[on.length - 1]}` : (on[0] ?? 'none');
+  return (
+    <Rows
+      rows={
+        l.enabled
+          ? [
+              ['Find leads', 'On. Drafts wait for your Send; nothing goes out by itself.'],
+              ['Emails a day', `${l.perDay}, counted apart from applications`],
+              ['Drafts a day', `Up to ${l.perDay}, and none while ${l.perDay} wait for you; each costs a little AI spend`],
+              ['Follow-up', `Suggested after ${l.followUpDays} days without a reply`],
+              ['Signals that count', list.charAt(0).toUpperCase() + list.slice(1)],
+              ['Contacts', "Public addresses only, from the company's own site or posting"],
+              ['Sends from', day.data?.mailbox.from ? `Your mailbox, ${day.data.mailbox.from}` : 'Your mailbox, once one is connected in Settings, Email'],
+            ]
+          : [['Find leads', 'Off. Turn it on to find companies worth a short email; drafts wait for your Send.']]
+      }
+    />
+  );
+}
+
+function LeadsEditor({ c, onDone }: { c: Campaign; onDone: () => void }) {
+  const toast = useToast();
+  const qc = useQueryClient();
+  const [l, setL] = useState<LeadsConfig>(leadsOf(c));
+  const save = useMutation({
+    mutationFn: () => put<Campaign>(`/api/campaigns/${c.id}`, { config: { leads: l } }),
+    onSuccess: () => (qc.invalidateQueries({ queryKey: ['campaigns'] }), qc.invalidateQueries({ queryKey: ['leads'] }), toast.success('Saved.'), onDone()),
+    onError: toast.error,
+  });
+  const num = (v: string, min: number, max: number, fallback: number) => {
+    const n = Math.round(Number(v));
+    return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback;
+  };
+  return (
+    <div className="t-camp-settings t-leads-edit">
+      <section>
+        <h2>
+          Leads <span>Cold emails to companies that look like they are hiring people like you</span>
+        </h2>
+        <dl className="t-rows">
+          <div>
+            <dt>Find leads</dt>
+            <dd>
+              <label className="t-leads-switch">
+                <Switch label="Find leads" checked={l.enabled} onChange={(v) => setL({ ...l, enabled: v })} />
+                {l.enabled ? 'On' : 'Off'}
+              </label>
+              <small>Tally finds the companies and writes a draft. You read each one and press Send.</small>
+            </dd>
+          </div>
+          <div>
+            <dt>Emails a day</dt>
+            <dd>
+              <span className="t-leads-num">
+                <input className="input" type="number" min={0} max={50} value={l.perDay} onChange={(e) => setL({ ...l, perDay: num(e.target.value, 0, 50, l.perDay) })} aria-label="Lead emails a day" />
+                at most, from your own mailbox
+              </span>
+              <small>Counted apart from applications. Sending stops for the day when this is reached, and no more drafts are written that day.</small>
+            </dd>
+          </div>
+          <div>
+            <dt>Suggest a follow-up after</dt>
+            <dd>
+              <span className="t-leads-num">
+                <input className="input" type="number" min={1} max={60} value={l.followUpDays} onChange={(e) => setL({ ...l, followUpDays: num(e.target.value, 1, 60, l.followUpDays) })} aria-label="Days before a follow-up" />
+                days without a reply
+              </span>
+              <small>One follow-up per company. It is a draft like the first, and you send it.</small>
+            </dd>
+          </div>
+          <div>
+            <dt>Signals that count</dt>
+            <dd>
+              <ul className="t-leads-signals">
+                {SIGNALS.map((s) => (
+                  <li key={s.id}>
+                    <label>
+                      <input type="checkbox" checked={l.signals[s.id]} onChange={(e) => setL({ ...l, signals: { ...l.signals, [s.id]: e.target.checked } })} />
+                      <span>
+                        {s.label}
+                        <small>{s.id === 'field_roles' && l.signals[s.id] ? 'Companies whose roles in your field were all set aside' : s.help}</small>
+                      </span>
+                    </label>
+                  </li>
+                ))}
+              </ul>
+            </dd>
+          </div>
+          <div>
+            <dt>Always</dt>
+            <dd>
+              <b>Public addresses only</b>
+              <small>From the company's own site or posting. No guessed addresses, so some leads wait without a contact.</small>
+              <b className="t-leads-always">Your real facts only</b>
+              <small>Every line about you comes from your profile, and every reason names its source.</small>
+            </dd>
+          </div>
+        </dl>
+      </section>
+      <div className="t-camp-save">
+        <span className="t-fine">Changes apply from the next scout.</span>
+        <span className="t-ask-actions">
+          <Btn variant="quiet" onClick={onDone}>
+            Cancel
+          </Btn>
+          <Btn variant="primary" busy={save.isPending} onClick={() => save.mutate()}>
+            Save
+          </Btn>
+        </span>
+      </div>
+    </div>
+  );
+}
+
 function SettingsTab({ c }: { c: Campaign }) {
   const [edit, setEdit] = useState(false);
+  const [editLeads, setEditLeads] = useState(false);
   const cfg = c.config;
+  const leadsOn = leadsOf(c).enabled;
   if (edit) return <CampaignEditor campaign={c} onDone={() => setEdit(false)} onCancel={() => setEdit(false)} startLabel={c.status === 'paused' ? 'Save and resume' : 'Save and start'} />;
+  if (editLeads) return <LeadsEditor c={c} onDone={() => setEditLeads(false)} />;
   return (
     <div className="t-camp-settings">
       <section>
@@ -97,6 +236,19 @@ function SettingsTab({ c }: { c: Campaign }) {
         />
       </section>
       <section>
+        <div className="t-leads-head">
+          <h2>
+            Leads <span>Cold emails to companies that look like they are hiring people like you</span>
+          </h2>
+          {c.status !== 'ended' ? (
+            <Btn size="sm" variant="quiet" onClick={() => setEditLeads(true)}>
+              Change
+            </Btn>
+          ) : null}
+        </div>
+        <LeadsRows c={c} />
+      </section>
+      <section>
         <h2>Limits</h2>
         <Rows
           rows={[
@@ -104,7 +256,7 @@ function SettingsTab({ c }: { c: Campaign }) {
             ['Budget', cfg.budgetUsd ? usd(cfg.budgetUsd) : 'No campaign limit'],
             ['Hours', `${cfg.activeHours.start} to ${cfg.activeHours.end} ${cfg.activeHours.tz}`],
             ['Gap between applications', `${cfg.pacingMinutes.min} to ${cfg.pacingMinutes.max} minutes`],
-            ['Same company again after', `${cfg.companyCooldownDays} days`],
+            ['Same company again after', leadsOn ? `${cfg.companyCooldownDays} days for applications, 90 for lead emails; each counts the other` : `${cfg.companyCooldownDays} days`],
             ['Rehearsal', `${cfg.dryRunDays} days`],
             ['Follow-up', cfg.followUpDays ? `After ${cfg.followUpDays} days` : 'Off'],
             ['Dates', `${day(cfg.startsAt)} to ${day(cfg.endsAt)}`],
@@ -182,6 +334,20 @@ function SourcesTab({ c }: { c: Campaign }) {
       </p>
       {overrides.length ? <Rows rows={overrides.map(([k, on]) => [plain(k), on ? 'On for this campaign' : 'Off for this campaign'])} /> : null}
       <p className="t-fine">Change them under Settings in this campaign.</p>
+    </div>
+  );
+}
+
+/** "Lead emails today 3 of 10" in the campaign's summary, while leads are on. */
+function LeadsToday({ perDay }: { perDay: number }) {
+  const day = useLeadsDay();
+  return (
+    <div>
+      Lead emails today
+      <b className="t-fig">
+        {day.data?.sentToday ?? 0}
+        <small>of {perDay}</small>
+      </b>
     </div>
   );
 }
@@ -264,13 +430,17 @@ function Detail({ id, tab }: { id: string; tab: CampTab }) {
             <small>of {st.today.cap}</small>
           </b>
         </div>
-        <div>
-          Picked, not sent
-          <b className="t-fig">
-            {picked}
-            <small>{st.counts.needs_you ? `${st.counts.needs_you} need you` : 'none need you'}</small>
-          </b>
-        </div>
+        {leadsOf(c).enabled ? (
+          <LeadsToday perDay={leadsOf(c).perDay} />
+        ) : (
+          <div>
+            Picked, not sent
+            <b className="t-fig">
+              {picked}
+              <small>{st.counts.needs_you ? `${st.counts.needs_you} need you` : 'none need you'}</small>
+            </b>
+          </div>
+        )}
         <div>
           Budget
           <b className="t-fig">

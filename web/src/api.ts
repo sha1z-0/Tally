@@ -397,6 +397,16 @@ export interface CampaignConfig {
   byHandFrom?: 'S' | 'A' | 'B' | 'off';
   /** Hours a by-hand job waits for the owner before it falls back (0: no clock). */
   byHandHours?: number;
+  /** Leads: cold emails to companies that look like they are hiring (off for campaigns from before leads). */
+  leads?: LeadsConfig;
+}
+
+export type LeadSignalKind = 'roles_growth' | 'news' | 'yc' | 'hn' | 'field_roles';
+export interface LeadsConfig {
+  enabled: boolean;
+  perDay: number;
+  followUpDays: number;
+  signals: Record<LeadSignalKind, boolean>;
 }
 
 export interface TaskRun {
@@ -584,7 +594,7 @@ export interface Shell {
   campaigns: { id: string; name: string; status: CampaignStatus; dryRun: boolean }[];
   current: { jobId: string; campaignId: string; step: string; startedAt: string; title: string | null; company: string | null } | null;
   nextApplyAt: string | null;
-  counts: { questions: number; needsYou: number; inbox: number; drafts: number; today: number };
+  counts: { questions: number; needsYou: number; inbox: number; drafts: number; today: number; leads?: number };
   onboarding: { done: boolean; firstRun: boolean; ready: number; total: number };
   /** Optional integrations; older servers leave it out. */
   integrations?: { careerOps: boolean };

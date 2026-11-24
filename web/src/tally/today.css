@@ -415,3 +415,72 @@
     line-height: 1.35;
   }
 }
+
+/* Leads to review: drafts ready to send and follow-ups due (design/renders/leads/today-leads). */
+.t-leads-review {
+  margin-top: 30px;
+}
+
+.t-leads-review ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border-top: 1px solid var(--line);
+}
+
+.t-leads-review li {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.4fr) auto;
+  gap: 14px;
+  align-items: baseline;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14.5px;
+}
+
+.t-leads-review li a {
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.t-leads-review li a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.t-leads-review li small {
+  color: var(--ink-3);
+  font-size: 13.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.t-leads-review li b {
+  color: var(--signal);
+  font-weight: 600;
+  font-size: 13.5px;
+  white-space: nowrap;
+}
+
+.t-leads-review-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 719px) {
+  .t-leads-review li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .t-leads-review li small {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}

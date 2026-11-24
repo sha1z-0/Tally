@@ -1,0 +1,295 @@
+/* Leads (Applications, Leads) and its panel. Values from design/renders/leads/; built on applications.css. */
+
+/* The Leads tab's count in the sub-navigation: orange, it waits on the owner. */
+.t-subnav a .t-num.hot {
+  color: var(--signal);
+  font-weight: 600;
+  margin-left: 6px;
+  font-size: 13px;
+}
+
+/* "3 of 10 sent today" and its meter. */
+.t-lead-meter {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+
+.t-lead-meter b {
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 14.5px;
+}
+
+.t-lead-meter .t-meter {
+  display: inline-block;
+  width: 72px;
+  height: 3px;
+  margin: 0 0 0 4px;
+  background: var(--line);
+}
+
+.t-lead-meter .t-meter i {
+  display: block;
+  height: 3px;
+  background: var(--ink);
+}
+
+.t-leads .t-apps-acts {
+  gap: 14px;
+}
+
+/* The table. */
+.t-lead-table td {
+  vertical-align: top;
+  padding-top: 13px;
+  padding-bottom: 13px;
+}
+
+.t-lead-table .t-progress,
+.t-lead-table .t-now,
+.t-lead-table .t-lead-found {
+  vertical-align: middle;
+}
+
+.t-lead-co {
+  width: 22%;
+}
+
+.t-lead-co b {
+  font-weight: 600;
+}
+
+.t-lead-sig span,
+.t-lead-contact span {
+  display: block;
+  color: var(--ink);
+}
+
+.t-lead-sig small,
+.t-lead-contact small {
+  display: block;
+  color: var(--ink-3);
+  font-size: 13.5px;
+}
+
+.t-lead-contact {
+  width: 15%;
+}
+
+.t-lead-table .t-now {
+  width: 18%;
+}
+
+.t-lead-found {
+  width: 64px;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+
+/* Waiting and skipped leads read quieter. */
+.t-lead-table tr.dim .t-role a {
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+.t-leads .t-more.btn {
+  margin-top: 18px;
+}
+
+/* ── The panel ──────────────────────────────────────────────────── */
+
+.t-lead-summary {
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 1.6;
+}
+
+.t-lead-why section,
+.t-lead-email section {
+  margin-top: 26px;
+}
+
+.t-lead-why h3 span,
+.t-lead-sent h3 span {
+  font-weight: 400;
+  color: var(--ink-3);
+  margin-left: 6px;
+}
+
+.t-signals {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+
+.t-signals li {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.t-signals b {
+  font-weight: 600;
+  font-size: 14.5px;
+}
+
+.t-signals p {
+  margin: 4px 0 8px;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.t-signals div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+.t-signals a {
+  color: var(--ink);
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+
+.t-lead-why .t-rows small,
+.t-lead-email .t-rows small,
+.t-checks .t-rows small {
+  display: block;
+  color: var(--ink-3);
+  font-size: 13px;
+  margin-top: 3px;
+}
+
+.t-lead-why .t-rows > div,
+.t-lead-email .t-rows > div {
+  grid-template-columns: 96px minmax(0, 1fr);
+}
+
+.t-lead-email > .t-rows {
+  margin-top: 4px;
+}
+
+.t-lead-wait p {
+  margin: 0 0 12px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.t-lead-draft-head {
+  margin-top: 22px;
+}
+
+.t-lead-draft-head h3 {
+  margin: 0;
+}
+
+/* A phrase that carries one of the owner's profile facts. */
+.t-fact {
+  text-decoration: underline;
+  text-decoration-color: var(--faint);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.t-lead-send .btn:not(.primary) {
+  min-width: 76px;
+  justify-content: center;
+}
+
+.t-lead-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+
+.t-lead-foot .t-fine {
+  margin: 0;
+}
+
+.t-lead-gap {
+  margin-top: 22px;
+}
+
+.t-lead-sent > div + div {
+  margin-top: 20px;
+}
+
+.t-panel-note {
+  display: none;
+}
+
+@media (max-width: 719px) {
+  .t-panel-note {
+    display: inline;
+    margin-left: auto;
+    color: var(--ink-3);
+    font-weight: 400;
+  }
+
+  /* On a phone Send is the wide button on the right, Skip first. */
+  .t-lead-send .btn.primary {
+    order: 2;
+  }
+
+  .t-lead-table .t-lead-sig small {
+    display: none;
+  }
+}
+
+/* With the panel open the search drops under the filters, as drawn. */
+.t-leads.has-panel .t-apps-bar {
+  flex-wrap: wrap;
+}
+
+.t-leads.has-panel .t-apps-bar .input {
+  flex-basis: 100%;
+}
+
+.t-lead-table .t-now small {
+  white-space: nowrap;
+}
+
+@media (max-width: 719px) {
+  .t-lead-table .t-now small {
+    white-space: normal;
+  }
+}
+
+/* A phone: seven filters scroll sideways; each row is company and progress, then why, then now. */
+@media (max-width: 719px) {
+  .t-leads .t-apps-bar .t-seg {
+    display: flex;
+    overflow-x: auto;
+    max-width: 100%;
+    scrollbar-width: none;
+  }
+
+  .t-leads .t-apps-bar .t-seg button {
+    flex: none;
+  }
+
+  .t-lead-table .t-lead-contact,
+  .t-lead-table .t-lead-found {
+    display: none;
+  }
+
+  .t-lead-table .t-lead-sig {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .t-lead-table .t-lead-co {
+    width: auto;
+  }
+}

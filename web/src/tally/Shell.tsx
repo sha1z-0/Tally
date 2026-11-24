@@ -9,6 +9,8 @@ export interface ShellCounts {
   today: number;
   campaigns: number;
   inbox: number;
+  /** Leads waiting on the owner (drafts ready, follow-ups due): the Leads tab's count. */
+  leads?: number;
 }
 
 /** What the agent is doing, in one or two words, for the rail and the phone bar. */
@@ -130,6 +132,7 @@ export function Shell({
             {subs.map((s) => (
               <a key={s.id} href={subHref(tab as TabId, s.id)} aria-current={s.id === page ? 'page' : undefined}>
                 {s.label}
+                {s.id === 'leads' && counts.leads ? <span className="t-num hot">{counts.leads}</span> : null}
               </a>
             ))}
           </nav>

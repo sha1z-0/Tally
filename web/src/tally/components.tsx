@@ -44,12 +44,12 @@ export function stepsDone(state: PipelineState, replied = false): number {
 }
 
 /** Five marks: done in ink, the held one in orange, the rest faint. Always paired with words nearby. */
-export function Steps({ done, held = false }: { done: number; held?: boolean }) {
-  const reached = STEP_NAMES.slice(0, done).join(', ').toLowerCase();
-  const label = `${reached || 'nothing yet'}${held ? `; waiting on you at ${STEP_NAMES[done]?.toLowerCase() ?? 'the end'}` : ''}`;
+export function Steps({ done, held = false, names = STEP_NAMES }: { done: number; held?: boolean; names?: readonly string[] }) {
+  const reached = names.slice(0, done).join(', ').toLowerCase();
+  const label = `${reached || 'nothing yet'}${held ? `; waiting on you at ${names[done]?.toLowerCase() ?? 'the end'}` : ''}`;
   return (
     <span className="t-steps" role="img" aria-label={`Progress: ${label}`}>
-      {STEP_NAMES.map((n, i) => (
+      {names.map((n, i) => (
         <i key={n} className={i < done ? 'd' : held && i === done ? 'h' : undefined} />
       ))}
     </span>
@@ -141,7 +141,7 @@ export function LinkTabs({ items, current, label }: { items: { id: string; label
 /* ── Panel ──────────────────────────────────────────────────────────── */
 
 /** Right-hand detail panel on a desk, a full screen on a phone. */
-export function Panel({ title, sub, onClose, children, tabs }: { title: ReactNode; sub?: ReactNode; onClose: () => void; children: ReactNode; tabs?: ReactNode }) {
+export function Panel({ title, sub, onClose, children, tabs, note }: { title: ReactNode; sub?: ReactNode; onClose: () => void; children: ReactNode; tabs?: ReactNode; note?: ReactNode }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', onKey);
@@ -152,6 +152,7 @@ export function Panel({ title, sub, onClose, children, tabs }: { title: ReactNod
       <header className="t-panel-head">
         <button type="button" className="t-panel-back" onClick={onClose}>
           Back
+          {note ? <span className="t-panel-note">{note}</span> : null}
         </button>
         <div>
           <h2>{title}</h2>

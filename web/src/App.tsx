@@ -13,6 +13,7 @@ import Jobs from './pages/Jobs';
 import Studio from './pages/Studio';
 import Dispatch from './pages/Dispatch';
 import Applications from './tally/Applications';
+import Leads from './tally/Leads';
 import ProfilePage from './tally/Profile';
 import Sources from './pages/Sources';
 import SettingsPage from './tally/Settings';
@@ -30,6 +31,7 @@ const PAGES: Record<PageId, () => React.JSX.Element | null> = {
   overview: Today,
   questions: Questions,
   pipeline: Applications,
+  leads: Leads,
   jobs: Jobs,
   studio: Studio,
   dispatch: Dispatch,
@@ -296,6 +298,7 @@ export default function App() {
     today: c?.today ?? 0,
     campaigns: s?.campaigns.filter((x) => x.status === 'active').length ?? 0,
     inbox: c?.inbox ?? 0,
+    leads: c?.leads ?? 0,
   };
 
   const footLinks = (

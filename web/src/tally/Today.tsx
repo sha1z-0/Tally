@@ -5,6 +5,7 @@ import { useShell } from '../App';
 import { clock } from '../kit';
 import { Btn, useToast } from '../ui';
 import { CountStrip, Figures, Seg, Steps, Tag, stepsDone, timeLeft, type StripJob } from './components';
+import { leadHref, SentMeter, shortDay, type LeadReview } from './Leads';
 import './today.css';
 
 /* Today: what happened, what needs the owner, what's moving. docs/build/TALLY-PLAN.md, section 5. */
@@ -46,7 +47,7 @@ function nowWords(r: TodayData['inProgress'][number]): string {
 function useRefresh() {
   const qc = useQueryClient();
   return () => {
-    for (const k of ['today', 'shell', 'questions', 'pipeline', 'applications', 'campaigns']) qc.invalidateQueries({ queryKey: [k] });
+    for (const k of ['today', 'shell', 'questions', 'pipeline', 'applications', 'campaigns', 'leads']) qc.invalidateQueries({ queryKey: [k] });
   };
 }
 
@@ -333,7 +334,52 @@ function NeedsYou({ queue, next }: { queue: TodayItem[]; next: string | null }) 
           Questions you have answered
         </a>
       </p>
+      <LeadsToReview />
     </section>
+  );
+}
+
+/** Lead emails waiting on the owner: drafts ready to send and follow-ups due. Hidden when there are none. */
+function LeadsToReview() {
+  const { data } = useQuery({ queryKey: ['leads', 'review'], queryFn: () => api<LeadReview>('/api/leads/review'), refetchInterval: 30_000 });
+  if (!data || (!data.drafts.length && !data.followUps.length)) return null;
+  const d = data.drafts.length;
+  const f = data.followUps.length;
+  const daysSince = (iso: string | null) => (iso ? Math.max(1, Math.floor((Date.now() - Date.parse(iso)) / 86_400_000)) : 0);
+  const first = data.drafts[0] ?? data.followUps[0];
+  return (
+    <div className="t-leads-review" aria-labelledby="leads-review">
+      <h2 id="leads-review">
+        Leads to review{' '}
+        <span>{[d && `${d} draft${d === 1 ? '' : 's'} ready to send`, f && `${f} follow-up${f === 1 ? '' : 's'} due`].filter(Boolean).join(', ')}</span>
+      </h2>
+      <ul>
+        {data.drafts.slice(0, 6).map((l) => (
+          <li key={l.id}>
+            <a href={leadHref(l.id, 'email')}>{l.company}</a>
+            <small>{l.top?.title ?? ''}</small>
+            <b>Draft ready</b>
+          </li>
+        ))}
+        {data.followUps.slice(0, 4).map((l) => (
+          <li key={l.id}>
+            <a href={leadHref(l.id, 'email')}>{l.company}</a>
+            <small>
+              Sent {shortDay(l.sentAt)}, no reply in {daysSince(l.sentAt)} days
+            </small>
+            <b>Follow-up due</b>
+          </li>
+        ))}
+      </ul>
+      <div className="t-leads-review-foot">
+        <SentMeter sent={data.sentToday} cap={data.cap} />
+        {first ? (
+          <a className="btn sm" href={leadHref(first.id, 'email')}>
+            {data.drafts.length ? 'Review the first draft' : 'Review the first follow-up'}
+          </a>
+        ) : null}
+      </div>
+    </div>
   );
 }
 

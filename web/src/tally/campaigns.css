@@ -409,3 +409,81 @@
 .t-results th.r:last-child {
   padding-right: 0;
 }
+
+/* Leads, in a campaign's settings (design/renders/leads/campaign-leads). */
+.t-leads-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.t-camp-settings h2 span {
+  font-size: 13.5px;
+  font-weight: 400;
+  color: var(--ink-3);
+  margin-left: 8px;
+  letter-spacing: 0;
+}
+
+.t-leads-edit dd small {
+  display: block;
+  color: var(--ink-3);
+  font-size: 13px;
+  margin-top: 6px;
+}
+
+.t-leads-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 500;
+}
+
+.t-leads-num {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.t-leads-num .input {
+  width: 72px;
+  height: 34px;
+  min-height: 34px;
+}
+
+.t-leads-signals {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.t-leads-signals label {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  cursor: pointer;
+}
+
+.t-leads-signals input {
+  margin-top: 3px;
+  accent-color: var(--ink);
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.t-leads-signals small {
+  margin-top: 1px !important;
+}
+
+.t-leads-edit dd b {
+  display: block;
+  font-weight: 500;
+}
+
+.t-leads-edit .t-leads-always {
+  margin-top: 12px;
+}

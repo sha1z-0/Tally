@@ -11,6 +11,7 @@ export type PageId =
   | 'overview'
   | 'questions'
   | 'pipeline'
+  | 'leads'
   | 'jobs'
   | 'studio'
   | 'dispatch'
@@ -45,6 +46,7 @@ export const SUBS: Record<TabId, { id: PageId; label: string }[]> = {
   ],
   applications: [
     { id: 'pipeline', label: 'Applications' },
+    { id: 'leads', label: 'Leads' },
     { id: 'jobs', label: 'All jobs' },
     { id: 'studio', label: 'Drafts' },
     { id: 'dispatch', label: 'Sending' },
