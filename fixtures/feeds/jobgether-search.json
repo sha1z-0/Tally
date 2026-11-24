@@ -1,0 +1,84 @@
+{
+ "jobs": [
+  {
+   "id": "6b0505421870ab7f4cbd75fd",
+   "title": "Software Engineer - Interfaces Backend",
+   "company": "Supabase",
+   "url": "https://jobgether.com/offer/6b0505421870ab7f4cbd75fd-software-engineer---interfaces-backend",
+   "location": "Anywhere",
+   "remote": "Full Remote",
+   "contractType": "Full time",
+   "experience": "Senior (5-10 years)",
+   "jobFunctions": [
+    "Software Engineer"
+   ],
+   "postedAt": "2026-11-24T03:32:18.988Z"
+  },
+  {
+   "id": "6afb21be8acd9c1f9b191eb2",
+   "title": "Graduate Software Engineer, Open Source and Linux, Canonical Ubuntu",
+   "company": "Canonical",
+   "url": "https://jobgether.com/offer/6afb21be8acd9c1f9b191eb2-graduate-software-engineer-open-source-and-linux-canonical-ubuntu",
+   "location": "Anywhere",
+   "remote": "Full Remote",
+   "contractType": "Full time",
+   "experience": "Entry-level / graduate",
+   "jobFunctions": [
+    "Open Source Developer"
+   ],
+   "postedAt": "2026-11-16T15:31:11.105Z"
+  },
+  {
+   "id": "6af4deb41b1a9ee7d667bbf9",
+   "title": "Full Stack Software Engineer - AI-First",
+   "company": "WorkFlex",
+   "url": "https://jobgether.com/offer/6aba420d8a27695aea04b81c-full-stack-software-engineer---ai-first",
+   "location": "Anywhere",
+   "remote": "Full Remote",
+   "contractType": "Full time",
+   "experience": "Mid-level (2-5 years)",
+   "jobFunctions": [
+    "Full Stack Developer",
+    "Full Stack Engineer",
+    "Software Engineer"
+   ],
+   "postedAt": "2026-11-11T21:31:32.801Z"
+  },
+  {
+   "id": "6ad83210a8fae18ba2d67261",
+   "title": "Lead Software Engineer",
+   "company": "GMR Marketing",
+   "url": "https://jobgether.com/offer/6ad83210a8fae18ba2d67261-lead-software-engineer",
+   "location": "Anywhere",
+   "remote": "Full Remote",
+   "contractType": "Full time",
+   "experience": "Senior (5-10 years)",
+   "salaryRange": "140000-160000 USD",
+   "jobFunctions": [
+    "Software Engineer"
+   ],
+   "postedAt": "2026-10-21T03:31:29.016Z"
+  },
+  {
+   "id": "6ac506418a27695aea31ea03",
+   "title": "Software QA Engineer - Trainee",
+   "company": "SYMB Technologies",
+   "url": "https://jobgether.com/offer/6ac506418a27695aea31ea03-software-qa-engineer---trainee",
+   "location": "Anywhere",
+   "remote": "Full Remote",
+   "contractType": "Internships",
+   "experience": "Junior (1-2 years)",
+   "jobFunctions": [
+    "QA Engineer"
+   ],
+   "postedAt": "2026-10-06T14:31:29.992Z"
+  }
+ ],
+ "pagination": {
+  "page": 1,
+  "limit": 25,
+  "hasMore": true
+ },
+ "browseOnSiteUrl": "https://jobgether.com/search-offers?keyword=software+engineer&limit=25&locations=anywhere&page=1&sort=date",
+ "docs": "/astroapi/ai/jobs/docs"
+}

@@ -8,6 +8,7 @@ import { jobspy } from './jobspy.ts';
 import { mustakbil, rozee } from './local.ts';
 import { careerops } from './careerops.ts';
 import { fourdayweek, pythonjobs, ycombinator } from './niche.ts';
+import { jobgether, realworkfromanywhere, workablejobs, workew } from './worldwide.ts';
 import { DEFAULT_BOARDS } from './boards.ts';
 import type { Boards, Connector } from './types.ts';
 
@@ -41,6 +42,11 @@ export const CONNECTORS: Connector[] = [
   ycombinator,
   rozee,
   mustakbil,
+  // Remote roles open outside the US: by candidate location, or worldwide only.
+  jobgether,
+  workablejobs,
+  realworkfromanywhere,
+  workew,
   // Works with career-ops (Part C): its inbox, read only, when the integration is on.
   careerops,
 ];

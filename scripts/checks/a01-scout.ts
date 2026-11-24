@@ -67,6 +67,12 @@ const ROUTES: [RegExp, string, string?][] = [
   [/workatastartup\.com\/jobs\/l\/software-engineer$/, 'ycombinator-waas.html'],
   [/rozee\.pk\/job\/jsearch\/q\/software%20engineer$/, 'rozee-search.html'],
   [/mustakbil\.com\/jobs\/pakistan\/computer-software/, 'mustakbil-computer-software.html'],
+  [/jobgether\.com\/astroapi\/ai\/jobs\.json\?.*&page=1$/, 'jobgether-search.json'],
+  [/jobgether\.com\/astroapi\/ai\/jobs\.json\?/, '', '{"jobs":[],"pagination":{"page":2,"limit":25,"hasMore":false}}'],
+  [/jobs\.workable\.com\/api\/v1\/jobs\?(?!.*pageToken=)/, 'workablejobs-search.json'],
+  [/jobs\.workable\.com\/api\/v1\/jobs\?/, '', '{"title":"Workable","totalSize":0,"jobs":[]}'],
+  [/realworkfromanywhere\.com\/rss\.xml$/, 'realworkfromanywhere-rss.xml'],
+  [/workew\.com\/\?feed=job_feed/, 'workew-jobfeed.xml'],
   // robots.txt for the robots test
   [/blocked\.example\.org\/robots\.txt/, '', 'User-agent: *\nDisallow: /private\nAllow: /private/ok\n'],
   [/acme-careers\.example\.org\/careers/, '', '<html><body><iframe src="https://job-boards.greenhouse.io/embed/job_board?for=acmeco"></iframe></body></html>'],
@@ -305,6 +311,79 @@ export default async function scout({ check, section }: Harness) {
     assert.match(mk.url, /^https:\/\/www\.mustakbil\.com\/jobs\/job\/\d+$/);
     assert.ok(mk.postedAt, 'relative time parsed');
     assert.ok(results.simplify.every((j) => j.applyUrl === j.url));
+  });
+  await check('worldwide sources keep the location text the region filter reads', async () => {
+    const { remoteRestriction } = await import('../../server/match/filters.ts');
+    const restriction = (j: RawJob) => remoteRestriction({ location: j.location, descriptionText: j.descriptionText ?? '' });
+    // Jobgether: roles open anywhere, the seniority level and pay carried through.
+    const jg = results.jobgether;
+    assert.equal(jg.length, 5);
+    assert.ok(requested.some((u) => /jobgether\.com\/astroapi\/ai\/jobs\.json\?keyword=software\+engineer&locations=anywhere&sort=date&limit=25&page=1$/.test(u)));
+    const grad = jg.find((j) => /Graduate/.test(j.title))!;
+    assert.equal(grad.company, 'Canonical');
+    assert.equal(grad.location, 'Anywhere');
+    assert.ok(grad.remote && grad.tags?.includes('Entry-level / graduate'));
+    assert.match(grad.descriptionText ?? '', /Entry-level \/ graduate/);
+    assert.equal(restriction(grad), null);
+    const paid = jg.find((j) => j.salaryMin)!;
+    assert.deepEqual([paid.salaryMin, paid.salaryMax, paid.salaryCurrency], [140000, 160000, 'USD']);
+    // Workable board: remote search; one role listed per location is merged into one job.
+    const wk = results.workablejobs;
+    assert.ok(requested.some((u) => /jobs\.workable\.com\/api\/v1\/jobs\?query=software\+engineer&workplace=remote&day_range=30$/.test(u)));
+    assert.equal(wk.length, 3);
+    const lr = wk.find((j) => j.company === 'Liferaft')!;
+    assert.equal(lr.location, 'Quebec, Canada; Halifax, Nova Scotia, Canada');
+    assert.ok(lr.remote && lr.tags?.includes('mode:remote'));
+    assert.deepEqual(restriction(lr), ['Canada']);
+    assert.ok(wk.every((j) => !/TELECOMMUTE/.test(j.location) && (j.descriptionText ?? '').length > 100));
+    // Real Work From Anywhere: "Role at Company" split using the author field.
+    const rw = results.realworkfromanywhere;
+    assert.equal(rw.length, 5);
+    const sb = rw.find((j) => j.company === 'Supabase')!;
+    assert.equal(sb.title, 'Software Engineer - Interfaces Backend');
+    assert.ok(rw.every((j) => j.remote && j.location === 'Remote' && !/ at /.test(j.company) && j.postedAt));
+    // Workew: company and region from the job_listing fields.
+    const ww = results.workew;
+    assert.equal(ww.length, 5);
+    const n8n = ww.find((j) => j.company === 'n8n')!;
+    assert.equal(n8n.location, 'Remote Europe');
+    assert.ok(ww.some((j) => j.location === 'Fully Remote'));
+    assert.ok(ww.every((j) => j.remote && j.company !== 'Workew'));
+  });
+  await check('worldwide sources search by campaign location (unknown Jobgether places skipped)', async () => {
+    const seen: string[] = [];
+    http.setTransport(async (url) => {
+      seen.push(url);
+      const bad = /jobgether\.com.*locations=lisbon/.test(url);
+      const hit = bad ? undefined : ROUTES.find(([re]) => re.test(url));
+      const body = bad ? '{"code":"invalid_parameter","field":"locations"}' : hit ? (hit[1] ? feed(hit[1]) : (hit[2] ?? '')) : 'not found';
+      const status = bad ? 400 : hit ? 200 : 404;
+      return { ok: status === 200, status, url, contentType: 'application/json', text: () => body, json: <T>() => JSON.parse(body) as T };
+    });
+    const logs: string[] = [];
+    const where = ctx({ locations: ['Remote', 'Lisbon, Portugal'], roles: ['frontend developer'], log: (m) => logs.push(m) });
+    const jg = await byId.jobgether.run(where);
+    assert.ok(jg.length > 0);
+    const jgUrls = seen.filter((u) => /jobgether/.test(u));
+    assert.ok(jgUrls.some((u) => /keyword=frontend\+developer&locations=portugal&/.test(u)), jgUrls.join(' | '));
+    assert.equal(jgUrls.filter((u) => /locations=lisbon/.test(u)).length, 1, 'a 400 place is tried once, then dropped');
+    assert.ok(logs.some((m) => /lisbon/.test(m)));
+    assert.ok(!jgUrls.some((u) => /locations=remote/.test(u)), 'remote words are not places');
+    seen.length = 0;
+    const wk = await byId.workablejobs.run(where);
+    assert.ok(wk.length > 0);
+    assert.ok(seen.some((u) => /workable\.com\/api\/v1\/jobs\?query=frontend\+developer&workplace=remote&day_range=30&location=Portugal$/.test(u)), seen.join(' | '));
+    assert.ok(seen.some((u) => /location=Lisbon/.test(u)));
+    // Every Jobgether place unknown: it falls back to roles open anywhere.
+    seen.length = 0;
+    const only = await byId.jobgether.run(ctx({ locations: ['Lisbon'] }));
+    assert.ok(only.length > 0 && seen.some((u) => /locations=anywhere/.test(u)));
+  });
+  http.setTransport(async (url) => {
+    requested.push(url);
+    const hit = ROUTES.find(([re]) => re.test(url));
+    const body = hit ? (hit[1] ? feed(hit[1]) : (hit[2] ?? '')) : 'not found';
+    return { ok: !!hit, status: hit ? 200 : 404, url, contentType: /<html/i.test(body) ? 'text/html' : 'application/json', text: () => body, json: <T>() => JSON.parse(body) as T };
   });
   await check('detail fetches are skipped for postings already stored', async () => {
     const before = requested.filter((u) => /smartrecruiters\.com\/v1\/companies\/ServiceNow\/postings\/\d+/.test(u)).length;

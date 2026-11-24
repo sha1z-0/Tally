@@ -1337,3 +1337,31 @@ and at most 4 requests in flight per host.
   `roles_jump` signal, and funding news in deep-scan text records a `funding`
   signal. Companies with a signal in the last 14 days are polled every cycle and
   their roles get +1 `jobs.priority`.
+
+## 22. Remote roles open outside the US (verified live on 2026-11-24)
+
+Connectors in `server/sources/worldwide.ts`. Each keeps the location text its
+source gives, so the region-lock filter (`server/match/filters.ts`) can judge it.
+
+| Source | Endpoint | Notes |
+|---|---|---|
+| Jobgether | `GET https://jobgether.com/astroapi/ai/jobs.json?keyword=…&locations=…&sort=date&limit=25&page=N` | Public, keyless, documented for automated readers (`/llms.txt`, `/astroapi/ai/jobs/docs`). robots.txt has `Disallow: /*?*` but `Allow: /astroapi/ai/jobs.json?*`, so the alias path is used, not `/api/v1/jobs`. `locations` takes slugs (`anywhere`, a country, a continent, `south-asia`…); a country query also returns roles open anywhere; an unknown slug is a 400 (Bureau drops it and falls back to `anywhere`). No description: `title`, `company`, `location`, `remote`, `contractType`, `experience` (e.g. `Junior (1-2 years)`), `salaryRange` (`"60000-80000 EUR"`, annual), `jobFunctions`, `postedAt`. Max 25 per page, 10 pages. |
+| Workable job board | `GET https://jobs.workable.com/api/v1/jobs?query=…&workplace=remote&day_range=N[&location=Country][&pageToken=…]` | The cross-company search behind jobs.workable.com (not a documented API). robots.txt doesn't disallow `/api/`; the board's terms limit use to looking for and applying to jobs. 20 per page, `nextPageToken` for more. `locations: ["TELECOMMUTE", "City, Region, Country"]`; a remote role is listed once per location, so Bureau merges rows with the same company and title. Full HTML `description`, `requirementsSection`, `benefitsSection`. |
+| Real Work From Anywhere | `GET https://www.realworkfromanywhere.com/rss.xml` | Only roles open to any country. ~136 items (~1.3 MB); `title` = `"Role at Company"`, `author` = company, full HTML description. Category feeds are listed at `/rss-feeds` but are thin. robots.txt allows all but `/go/`. Location is stored as `Remote` so any restriction in the description is still read. |
+| Workew | `GET https://workew.com/?feed=job_feed&posts_per_page=50` | WP Job Manager feed (`/feed/` is the blog). `job_listing:company`, `job_listing:location` (`Fully Remote`, `Remote US`, `Remote Europe`), `job_type`, `job_category`; the description is a short excerpt. robots.txt allows all. |
+
+Checked and not used:
+
+- **Remote.co:** connection reset (no response at all).
+- **DailyRemote, Remote Rocketship, JustRemote, RemoteYeah, Arc.dev:** no feed; HTML listing pages only (`/rss` 404 or HTML).
+- **EuroRemote (euroremotejobs.com):** 202 bot-challenge page.
+- **Torre.ai:** robots.txt disallows `/api/` and `/search/jobs?*`.
+- **Remote First Jobs, startup.jobs, EuropeRemotely:** 403.
+- **VueJobs:** robots.txt disallows `/feed`.
+- **CryptoJobsList** (`api.cryptojobslist.com/jobs.rss`): works, but mostly on-site and senior roles; not added.
+- **Golangprojects** (`/rss.xml`): works (15 items, no dates), mostly senior US roles; not added.
+- **Remote Python** (`/latest/jobs/feed/`): 2 items, weeks old; not added.
+- **NoDesk** (`/remote-jobs/index.xml`): works, but no company or location fields and duplicate items; not added.
+- **ai-jobs.net / aijobs.net:** redirects to foorilla.com (paid API), as in §14.
+- **React/Flutter/TypeScript/Next.js-specific boards** tried (reactjobs, flutterjobs, typescriptjobs, nextjsjobs, fastapijobs): no reachable feed.
+- **Wellfound:** Cloudflare challenge (§18).

@@ -1,0 +1,136 @@
+{
+ "title": "Workable",
+ "totalSize": 725,
+ "nextPageToken": "eyJzZWFyY2hBdCI6IjIwMjYtMTEtMjRUMDQ6NTk6NTkuOTk5WiIsIm9mZnNldCI6WzQ2LjIxNDc0LDAsMTc5NTE2OTQyNTg4MiwiMGVlYjYxYjgtMTMyZi00YTVjLWJjY2QtODVhNTM5ZWVmOTQwIl19",
+ "jobs": [
+  {
+   "department": "Technology and Operations",
+   "id": "a3c50a4d-d863-4968-af0b-0e39772ca996",
+   "title": "Software Engineer - React / Typescript (4065)",
+   "state": "published",
+   "description": "<h3><strong>About GBG</strong></h3><p><strong>Enabling safe and rewarding digital lives for genuine people, everywhere</strong></p><p>We make it our mission to ensure more genuine people have digital access to opportunities, and businesses have access to more genuine people. Our technology draws on diverse and reliable data to create a single point of truth for identity and address verification.</p><p>With over 30 years of experience behind us our team and technology are focused on enabling safe and rewarding digital lives for everyone. Regardless of age, location or background, genuine people everywhere should be able to digitally prove who they are and where they live.</p><p></p><h3>About the team &amp; role</h3><p><strong>GBG Go Core Platform</strong></p>",
+   "socialSharingDescription": "About GBGEnabling safe and rewarding digital lives for genuine people, everywhereWe make it our mission to ensure more genuine people have digital access to opportunities, and businesses have access to more genuine people. Our technology draws on diver...",
+   "employmentType": "Full-time",
+   "benefitsSection": "",
+   "requirementsSection": "",
+   "url": "https://jobs.workable.com/view/mdW6WAp6bKJDf1mAZSLD29/remote-software-engineer---react-%2F-typescript-(4065)-in-mexico-city-at-gbg",
+   "language": "en",
+   "locations": [
+    "TELECOMMUTE",
+    "Mexico City, Mexico City, Mexico"
+   ],
+   "location": {
+    "city": "Mexico City",
+    "subregion": "Mexico City",
+    "countryName": "Mexico"
+   },
+   "created": "2026-11-17T15:48:14.517Z",
+   "updated": "2026-11-17T15:48:14.517Z",
+   "company": {
+    "id": "63e82352-cb33-491b-8917-f0628a55fb17",
+    "title": "GBG",
+    "website": "https://www.gbgplc.com/en/",
+    "url": "https://jobs.workable.com/company/dkxopb1mEHrWnhij5aFmxr/jobs-at-gbg"
+   },
+   "isFeatured": false,
+   "workplace": "remote"
+  },
+  {
+   "department": "Tech",
+   "id": "3c5e15d5-efb7-4ca9-ba70-152141260de1",
+   "title": "Software Engineer, AI Integrations - Remote",
+   "state": "published",
+   "description": "<p><strong>About Us</strong></p><p>At Zyte, we eat data for breakfast and you can eat your breakfast anywhere and work for Zyte. Founded in 2010, we are a globally distributed team of over 250 Zytans working from over 28 countries who are on a mission to enable our customers to extract the data they need to continue to innovate and grow their businesses. We believe that all businesses deserve a smooth pathway to data.</p><p>For more than a decade, Zyte has led the way in building powerful, easy-to-use tools to collect, format, and deliver web data, quickly, dependably, and at scale. And today, the data we extract helps thousands of organizations make smarter business decisions, secure competitive advantage, and drive sustainable growth. Today, over 3,000 companies and 1 million developers rely on our tools and services to get the data they need from the web.</p>",
+   "socialSharingDescription": "About UsAt Zyte, we eat data for breakfast and you can eat your breakfast anywhere and work for Zyte. Founded in 2010, we are a globally distributed team of over 250 Zytans working from over 28 countries who are on a mission to enable our customers to ...",
+   "employmentType": "Full-time",
+   "benefitsSection": "<p>As a new Zytan, you will:<br /></p><p>Become part of a self-motivated, progressive, multi-cultural team.</p><p>Have the freedom and flexibility to work from where you do your best work.</p><p>Work with cutting-edge open source technologies and tools.</p><p>35 days paid holidays</p>",
+   "requirementsSection": "<ul><li>Strong Python skills and solid TypeScript/Node.js. You’ll publish packages in both ecosystems.</li><li>Experience building SDKs, client libraries, CLIs, plugins or third-party integrations used by outside developers.</li><li>Hands-on use of coding agents and AI tooling (e.g. Claude Code, Cursor, Codex), and familiarity with the Model Context Protocol (MCP) or similar tool-calling interfaces.</li><li>Experience publishing and maintaining packages (PyPI, npm), including versioning, CI/CD, ",
+   "url": "https://jobs.workable.com/view/8smJt2MT1q9BAFLujpUqY2/software-engineer%2C-ai-integrations---remote-in-warsaw-at-zyte",
+   "language": "en",
+   "locations": [
+    "TELECOMMUTE",
+    "Warsaw, Masovian Voivodeship, Poland"
+   ],
+   "location": {
+    "city": "Warsaw",
+    "subregion": "Masovian Voivodeship",
+    "countryName": "Poland"
+   },
+   "created": "2026-11-09T12:02:03.637Z",
+   "updated": "2026-11-09T12:02:03.637Z",
+   "company": {
+    "id": "56001e36-3ba5-493c-b67f-c7d9f207016f",
+    "title": "Zyte",
+    "website": "https://zyte.com/",
+    "url": "https://jobs.workable.com/company/bBWFAU2Gxx8bPKvVy9LYHD/jobs-at-zyte"
+   },
+   "isFeatured": false,
+   "workplace": "remote"
+  },
+  {
+   "department": "Engineering",
+   "id": "df560144-196f-4bb8-9f59-b82a5009f7b7",
+   "title": "Senior Software Engineer",
+   "state": "published",
+   "description": "<p><strong>About Liferaft</strong></p><p>Liferaft builds software that helps organizations find, understand, and act on potential risks from publicly available information. Our clients include corporate security teams around the world, including some of the world’s leading organizations. We’re a remote-first company committed to building a high-performing, values-driven team that operates with clarity, discipline, accountability, and care.</p><p>Liferaft was recently acquired by global security company Securitas, expanding our ability to deliver intelligence-led security at scale. Together, our technology and security solutions help these organizations protect their people, assets, and operations, making a meaningful impact in the world we live in.<br /></p><p><strong>About the Role</strong></p>",
+   "socialSharingDescription": "About LiferaftLiferaft builds software that helps organizations find, understand, and act on potential risks from publicly available information. Our clients include corporate security teams around the world, including some of the world’s leading organ...",
+   "employmentType": "Full-time",
+   "benefitsSection": "<p><strong>Why Liferaft?</strong></p>",
+   "requirementsSection": "<p><strong>What You Need to Get the Job Done</strong></p>",
+   "url": "https://jobs.workable.com/view/tzxZCfkAFZ4YVCdm8PoGka/remote-senior-software-engineer-in-quebec-at-liferaft",
+   "language": "en",
+   "locations": [
+    "TELECOMMUTE",
+    "Quebec, Canada"
+   ],
+   "location": {
+    "city": "",
+    "subregion": "Quebec",
+    "countryName": "Canada"
+   },
+   "created": "2026-11-23T20:35:29.798Z",
+   "updated": "2026-11-23T20:35:29.798Z",
+   "company": {
+    "id": "76581030-6b61-4a05-a4aa-d9ad3a9aa14c",
+    "title": "Liferaft",
+    "website": "https://www.liferaftinc.com/",
+    "url": "https://jobs.workable.com/company/fBAdSLnH1itGAzustfrZao/jobs-at-liferaft"
+   },
+   "isFeatured": false,
+   "workplace": "remote"
+  },
+  {
+   "department": "Engineering",
+   "id": "c7f8eccb-5bc6-4165-8c45-909e363ac3e4",
+   "title": "Senior Software Engineer",
+   "state": "published",
+   "description": "<p><strong>About Liferaft</strong></p><p>Liferaft builds software that helps organizations find, understand, and act on potential risks from publicly available information. Our clients include corporate security teams around the world, including some of the world’s leading organizations. We’re a remote-first company committed to building a high-performing, values-driven team that operates with clarity, discipline, accountability, and care.</p><p>Liferaft was recently acquired by global security company Securitas, expanding our ability to deliver intelligence-led security at scale. Together, our technology and security solutions help these organizations protect their people, assets, and operations, making a meaningful impact in the world we live in.<br /></p><p><strong>About the Role</strong></p>",
+   "socialSharingDescription": "About LiferaftLiferaft builds software that helps organizations find, understand, and act on potential risks from publicly available information. Our clients include corporate security teams around the world, including some of the world’s leading organ...",
+   "employmentType": "Full-time",
+   "benefitsSection": "<p><strong>Why Liferaft?</strong></p>",
+   "requirementsSection": "<p><strong>What You Need to Get the Job Done</strong></p>",
+   "url": "https://jobs.workable.com/view/qGdJsfJTNdLizAk5Pd7wxo/remote-senior-software-engineer-in-halifax-at-liferaft",
+   "language": "en",
+   "locations": [
+    "TELECOMMUTE",
+    "Halifax, Nova Scotia, Canada"
+   ],
+   "location": {
+    "city": "Halifax",
+    "subregion": "Nova Scotia",
+    "countryName": "Canada"
+   },
+   "created": "2026-11-23T20:35:29.021Z",
+   "updated": "2026-11-23T20:35:29.021Z",
+   "company": {
+    "id": "76581030-6b61-4a05-a4aa-d9ad3a9aa14c",
+    "title": "Liferaft",
+    "website": "https://www.liferaftinc.com/",
+    "url": "https://jobs.workable.com/company/fBAdSLnH1itGAzustfrZao/jobs-at-liferaft"
+   },
+   "isFeatured": false,
+   "workplace": "remote"
+  }
+ ],
+ "autoAppliedFilters": {}
+}
