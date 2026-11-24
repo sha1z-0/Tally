@@ -282,7 +282,7 @@ export function startDraft(jobId: string): { state: DraftState; message: string 
     // No report yet: apply mode reads the job's report (modes/apply.md, Step 2), so review it first.
     if (!reviewRunJobs().includes(jobId)) {
       if (runStatus().running) throw new AppError(409, 'RUNNING', 'A career-ops review run is going. Draft the answers when it is done.');
-      const r = startReviews([jobId]);
+      const r = startReviews([jobId], { only: true });
       if (!r.started) throw new AppError(429, 'DAILY_LIMIT', r.message);
     }
     save(jobId, { state: 'queued', started_at: now(), finished_at: null, exit_code: null, needs_kind: null, needs_line: null });

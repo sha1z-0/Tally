@@ -13,7 +13,7 @@ import type { Harness } from '../lib/harness.ts';
  */
 export default async function c2CareerOpsApply({ check, section }: Harness) {
   const { ROOT, DATA_DIR } = await import('../../server/config.ts');
-  const { run, get, all, now } = await import('../../server/db.ts');
+  const { run, get, all, now, getSetting, setSetting } = await import('../../server/db.ts');
   const { AppError } = await import('../../server/errors.ts');
   const F = await import('../../server/careerops/files.ts');
   const CO = await import('../../server/careerops/index.ts');
@@ -28,6 +28,8 @@ export default async function c2CareerOpsApply({ check, section }: Harness) {
   const runOutput = fs.readFileSync(path.join(folder, 'apply-run-output.txt'), 'utf8');
   const report3 = path.join(folder, 'reports', '003-wren-atlas-2026-11-22.md');
   const tracker = path.join(folder, 'data', 'applications.md');
+  // Other modules' career-ops checks spend from the same day's count in a full run: this module starts from zero.
+  setSetting('careerops.run', { ...getSetting<Record<string, unknown>>('careerops.run', {}), perDay: {} });
   const on = () => CO.saveCareerOpsSettings({ enabled: true, folder, dataFolder: '', cli: 'claude', dailyReviews: 20 });
   const off = () => CO.saveCareerOpsSettings({ enabled: false, folder: '', dataFolder: '' });
 
@@ -215,10 +217,17 @@ export default async function c2CareerOpsApply({ check, section }: Harness) {
   });
 
   await check('with no report yet, its review starts first; a review that writes none fails the draft plainly', () => {
+    // Another by-hand job also waits for a review: one job's button must review that job only.
+    const waiting = readyJob(`https://apply.workable.com/fernhollow/j/${crypto.randomBytes(5).toString('hex').toUpperCase()}/`, 'Fernhollow Studio', 'Frontend Developer');
     const nr = readyJob(`https://apply.workable.com/harrowmede/j/${crypto.randomBytes(5).toString('hex').toUpperCase()}/`, 'Harrowmede Health', 'Web Developer');
+    const used = CO.usedToday();
     const r = A.startDraft(nr.id);
     assert.equal(r.state, 'queued');
     assert.equal(reviewCalls.length, 1, 'the existing review run was started for it');
+    assert.equal(CO.usedToday(), used + 1, 'one review counted, not every waiting job');
+    const inbox = fs.readFileSync(path.join(folder, F.LANE_INBOX), 'utf8');
+    assert.ok(inbox.includes('harrowmede') && !inbox.includes('fernhollow'), 'only this job went to career-ops');
+    void waiting;
     assert.match(reviewCalls[0].input, /evaluation-only mode/);
     const drafts = draftCalls.length;
     reviewCalls[0].onExit(0, 'done');

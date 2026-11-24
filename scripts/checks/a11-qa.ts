@@ -556,6 +556,7 @@ export default async function a11({ check, section, pending, sharedBrowser }: Ha
       path.join('server', 'campaign', 'awake.ts'), // keep-awake helper; a no-op unless platform === 'win32'
       path.join('server', 'scout', 'jobspy.ts'), // venv layout: Scriptspython.exe on Windows, bin/python elsewhere
       path.join('server', 'careerops', 'index.ts'), // finding the owner's CLI: `where` on Windows, `which` elsewhere; .cmd shims need a shell
+      path.join('server', 'careerops', 'apply.ts'), // opening a visible terminal: cmd's start on Windows, Terminal on macOS, a copyable command elsewhere
     ]);
     const offenders: string[] = [];
     const walk = (dir: string) => {

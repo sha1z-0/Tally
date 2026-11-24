@@ -187,12 +187,14 @@ export const reviewRunJobs = (): string[] => {
 };
 
 /** What a run would do, and what it costs, before anything starts. */
-export function reviewPlan(extraJobIds: string[] = []) {
+/** `only`: review just the given jobs, not every by-hand job still waiting (one job's button must not spend the day's runs). */
+export function reviewPlan(extraJobIds: string[] = [], opts: { only?: boolean } = {}) {
   const s = careerOpsSettings();
   const m = memo();
   const used = m.perDay[today()] ?? 0;
   const left = Math.max(0, s.dailyReviews - used);
-  const candidates = reviewCandidates(extraJobIds);
+  const all = reviewCandidates(extraJobIds);
+  const candidates = opts.only ? all.filter((c) => extraJobIds.includes(c.jobId)) : all;
   const take = candidates.slice(0, left);
   return {
     jobs: take,
@@ -229,10 +231,10 @@ let spawner: Spawner = realSpawner;
 export const setSpawner = (s: Spawner | null) => void (spawner = s ?? realSpawner);
 
 /** Write the lane inbox and start the owner's tool on it. The owner presses the button; nothing starts on its own. */
-export function startReviews(extraJobIds: string[] = []): { started: boolean; jobs: number; inbox: string; message: string } {
+export function startReviews(extraJobIds: string[] = [], opts: { only?: boolean } = {}): { started: boolean; jobs: number; inbox: string; message: string } {
   const s = requireOn();
   if (!/^[\w.-]+$/.test(s.cli)) throw new AppError(400, 'BAD_CLI', 'The command name may only hold letters, digits, dots and dashes.');
-  const plan = reviewPlan(extraJobIds);
+  const plan = reviewPlan(extraJobIds, opts);
   if (plan.running) throw new AppError(409, 'RUNNING', 'A review run is already going.');
   if (!plan.jobs.length) {
     return { started: false, jobs: 0, inbox: '', message: plan.waiting ? `Today's limit of ${plan.dailyLimit} reviews is used.` : 'Nothing to review: every by-hand job has its review.' };
