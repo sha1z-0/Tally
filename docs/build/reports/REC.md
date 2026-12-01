@@ -39,7 +39,7 @@ hashes for every match, research and evidence request:
   don't change.
 - **Today's date.** The e2e feeds are shifted to "now", and research asks for
   news "2026-05 onward". `scripts/e2e/clock.ts` pins `Date` at
-  `BUREAU_E2E_NOW` (default 2026-11-02T09:00Z), then lets it run at real
+  `TALLY_E2E_NOW` (default 2026-11-02T09:00Z), then lets it run at real
   speed. The e2e installs it first. `spawnTs` passes it to every child
   (worker, server) with the same offset.
 - **The bandit's `Math.random`.** The length band and strategy pick change

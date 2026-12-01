@@ -1,7 +1,7 @@
 # A08: Campaign autopilot, pipeline, digest and notifications
 
 **You own:** `server/campaign/**`, `server/notify/**`. You replace `server/services/hunt.ts`; the `/api/hunt` routes become `/api/campaigns` (keep `/api/hunt` as a compatibility shim that maps to the active campaign).
-**Mission:** the owner switches a campaign on, and Bureau runs unattended until the end date: scouting, matching, writing and applying at a human pace within every limit, surviving restarts, never double-applying, and reporting every day.
+**Mission:** the owner switches a campaign on, and Tally runs unattended until the end date: scouting, matching, writing and applying at a human pace within every limit, surviving restarts, never double-applying, and reporting every day.
 
 ## Build
 1. **Campaigns (`campaign/campaigns.ts`):** CRUD on `campaigns` with a `CampaignConfig` (see the contracts). Multiple campaigns may exist and one or more can be active, with a global daily cap shared across them. Status changes emit `campaign.status`. At `ends_at` it auto-ends with a final digest. **Dry-run days:** the first N days run in rehearse mode (fill and verify, never submit), then switch to live automatically, and the digest says so.

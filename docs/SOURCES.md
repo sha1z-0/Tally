@@ -1221,8 +1221,8 @@ Endpoints:
 # v2 additions (A01, verified live on 2026-11-02)
 
 Every endpoint below was read with plain `GET`s (Workday: its public search `POST`)
-from this machine on 2026-11-02, with Bureau's honest User-Agent
-(`… Bureau/1.0`), no keys, no logins. A trimmed copy of each response is in
+from this machine on 2026-11-02, with Tally's honest User-Agent
+(`… Tally/1.0`), no keys, no logins. A trimmed copy of each response is in
 `fixtures/feeds/<connector>-*.json|xml|html`, and `npm run selfcheck -- a01`
 parses every one of them offline.
 
@@ -1241,7 +1241,7 @@ parses every one of them offline.
 | 17i | JazzHR | `GET https://app.jazz.co/feeds/export/jobs/{c}` (XML) | none | whole board; the creation time is embedded in the id `job_YYYYMMDDhhmmss_…` | yes | `evertz` |
 | 17j | Rippling | `GET https://api.rippling.com/platform/api/ats/v1/board/{slug}/jobs`, then `…/jobs/{uuid}` | none | whole list | no → detail (budgeted) | `rippling` |
 | 17k | Pinpoint | `GET https://{c}.pinpointhq.com/postings.json` | none | whole board; no publish date | yes (sections) | `wolve` |
-| 17l | Comeet | careers page `https://www.comeet.com/jobs/{company}/{uid}` | the positions API needs a per-company token embedded in the page | — | — | **detection only.** Bureau doesn't lift tokens out of pages, so these boards are recorded with `status = unsupported` |
+| 17l | Comeet | careers page `https://www.comeet.com/jobs/{company}/{uid}` | the positions API needs a per-company token embedded in the page | — | — | **detection only.** Tally doesn't lift tokens out of pages, so these boards are recorded with `status = unsupported` |
 | 17m | iCIMS | `https://careers-{c}.icims.com/jobs/search` | — | — | — | **not usable**: answers 405 with a "Human Verification" page. Detection only |
 | 17n | Taleo, SuccessFactors, Oracle Cloud HCM, Jobvite, Eightfold | various | — | — | — | detection only (registry `unsupported`), so apply URLs still resolve to the employer's own system |
 
@@ -1277,7 +1277,7 @@ salary strings) are annualised ×2080, monthly ×12.
 | 4dayweek.io | `GET https://4dayweek.io/api/v1?page=N` | robots.txt allows `/api/v1`. 25 per page, ~29k total, newest first; `posted` in epoch seconds; Markdown descriptions. They ask for a link back. |
 | Python.org jobs | `GET https://www.python.org/jobs/feed/rss/` | 20 items; the title is `"Role, Company"`; the description starts with the location line. |
 | Y Combinator (HN job stories) | `GET https://hacker-news.firebaseio.com/v0/jobstories.json`, then `/v0/item/{id}.json` | Official API. Titles look like `"Wasmer (YC S19) Is Hiring OS/Hypervisor Experts in Europe"`; URLs often point at the company's ATS (fed to discovery). |
-| Y Combinator (Work at a Startup) | `GET https://www.workatastartup.com/jobs/l/{role}` | robots.txt allows everything. The public page embeds ~30 jobs as JSON in `data-page`. Applying there needs a YC account, so Bureau keeps the listing but prefers the company's own ATS when discovery finds it. |
+| Y Combinator (Work at a Startup) | `GET https://www.workatastartup.com/jobs/l/{role}` | robots.txt allows everything. The public page embeds ~30 jobs as JSON in `data-page`. Applying there needs a YC account, so Tally keeps the listing but prefers the company's own ATS when discovery finds it. |
 | Wellfound | `https://wellfound.com/jobs` | **not used**: Cloudflare Turnstile challenge. |
 | landing.jobs | `/api/v1/jobs` | **not used**: robots.txt has `Disallow: /api/`. |
 
@@ -1287,13 +1287,13 @@ salary strings) are annualised ×2080, monthly ×12.
 |---|---|---|
 | Rozee.pk | `GET https://www.rozee.pk/job/jsearch/q/{term}[/fpn/20]`. The page embeds the results as JSON (`var apResp = {…}`): `jid`, `title`, `company_name`, `city`, `created_at`, `applyBy`, `description_raw`, `permaLink`. Job URL: `https://www.rozee.pk/{permaLink}` | **works**. robots.txt allows `/job/jsearch`. Salaries are hidden from public results. Many listings are re-crawled from BeBee (`whereFrom`), tagged `via:BeBee`. |
 | Mustakbil | `GET https://www.mustakbil.com/jobs/pakistan/{computer-software,information-technology,web-e-commerce}`: server-rendered cards (`jc-title__link`, `jc-byline__name`, `jc-byline__place`, `jc-fact--time` "37 mins ago", `jc-desc`) | **works**. robots.txt has `Allow: /` for `*`. |
-| GulfTalent | search pages | **not used**: robots.txt allows it, but search answers 403 with a Cloudflare "Just a moment…" challenge, and Bureau never solves challenges. |
+| GulfTalent | search pages | **not used**: robots.txt allows it, but search answers 403 with a Cloudflare "Just a moment…" challenge, and Tally never solves challenges. |
 | NaukriGulf | — | **not used**: connections were refused or timed out from this network (robots.txt unreachable, so treated as disallowed). |
-| Bayt | through the JobSpy sidecar (`bayt` site) | robots.txt disallows `/en/jobs/?` search paths for generic crawlers, so Bureau doesn't scrape it directly. |
+| Bayt | through the JobSpy sidecar (`bayt` site) | robots.txt disallows `/en/jobs/?` search paths for generic crawlers, so Tally doesn't scrape it directly. |
 
 All HTML scraping goes through `server/sources/http.ts` with `robots: true`:
 robots.txt is fetched once per origin (12 h cache), the longest matching rule
-wins (allow wins ties), a `Bureau` group beats `*`, `Crawl-delay` is honoured,
+wins (allow wins ties), a `Tally` group beats `*`, `Crawl-delay` is honoured,
 an unreachable or 5xx robots.txt means "don't fetch", and pages are spaced at
 least 1.5 s apart per host with at most 2 in flight. APIs get a 250 ms spacing
 and at most 4 requests in flight per host.
@@ -1309,11 +1309,11 @@ and at most 4 requests in flight per host.
   board exposes it, which becomes `applyUrl`), `date_posted`, `min/max_amount` with
   `interval` (annualised), `emails`, and `company_url_direct` (→ `companyDomain`).
 - Limits: LinkedIn rate-limits guest search early, and each site tops out near
-  1,000 results per search. Bureau asks for at most 40 per site per term, spaces
+  1,000 results per search. Tally asks for at most 40 per site per term, spaces
   sites 3 s apart, and rotates 4 (roles × locations) combinations per run through
   a persisted cursor. Proxies are optional (the `scout.jobspy.proxies` setting).
 - Missing Python or venv → the connector reports `unavailable` and the rest of the
-  scan continues (tested in selfcheck with `BUREAU_JOBSPY_PYTHON=none`).
+  scan continues (tested in selfcheck with `TALLY_JOBSPY_PYTHON=none`).
 
 ## 21. Company registry and ATS detection
 
@@ -1345,8 +1345,8 @@ source gives, so the region-lock filter (`server/match/filters.ts`) can judge it
 
 | Source | Endpoint | Notes |
 |---|---|---|
-| Jobgether | `GET https://jobgether.com/astroapi/ai/jobs.json?keyword=…&locations=…&sort=date&limit=25&page=N` | Public, keyless, documented for automated readers (`/llms.txt`, `/astroapi/ai/jobs/docs`). robots.txt has `Disallow: /*?*` but `Allow: /astroapi/ai/jobs.json?*`, so the alias path is used, not `/api/v1/jobs`. `locations` takes slugs (`anywhere`, a country, a continent, `south-asia`…); a country query also returns roles open anywhere; an unknown slug is a 400 (Bureau drops it and falls back to `anywhere`). No description: `title`, `company`, `location`, `remote`, `contractType`, `experience` (e.g. `Junior (1-2 years)`), `salaryRange` (`"60000-80000 EUR"`, annual), `jobFunctions`, `postedAt`. Max 25 per page, 10 pages. |
-| Workable job board | `GET https://jobs.workable.com/api/v1/jobs?query=…&workplace=remote&day_range=N[&location=Country][&pageToken=…]` | The cross-company search behind jobs.workable.com (not a documented API). robots.txt doesn't disallow `/api/`; the board's terms limit use to looking for and applying to jobs. 20 per page, `nextPageToken` for more. `locations: ["TELECOMMUTE", "City, Region, Country"]`; a remote role is listed once per location, so Bureau merges rows with the same company and title. Full HTML `description`, `requirementsSection`, `benefitsSection`. |
+| Jobgether | `GET https://jobgether.com/astroapi/ai/jobs.json?keyword=…&locations=…&sort=date&limit=25&page=N` | Public, keyless, documented for automated readers (`/llms.txt`, `/astroapi/ai/jobs/docs`). robots.txt has `Disallow: /*?*` but `Allow: /astroapi/ai/jobs.json?*`, so the alias path is used, not `/api/v1/jobs`. `locations` takes slugs (`anywhere`, a country, a continent, `south-asia`…); a country query also returns roles open anywhere; an unknown slug is a 400 (Tally drops it and falls back to `anywhere`). No description: `title`, `company`, `location`, `remote`, `contractType`, `experience` (e.g. `Junior (1-2 years)`), `salaryRange` (`"60000-80000 EUR"`, annual), `jobFunctions`, `postedAt`. Max 25 per page, 10 pages. |
+| Workable job board | `GET https://jobs.workable.com/api/v1/jobs?query=…&workplace=remote&day_range=N[&location=Country][&pageToken=…]` | The cross-company search behind jobs.workable.com (not a documented API). robots.txt doesn't disallow `/api/`; the board's terms limit use to looking for and applying to jobs. 20 per page, `nextPageToken` for more. `locations: ["TELECOMMUTE", "City, Region, Country"]`; a remote role is listed once per location, so Tally merges rows with the same company and title. Full HTML `description`, `requirementsSection`, `benefitsSection`. |
 | Real Work From Anywhere | `GET https://www.realworkfromanywhere.com/rss.xml` | Only roles open to any country. ~136 items (~1.3 MB); `title` = `"Role at Company"`, `author` = company, full HTML description. Category feeds are listed at `/rss-feeds` but are thin. robots.txt allows all but `/go/`. Location is stored as `Remote` so any restriction in the description is still read. |
 | Workew | `GET https://workew.com/?feed=job_feed&posts_per_page=50` | WP Job Manager feed (`/feed/` is the blog). `job_listing:company`, `job_listing:location` (`Fully Remote`, `Remote US`, `Remote Europe`), `job_type`, `job_category`; the description is a short excerpt. robots.txt allows all. |
 

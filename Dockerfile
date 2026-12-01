@@ -1,13 +1,13 @@
 # syntax=docker/dockerfile:1.7
 #
-# Bureau on Linux, headless: Node + Debian Chromium + the Python JobSpy sidecar.
+# Tally on Linux, headless: Node + Debian Chromium + the Python JobSpy sidecar.
 #
-#   docker build -t bureau .
-#   docker run --rm --shm-size=1g bureau npm run e2e        # the full offline suite
+#   docker build -t tally .
+#   docker run --rm --shm-size=1g tally npm run e2e        # the full offline suite
 #   docker compose up -d                                     # the VPS deploy (docs/DEPLOY.md)
 #
 # Everything Windows-specific (Start with Windows, DPAPI) is inactive on Linux;
-# the vault master key comes from BUREAU_MASTER_KEY instead.
+# the vault master key comes from TALLY_MASTER_KEY instead.
 
 FROM node:24-bookworm-slim
 
@@ -25,12 +25,12 @@ RUN apt-get update \
       ca-certificates tini \
  && rm -rf /var/lib/apt/lists/* \
  # playwright-core's "chrome" channel looks for /opt/google/chrome/chrome on Linux;
- # point it at Debian's Chromium so launchBrowser() works unchanged. BUREAU_CHROME_PATH
+ # point it at Debian's Chromium so launchBrowser() works unchanged. TALLY_CHROME_PATH
  # names the same binary for code that takes an explicit path.
  && mkdir -p /opt/google/chrome \
  && ln -s /usr/bin/chromium /opt/google/chrome/chrome
 
-ENV BUREAU_CHROME_PATH=/usr/bin/chromium
+ENV TALLY_CHROME_PATH=/usr/bin/chromium
 
 WORKDIR /app
 
@@ -41,7 +41,7 @@ RUN npm ci --include=dev --no-audit
 
 COPY . .
 
-# The web UI, then the optional JobSpy sidecar venv (Bureau degrades gracefully without it).
+# The web UI, then the optional JobSpy sidecar venv (Tally degrades gracefully without it).
 RUN npm run build \
  && if [ -x scripts/setup-sidecar.sh ]; then scripts/setup-sidecar.sh; \
     elif [ -f sidecars/jobspy/requirements.txt ]; then \
@@ -49,19 +49,19 @@ RUN npm run build \
     fi
 
 # Run as an unprivileged user; data lives on a volume.
-RUN groupadd --system bureau && useradd --system --gid bureau --home-dir /app --shell /usr/sbin/nologin bureau \
- && mkdir -p /data && chown -R bureau:bureau /data /app
-USER bureau
+RUN groupadd --system tally && useradd --system --gid tally --home-dir /app --shell /usr/sbin/nologin tally \
+ && mkdir -p /data && chown -R tally:tally /data /app
+USER tally
 
-ENV BUREAU_DATA_DIR=/data \
-    BUREAU_HOST=127.0.0.1 \
-    BUREAU_PORT=4317 \
-    BUREAU_LOG=warn
+ENV TALLY_DATA_DIR=/data \
+    TALLY_HOST=127.0.0.1 \
+    TALLY_PORT=4317 \
+    TALLY_LOG=warn
 VOLUME ["/data"]
 EXPOSE 4317
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \
-  CMD node -e "fetch('http://127.0.0.1:'+(process.env.BUREAU_PORT||4317)+'/api/health').then(r=>process.exit(r.status<500?0:1),()=>process.exit(1))"
+  CMD node -e "fetch('http://127.0.0.1:'+(process.env.TALLY_PORT||4317)+'/api/health').then(r=>process.exit(r.status<500?0:1),()=>process.exit(1))"
 
 ENTRYPOINT ["/usr/bin/tini", "--"]
 CMD ["node", "--import", "tsx", "server/index.ts"]

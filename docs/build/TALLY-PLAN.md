@@ -13,7 +13,7 @@ A build plan for the implementer (Claude Opus 5.5). Written 21 November 2026. Re
    ```
 
    Work only in `../JobHunt-tally`. The main folder may be running the owner's live app.
-4. Run the app on sample data, never on the owner's `data/` folder. `scripts/ui-smoke.ts` shows the environment that does this: `BUREAU_DATA_DIR` set to a scratch folder, `BUREAU_REPLAY=1` (recorded Claude answers, no API calls), `BUREAU_JOBSPY_PYTHON=none`, `BUREAU_EMBED=hash`, a random `BUREAU_MASTER_KEY`, and a different `BUREAU_PORT` from the owner's 4317. For interface work use `npm run dev:server` and `npm run dev:web` with those variables set.
+4. Run the app on sample data, never on the owner's `data/` folder. `scripts/ui-smoke.ts` shows the environment that does this: `TALLY_DATA_DIR` set to a scratch folder, `TALLY_REPLAY=1` (recorded Claude answers, no API calls), `TALLY_JOBSPY_PYTHON=none`, `TALLY_EMBED=hash`, a random `TALLY_MASTER_KEY`, and a different `TALLY_PORT` from the owner's 4317. For interface work use `npm run dev:server` and `npm run dev:web` with those variables set.
 5. The made-up candidate and companies for screens are in `fixtures/profile/` and in the mock HTML files. Use them for every picture.
 6. Begin with Phase 0 in section 6: the remaining pictures. Then stop and show the owner.
 
@@ -51,12 +51,12 @@ Only the Today screen is approved. See the gate in Phase 0.
 
 1. **Never fabricate.** Renders and seed data use made-up people and companies (see `fixtures/`). Never the owner's real data, never invented testimonials or user counts.
 2. **In Part A, do not touch the back end's behaviour** except the small read-only additions this plan names: no changes to matching, writing, form filling or sending. Parts B and C do change the back end, only as their sections describe, and every change there needs selfchecks.
-3. **Work in a separate git worktree and branch** (`redesign-tally`, from `v2`; see section 0). The owner's running app serves `dist/web` from the main folder; building there replaces the live interface with unreviewed work. Use `BUREAU_DATA_DIR` pointed at a scratch folder and the fixtures for your dev server, never the owner's `data/`.
+3. **Work in a separate git worktree and branch** (`redesign-tally`, from `v2`; see section 0). The owner's running app serves `dist/web` from the main folder; building there replaces the live interface with unreviewed work. Use `TALLY_DATA_DIR` pointed at a scratch folder and the fixtures for your dev server, never the owner's `data/`.
 4. **Start from a clean tree.** Everything up to this plan is committed on `v2`. If `git status` shows changes you did not make, stop and ask the owner; they may be editing.
 5. **Do not run or start campaigns, and do not kill the owner's running server.** Earlier sessions were refused both by the permission system. Use your own dev server on its own port.
 6. **Disk is tight** (about 4 GB free). No Docker image builds. One `node_modules`.
 7. **No CAPTCHA solving, no logged-in LinkedIn or Indeed automation, secrets only in the vault and never printed.** These are product rules; the interface must never offer them.
-8. **The name is not final.** Keep the product name in one constant (`web/src/brand.ts`: `APP_NAME = 'Tally'`) and use it everywhere. Do not rename the npm package, the repository, `Bureau.cmd`, environment variables (`BUREAU_*`) or the database file. See section 9.
+8. **The name is Tally (formerly Bureau).** Keep the product name in one constant (`web/src/brand.ts`: `APP_NAME = 'Tally'`) and use it everywhere. When this plan was written the npm package, repository, launcher, environment variables and database file still carried the old name; they have since been renamed too (`Tally.cmd`, `TALLY_*`, `data/tally.db`), with the old names still read so existing installs keep working. See section 9.
 9. Commit in small steps. End commit messages with the attribution line the session's instructions give you.
 
 ## 3. The design system

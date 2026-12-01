@@ -90,6 +90,6 @@ notify(kind:'alert'|'digest'|'info', payload): Promise<void>
 `profile_sync`, `research`, `match` (Haiku), `evidence`, `write_cv`, `write_letter`, `critic`, `humanize`, `audit` (keep), `form_map`, `agent_step`, `recipe_compile`, `inbox_classify` (Haiku), `learning_plan`, `gap_report`, `answer_q`. The writing tasks default to Opus 5.5; classification and scoring default to Haiku 5.5. Keep the cost meter and budget cap authoritative.
 
 ## 6. Fixtures skeleton
-`fixtures/README.md` describes the layout. A11 fills it: `fixtures/ats/<ats>/*.html` (local copies of forms), `fixtures/feeds/<source>.json`, `fixtures/claude/<task>/*.json` (recorded responses keyed by input hash), `fixtures/mail/*.eml`. Add a `BUREAU_REPLAY=1` mode to `ai/claude.ts` that serves recorded responses, so tests make no API calls.
+`fixtures/README.md` describes the layout. A11 fills it: `fixtures/ats/<ats>/*.html` (local copies of forms), `fixtures/feeds/<source>.json`, `fixtures/claude/<task>/*.json` (recorded responses keyed by input hash), `fixtures/mail/*.eml`. Add a `TALLY_REPLAY=1` mode to `ai/claude.ts` that serves recorded responses, so tests make no API calls.
 
 Commit when typecheck and selfcheck pass. Then launch the agents (see `00-MASTER.md`).

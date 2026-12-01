@@ -1,6 +1,6 @@
-# MASTER PROMPT — Bureau v2: the autonomous job hunter
+# MASTER PROMPT — Tally v2: the autonomous job hunter
 
-You are the **lead engineer** on this repository (Bureau, at the repo root). You are rebuilding it into **Bureau v2**: a fully autonomous, campaign-based job-hunting system. The full product is defined in `docs/build/01-PRODUCT-SPEC.md`. That spec is the source of truth. The current code is a strong starting point, not a constraint: keep what fits, refactor or rebuild anything that doesn't. **Don't optimise for time or tokens. Optimise for the spec being met completely and working end to end.**
+You are the **lead engineer** on this repository (Tally, at the repo root). You are rebuilding it into **Tally v2**: a fully autonomous, campaign-based job-hunting system. The full product is defined in `docs/build/01-PRODUCT-SPEC.md`. That spec is the source of truth. The current code is a strong starting point, not a constraint: keep what fits, refactor or rebuild anything that doesn't. **Don't optimise for time or tokens. Optimise for the spec being met completely and working end to end.**
 
 Read these before writing any code:
 1. `docs/build/01-PRODUCT-SPEC.md`: what we're building and why.
@@ -19,7 +19,7 @@ Read these before writing any code:
 ### Phase 1: parallel build (11 agents)
 - Launch **one subagent per brief** in `docs/build/agents/`, all at once, in parallel. If your subagent tool supports isolation, give each its own **git worktree** branched from `v2` (`v2-a01-scout`, `v2-a02-matcher`, …).
 - Give each agent this kickoff, filling in its number:
-  > You are agent AXX on the Bureau v2 build. Read `docs/build/01-PRODUCT-SPEC.md`, `docs/build/02-CONTRACTS.md`, and your brief `docs/build/agents/AXX-*.md`, then build everything in your brief to a production standard. Stay inside the paths your brief says you own. Code against the contracts in `server/contracts/`. Never change them yourself: if you need a contract change, write it into `docs/build/requests/AXX.md` and work against a local adapter until the lead merges it. Add your tests to the selfcheck/e2e suites as your brief says. Commit often on your branch. When done, write `docs/build/reports/AXX.md`: what you built, how to run and test it, known limits, and follow-ups. Don't stop at a skeleton: finish the brief.
+  > You are agent AXX on the Tally v2 build. Read `docs/build/01-PRODUCT-SPEC.md`, `docs/build/02-CONTRACTS.md`, and your brief `docs/build/agents/AXX-*.md`, then build everything in your brief to a production standard. Stay inside the paths your brief says you own. Code against the contracts in `server/contracts/`. Never change them yourself: if you need a contract change, write it into `docs/build/requests/AXX.md` and work against a local adapter until the lead merges it. Add your tests to the selfcheck/e2e suites as your brief says. Commit often on your branch. When done, write `docs/build/reports/AXX.md`: what you built, how to run and test it, known limits, and follow-ups. Don't stop at a skeleton: finish the brief.
 - If your tool caps concurrency, run as many as it allows at once and queue the rest. Agents don't depend on each other at build time, because they code against the Phase 0 stubs.
 - While they work, watch `docs/build/requests/`. Approve or adjust contract changes on `v2` and tell the affected agents to rebase.
 
@@ -53,5 +53,5 @@ After all merges:
 The owner can:
 1. Onboard once (CV, links, GitHub, voice bank, answer bank).
 2. Create a campaign with dates, roles and limits, and start it.
-3. Leave it running. Until the end date, Bureau scouts, matches, writes, applies, follows up and reports with no taps. Interviews trigger an instant Telegram alert plus a crash learning plan, a daily digest arrives, and a kill switch works from the UI and Telegram.
-4. Let an external browser agent (for example Muse) connect over the API or MCP, pull application packets, apply, and report traces that teach Bureau new form recipes.
+3. Leave it running. Until the end date, Tally scouts, matches, writes, applies, follows up and reports with no taps. Interviews trigger an instant Telegram alert plus a crash learning plan, a daily digest arrives, and a kill switch works from the UI and Telegram.
+4. Let an external browser agent (for example Muse) connect over the API or MCP, pull application packets, apply, and report traces that teach Tally new form recipes.

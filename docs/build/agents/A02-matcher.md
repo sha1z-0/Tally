@@ -1,7 +1,7 @@
 # A02: Matcher (picks the jobs worth applying to, stretch roles included)
 
 **You own:** `server/match/**`. You refactor `server/ai/score.ts` and the scoring prompts in `server/ai/prompts.ts` (`SCORING_RUBRIC`).
-**Mission:** score each job on **how likely the candidate is to pass the screen**, so Bureau applies to strong stretch roles and skips hopeless ones and true blockers.
+**Mission:** score each job on **how likely the candidate is to pass the screen**, so Tally applies to strong stretch roles and skips hopeless ones and true blockers.
 
 ## Build
 1. **Hard filters (code, free):** campaign locations and remote policy, visa/sponsorship needs against the posting, salary floor (when the posting states pay), excluded companies and keywords, **company cooldown** (no second application to the same company within N days, across all campaigns), legitimacy below threshold, and the ghost flag from the scout.

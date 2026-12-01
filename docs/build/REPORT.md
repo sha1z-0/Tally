@@ -1,10 +1,10 @@
-# Bureau v2: build report
+# Tally v2: build report
 
 Branch `v2`. Written at the end of Phase 3 (the live dry-run rehearsal). The spec is `docs/build/01-PRODUCT-SPEC.md`. Each agent's own report is in `docs/build/reports/`.
 
 ## 1. Summary
 
-Bureau v2 is built. All 12 parts of the spec exist and are wired together: onboarding and profile sync, scout, matcher, writer, form engine, browser agent with recipe learning, the external API and MCP server, the campaign autopilot, inbox and follow-ups, the learning engine, digests and alerts, and the UI. The offline suites pass (642/642 self-checks; UI smoke 39 steps). The strict e2e result is in section 4. In Phase 3, Bureau ran on the owner's real profile against live sources in dry run, with every apply channel off. Nothing was submitted and no employer form was opened. The rehearsal found seven problems; all seven are fixed (section 5). Two choices differ from the spec on purpose: the owner set the recruiter-critic bar to 5/10 in quality mode (spec: 8), and the new default volume mode skips the critic and the paid auditor. Real Telegram, IMAP and SMTP have not been tested live. JobSpy is installed and returned real postings. The app is ready for the owner to start a live campaign (section 7).
+Tally v2 is built. All 12 parts of the spec exist and are wired together: onboarding and profile sync, scout, matcher, writer, form engine, browser agent with recipe learning, the external API and MCP server, the campaign autopilot, inbox and follow-ups, the learning engine, digests and alerts, and the UI. The offline suites pass (642/642 self-checks; UI smoke 39 steps). The strict e2e result is in section 4. In Phase 3, Tally ran on the owner's real profile against live sources in dry run, with every apply channel off. Nothing was submitted and no employer form was opened. The rehearsal found seven problems; all seven are fixed (section 5). Two choices differ from the spec on purpose: the owner set the recruiter-critic bar to 5/10 in quality mode (spec: 8), and the new default volume mode skips the critic and the paid auditor. Real Telegram, IMAP and SMTP have not been tested live. JobSpy is installed and returned real postings. The app is ready for the owner to start a live campaign (section 7).
 
 ## 2. What was built
 
@@ -23,7 +23,7 @@ Bureau v2 is built. All 12 parts of the spec exist and are wired together: onboa
 
 **6. Browser agent and learning** (A06; `reports/A06.md`). A Claude-driven agent for forms with no recipe, inside guardrails: allowed domains, 60 steps, 6 minutes, no login, no payments, no CAPTCHA solving, never submits on its own. Every action is a trace. Traces compile into recipes, which are shadow-verified and promoted after three matching runs. ATS-scope recipes cover every company on that ATS.
 
-**7. External agent API and MCP** (A07; `reports/A07.md`, `docs/AGENT_API.md`). REST under `/api/v1` and an MCP server over stdio and streamable HTTP. Scoped API keys, rate limits, an audit row for every call, signed file links, claims that stop double applications between Bureau and an outside agent. External traces feed A06's queue but never promote a recipe without internal verification.
+**7. External agent API and MCP** (A07; `reports/A07.md`, `docs/AGENT_API.md`). REST under `/api/v1` and an MCP server over stdio and streamable HTTP. Scoped API keys, rate limits, an audit row for every call, signed file links, claims that stop double applications between Tally and an outside agent. External traces feed A06's queue but never promote a recipe without internal verification.
 
 **8. Campaign autopilot** (A08; `reports/A08.md`). Campaigns with dates, roles, categories, locations, stretch, minimum score, daily cap, cooldown, active hours with jittered pacing, an AI budget, dry-run days, sources, channels and a writing mode. A durable step journal and claims prevent double applications and let it resume after a crash. It auto-ends with a final digest. Kill switch from the UI, Telegram `/stop` and the `data/STOP` file. Filters (roles, categories, locations, remote-only, stretch, min score) can change at any time and re-sort jobs already found; a new CV or synced facts re-sort too; a written application that no longer fits is not sent. Scouting and matching spend counts toward the campaign budget.
 
@@ -94,7 +94,7 @@ Notes on the last changes before this run:
 - The writer now prefers, among letters that clear the critic, one that already passes the free lint (it saves a paid rewrite or a skip). The A04 checks were updated so the humanizer, lint-fix, truth-lock and final-critic gates are still each tested on a letter that needs them.
 - The e2e recordings were re-recorded from scratch for quality mode (two drafts per employer, authored from true facts only).
 - The e2e `submit` stage fills forms directly, not through the campaign worker, so it now journals each send the way the worker does; the digest is built from that journal.
-- The offline runners (e2e, UI smoke, A01) set `BUREAU_JOBSPY_PYTHON=none`, so an installed JobSpy never reaches the live web during tests.
+- The offline runners (e2e, UI smoke, A01) set `TALLY_JOBSPY_PYTHON=none`, so an installed JobSpy never reaches the live web during tests.
 
 ## 5. Phase 3 rehearsal: findings and fixes
 
@@ -161,7 +161,7 @@ Matching on Sonnet: 40 jobs a cycle is about 7 batches, so about $0.46 a cycle. 
 
 ## 7. How to start a live campaign
 
-Start Bureau with `Bureau.cmd` (or `npm start`) and open `http://127.0.0.1:4317`.
+Start Tally with `Tally.cmd` (or `npm start`) and open `http://127.0.0.1:4317`.
 
 **1. Onboarding** (the setup guide opens by itself on a fresh install; reopen it from Profile → "Open the setup guide").
 
@@ -182,14 +182,14 @@ Start Bureau with `Bureau.cmd` (or `npm start`) and open `http://127.0.0.1:4317`
 
 **3. Optional: JobSpy** (LinkedIn, Indeed, Glassdoor, Google and more, guest search only):
 
-Already installed on this machine. To set it up elsewhere (Bureau runs without it and reports the source as unavailable):
+Already installed on this machine. To set it up elsewhere (Tally runs without it and reports the source as unavailable):
 
 ```
 Windows:  powershell -ExecutionPolicy Bypass -File scripts/setup-sidecar.ps1
 Linux:    bash scripts/setup-sidecar.sh        (the Docker image runs this at build time)
 ```
 
-This creates `sidecars/jobspy/.venv` (gitignored, about 175 MB) with `python-jobspy>=1.4.1` (wheels for Python 3.10–3.14). To use another interpreter, set `BUREAU_JOBSPY_PYTHON=<path to python>`. Check it from `sidecars/jobspy`: `.venv/Scripts/python -m jobspy_cli --check`. Then check Sources → Health: the `jobspy` source should no longer say "unavailable" (the status is cached for 10 minutes, or restart Bureau).
+This creates `sidecars/jobspy/.venv` (gitignored, about 175 MB) with `python-jobspy>=1.4.1` (wheels for Python 3.10–3.14). To use another interpreter, set `TALLY_JOBSPY_PYTHON=<path to python>`. Check it from `sidecars/jobspy`: `.venv/Scripts/python -m jobspy_cli --check`. Then check Sources → Health: the `jobspy` source should no longer say "unavailable" (the status is cached for 10 minutes, or restart Tally).
 
 **4. Create the campaign** (Campaigns → New campaign, or edit the rehearsal campaign):
 

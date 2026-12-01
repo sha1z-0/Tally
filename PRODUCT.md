@@ -21,7 +21,7 @@ It does the applying itself and refuses to lie: a code-level fact check blocks a
 ## Operating Context
 
 - Runs unattended as campaigns ("remote junior React roles, up to 15 a day, $20 budget").
-- Most of the owner's time in the interface is spent on things only they can do: answering a form question Bureau could not answer honestly, tapping a CAPTCHA on a form that is already filled, approving or editing a draft, reading a reply.
+- Most of the owner's time in the interface is spent on things only they can do: answering a form question Tally could not answer honestly, tapping a CAPTCHA on a form that is already filled, approving or editing a draft, reading a reply.
 - The rest is checking: what did it do, what did it skip and why, what did it cost.
 - Current navigation has 15 items (Overview, Campaigns, Pipeline, Questions, Inbox, Digests, Jobs, Studio, Dispatch, Forms, Learning, Sources, Profile, Agents and API, Settings). The owner finds it cluttered and wants related things brought onto one page.
 

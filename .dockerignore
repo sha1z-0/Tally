@@ -10,7 +10,7 @@ data
 sidecars/jobspy/.venv
 **/__pycache__
 design/shots
-docs/Bureau-Design-Book.pdf
+docs/Tally-Design-Book.pdf
 Dockerfile
 docker-compose.yml
 .dockerignore

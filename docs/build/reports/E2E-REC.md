@@ -144,10 +144,10 @@ fails at once with SQLITE_BUSY whenever another connection is opening, recoverin
 same file at that instant. In the kill-switch scenario that other connection is the e2e's read-only poller
 (`readStates`, every 150 ms) while the freshly spawned worker opens the database; it is a race, which is
 why the stage passed alone and failed in the loaded full run (and why crash-resume, same pattern, could
-hit it too). The same race exists in production between Bureau and any second process on the DB (a CLI
+hit it too). The same race exists in production between Tally and any second process on the DB (a CLI
 script, the MCP server).
 
-Reproduced outside Bureau with two read-only pollers and a writer that opens, sets the pragmas and writes
+Reproduced outside Tally with two read-only pollers and a writer that opens, sets the pragmas and writes
 in a loop: the old order failed with `database is locked` on the `journal_mode` statement (1 in about
 5,000 opens, every run); `busy_timeout` first gave zero errors across the same runs.
 
@@ -156,7 +156,7 @@ poller also sets a busy timeout like `readStates()` already did. No retry was ad
 
 ## 6. Found on the way: the e2e's server child was online
 
-The Bureau server that the external-agent and UI-smoke stages spawn (`startServer` → `spawnTs`) never
+The Tally server that the external-agent and UI-smoke stages spawn (`startServer` → `spawnTs`) never
 installed the fetch replay, so its `safeFetch` used the real network. The parent's refuse-all replay
 only covers the parent process. In practice the UI-smoke server's weekly discovery ran and stopped
 only because its `scan` call had no recording (a replay miss that only showed in the child's dump).

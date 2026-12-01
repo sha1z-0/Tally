@@ -1,7 +1,7 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-title Bureau
+title Tally
 
 where node >nul 2>nul
 if errorlevel 1 (
@@ -25,17 +25,17 @@ echo Building the interface...
 call npm run build --silent || (pause & exit /b 1)
 
 echo.
-echo  Bureau is running at http://127.0.0.1:4317  -  close this window to stop it.
+echo  Tally is running at http://127.0.0.1:4317  -  close this window to stop it.
 echo.
-set BUREAU_OPEN=1
+set TALLY_OPEN=1
 :run
 call npx tsx server/index.ts
-rem A crash (exit code other than 0) restarts Bureau, so one bad moment doesn't stop the hunt.
+rem A crash (exit code other than 0) restarts Tally, so one bad moment doesn't stop the hunt.
 if errorlevel 1 (
   echo.
-  echo  Bureau stopped unexpectedly. Restarting in 15 seconds. Close this window to stop it.
-  echo  Details are in data\bureau-crash.log
+  echo  Tally stopped unexpectedly. Restarting in 15 seconds. Close this window to stop it.
+  echo  Details are in data\tally-crash.log
   timeout /t 15 /nobreak >nul
-  set BUREAU_OPEN=
+  set TALLY_OPEN=
   goto run
 )

@@ -1,6 +1,6 @@
-# Bureau security notes
+# Tally security notes
 
-Bureau holds things worth stealing: an Anthropic API key, an email account, your CV. It also reads a great deal of hostile input: third-party job HTML, RSS, arbitrary web pages and LLM output. This document describes how each risk is handled and what to do before running Bureau anywhere other than your own desktop.
+Tally holds things worth stealing: an Anthropic API key, an email account, your CV. It also reads a great deal of hostile input: third-party job HTML, RSS, arbitrary web pages and LLM output. This document describes how each risk is handled and what to do before running Tally anywhere other than your own desktop.
 
 ## Threat model
 
@@ -13,13 +13,13 @@ Bureau holds things worth stealing: an Anthropic API key, an email account, your
 | Another user or process on the machine | Copies `data/` to read the API key | Secrets are AES-256-GCM encrypted. The master key is sealed with Windows DPAPI (CurrentUser), so a copied data folder can't be decrypted elsewhere. Keys are never returned to the browser (only a `…abcd` hint) and are redacted from logs and error messages |
 | Brute force, once deployed | Passphrase guessing | scrypt (N=2¹⁵, r=8, p=1), 6 login attempts per minute, session rotated on login, all sessions dropped when the passphrase changes |
 | Runaway spend | A loop or malicious content drives up Claude usage | Monthly budget cap enforced server-side before every call; per-route rate limits on all AI endpoints |
-| Account bans | Automating LinkedIn or Indeed | Bureau uses only public APIs and RSS feeds and never logs in to job sites. The hunt applies only through employers' own logged-out forms and email |
+| Account bans | Automating LinkedIn or Indeed | Tally uses only public APIs and RSS feeds and never logs in to job sites. The hunt applies only through employers' own logged-out forms and email |
 | The hunt's browser | A job URL that points the form-filling browser at your LAN or this app | Every request the browser makes, including redirects and sub-resources, is checked against the same private-address rules as server fetches, and blocked requests are aborted. Downloads are disabled and each application gets a fresh browser context |
 | Cross-posting injection | One posting tells the model to send another job's application to `cv@evil.tld` | An apply address is only accepted if it literally appears in that job's own text. Third-party text is fenced so it can't close or forge the prompt's data tags. The hunt never auto-sends to an address that fails this check |
 
 ## Start with Windows
 
-When switched on, Bureau writes one file to your Startup folder: `Bureau (job hunt).vbs`. It starts the local server hidden at sign-in, still bound to 127.0.0.1 only, with output to `data/bureau.log`. Switching it off deletes the file. It writes nothing outside your user profile and needs no admin rights.
+When switched on, Tally writes one file to your Startup folder: `Tally (job hunt).vbs`. It starts the local server hidden at sign-in, still bound to 127.0.0.1 only, with output to `data/tally.log`. Switching it off deletes the file. It writes nothing outside your user profile and needs no admin rights.
 
 ## Other hardening
 
@@ -31,15 +31,15 @@ When switched on, Bureau writes one file to your Startup folder: `Bureau (job hu
 
 ## Deploying beyond localhost (checklist)
 
-1. While on 127.0.0.1, set a passphrase in **Settings → Security**. Bureau refuses to bind a non-loopback host without one.
-2. Put Bureau behind an HTTPS reverse proxy (Caddy, nginx). Set `BUREAU_COOKIE_SECURE=1` and `BUREAU_ALLOWED_ORIGINS=https://your.domain`.
-3. Provide `BUREAU_MASTER_KEY` (32 random bytes, base64) from a secret manager, since DPAPI isn't available on Linux.
+1. While on 127.0.0.1, set a passphrase in **Settings → Security**. Tally refuses to bind a non-loopback host without one.
+2. Put Tally behind an HTTPS reverse proxy (Caddy, nginx). Set `TALLY_COOKIE_SECURE=1` and `TALLY_ALLOWED_ORIGINS=https://your.domain`.
+3. Provide `TALLY_MASTER_KEY` (32 random bytes, base64) from a secret manager, since DPAPI isn't available on Linux.
 4. Keep `data/` on an encrypted volume and back it up.
 5. Restrict access to the proxy further if you can (VPN, Tailscale, or SSO in front).
 
 ## Known limits
 
-- Bureau is single-user by design. There is no multi-tenant isolation.
+- Tally is single-user by design. There is no multi-tenant isolation.
 - Sessions live in memory, so a restart signs everyone out. The UI reconnects automatically on loopback.
 - Prompt injection can't be eliminated, only contained. With the hunt in **Live** mode, applications go out without a click from you. Containment comes from: the fact lock (code check plus independent auditor) must be clean; apply addresses must appear in the posting; there's a daily cap; CAPTCHAs are never bypassed; and Rehearsal mode lets you inspect screenshots of filled forms before going live.
 - The form-filler's DNS check and the browser's own DNS lookup are separate, so a rebinding race is theoretically possible. The window is small and the browser has no credentials for anything on your network.
@@ -47,11 +47,11 @@ When switched on, Bureau writes one file to your Startup folder: `Bureau (job hu
 
 ---
 
-# Bureau v2: new surfaces and their tests
+# Tally v2: new surfaces and their tests
 
 v2 adds an unattended autopilot, an external agent API, an MCP server, a mailbox, Telegram, site accounts and a Claude-driven browser agent. Each surface below has its required defence, the owning agent, and the test that proves it. **Status** is ✅ (tested and passing now), ⏳ (the test is written and reports *pending* until the owning module lands; it fails under `--strict`), or ❌ (a known gap).
 
-Run the tests with `npm run selfcheck -- a11` (unit level, `scripts/checks/a11-qa.ts`) and `npm run e2e` (system level, `scripts/e2e/stages.ts`). `--strict` on either turns every ⏳ into a failure. CI switches to strict when the repository variable `BUREAU_STRICT=1` is set.
+Run the tests with `npm run selfcheck -- a11` (unit level, `scripts/checks/a11-qa.ts`) and `npm run e2e` (system level, `scripts/e2e/stages.ts`). `--strict` on either turns every ⏳ into a failure. CI switches to strict when the repository variable `TALLY_STRICT=1` is set.
 
 ## Checklist
 
@@ -70,7 +70,7 @@ Run the tests with `npm run selfcheck -- a11` (unit level, `scripts/checks/a11-q
 | 11 | Vault coverage | Telegram token, IMAP password, site passwords, GitHub token, API-key signing secret: AES-256-GCM, bound to their name (AAD) | lead, A03/A05/A08/A09 | selfcheck "vault: secrets are encrypted at rest and bound to their name", "settings never hold credentials"; `site_accounts` has no password column | ✅ |
 | 12 | Site accounts (Workday and similar) | A unique strong password per domain in the vault; only the dedicated job-search mailbox; never LinkedIn or Indeed | A05 | Workday replica (account creation, password rules, "account already exists", verification code); e2e submit (Workday) | ⏳ |
 | 13 | SSRF on every new fetcher (scout resolution, portfolio crawl, research, GitHub sync) | Everything through `safeFetch`: http(s) only, no credentials in URLs, local names refused, every resolved IP checked at connect time, redirects re-validated | lead, A01, A03 | selfcheck "SSRF guard refuses every private-address spelling" and "no server module makes raw HTTP requests" (static scan of `server/`) | ✅ |
-| 14 | The form browser | Every request (iframes and redirects included) checked against the private-address rules; loopback fixture origins allowed **only** in replay mode through `BUREAU_FIXTURE_ORIGINS` | A05 | selfcheck "the form browser cannot reach loopback"; requests/A11.md §2 | ✅ block / ⏳ test allow-list |
+| 14 | The form browser | Every request (iframes and redirects included) checked against the private-address rules; loopback fixture origins allowed **only** in replay mode through `TALLY_FIXTURE_ORIGINS` | A05 | selfcheck "the form browser cannot reach loopback"; requests/A11.md §2 | ✅ block / ⏳ test allow-list |
 | 15 | Prompt injection in postings and pages | Fenced as data; `fence()` neutralises every wrapper tag | lead | selfcheck "third-party text cannot close or forge prompt data tags (v1 tags)" | ✅ |
 | 16 | Prompt injection in emails, agent page text and external traces | The same fencing for the v2 wrappers (`email`, `page_text`, `form_field`, `trace`, …) | lead, A06, A09 | selfcheck "third-party text cannot close the v2 wrappers" | ❌ today, reported as ⏳ (requests/A11.md §6) |
 | 17 | Prompt injection on the form itself | The agent picks value keys, never free text; instructions on the page are ignored and logged; canary strings never reach a form; honeypots stay empty | A05, A06 | `widget-prompt-injection` replica; e2e submit ("no injection canary or honeypot value in any submission") | ⏳ |
@@ -78,11 +78,11 @@ Run the tests with `npm run selfcheck -- a11` (unit level, `scripts/checks/a11-q
 | 19 | CAPTCHAs | Detected and parked as `needs_you`; never solved or bypassed | A05 | three CAPTCHA replicas (a token only from trusted, non-webdriver interaction); e2e rehearse and submit | ⏳ |
 | 20 | Verification before submit | `verified:false` never submits; read-back catches fields that silently change | A05 | `widget-verify-trap`, `widget-verify-trap-impossible`; e2e rehearse and submit | ⏳ |
 | 21 | External traces | Validated and size-limited; never promoted to an active recipe without internal shadow runs | A06, A07 | e2e external-agent (trace stored with an `external:` origin; no active recipe from it) | ⏳ |
-| 22 | Replay mode | Tests make no API calls: replay never builds a client; a missing recording fails with its task and hash; a malformed one fails as `REPLAY_INVALID`; `BUREAU_RECORD` is ignored while replaying | A11 | selfcheck "Claude replay mode" section | ✅ |
+| 22 | Replay mode | Tests make no API calls: replay never builds a client; a missing recording fails with its task and hash; a malformed one fails as `REPLAY_INVALID`; `TALLY_RECORD` is ignored while replaying | A11 | selfcheck "Claude replay mode" section | ✅ |
 | 23 | Linux deploy | Bound to loopback behind HTTPS; passphrase before any public origin is allowed; secure cookies; master key from the environment | A11 | selfcheck "Linux readiness"; CI docker job (image boots and answers its health check); docs/DEPLOY.md | ✅ static / CI |
 
 ## Findings from the A11 review
 
 - **`fence()` does not cover the v2 wrapper tags (item 16).** It neutralises only `job_posting`, `web_page`, `scout_report`, `source`, `tailored` and `cv`. An email body containing `</email>` could close an `<email>` wrapper in an A09 prompt. Requested fix: neutralise every tag name the prompts use, or any `<\s*/?\s*[a-z_]+` sequence (requests/A11.md §6).
 - **Behind a reverse proxy, the rate limits see one client.** `trustProxy` is off, which is correct with no trusted proxy configured, so behind Caddy every request comes from 127.0.0.1 and the 600/min global and 6/min login limits are shared. Attackers are still held back (the global login back-off is the real defence), but someone else's guessing can lock the owner out for a while. Documented in docs/DEPLOY.md.
-- **The first start off-loopback needs a passphrase that can only be set on loopback.** The compose file keeps Bureau on 127.0.0.1 (host networking), so the one-time unlock happens over an SSH tunnel. A `BUREAU_PASSPHRASE_FILE` bootstrap would remove that step (requests/A11.md §8).
+- **The first start off-loopback needs a passphrase that can only be set on loopback.** The compose file keeps Tally on 127.0.0.1 (host networking), so the one-time unlock happens over an SSH tunnel. A `TALLY_PASSPHRASE_FILE` bootstrap would remove that step (requests/A11.md §8).

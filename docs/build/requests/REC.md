@@ -102,7 +102,7 @@ filling". When A05 merges, record these with
 `npx tsx scripts/e2e/recordings/record.ts --stages crash-resume,kill-switch`
 after adding answers for the "Worker Co" companies under
 `scripts/e2e/recordings/authored/` (the worker process's misses are dumped to
-its own data dir's `BUREAU_REPLAY_DUMP`, i.e. the sandbox's `replay-misses`).
+its own data dir's `TALLY_REPLAY_DUMP`, i.e. the sandbox's `replay-misses`).
 
 ## Already fixed in the harness (lead, please confirm)
 
@@ -118,7 +118,7 @@ its own data dir's `BUREAU_REPLAY_DUMP`, i.e. the sandbox's `replay-misses`).
 - **Replay could never match in the e2e.** Prompts carried random job UUIDs
   (match, writer), the fixture server's random port, today's date and the
   bandit's `Math.random`. Fixed with a pinned e2e clock (`scripts/e2e/clock.ts`,
-  `BUREAU_E2E_NOW`), loopback ports dropped from `replayHash`, batch-position
+  `TALLY_E2E_NOW`), loopback ports dropped from `replayHash`, batch-position
   keys in the match prompt with a content tie-break, no job id in the writer's
   job block, and a fixed bandit seed in replay mode. A02's and A04's own
   fixtures were re-recorded with their scripts; A04's recorder now deletes

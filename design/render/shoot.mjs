@@ -32,7 +32,7 @@ for (const [name, route, width, height, theme, scrollTo] of SHOTS) {
   if (only.length && !only.includes(name)) continue;
   const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: width < 600 ? 2 : 1, colorScheme: theme });
   await page.goto(base);
-  await page.evaluate((t) => localStorage.setItem('bureau.theme', t), theme);
+  await page.evaluate((t) => localStorage.setItem('tally.theme', t), theme);
   // The Campaigns routes need the demo campaign's id.
   let target = route;
   if (route.startsWith('#/campaigns')) {

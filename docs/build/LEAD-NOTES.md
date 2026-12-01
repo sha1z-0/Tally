@@ -23,14 +23,14 @@ eleven agents can work at once without touching the same files.
 - Never fill or submit a form on a real employer site, never create accounts on
   real sites, never send email to real addresses. Reading public job APIs/feeds to
   verify an endpoint is fine (A01). Everything else runs against `fixtures/`.
-- Run the server, if you must, with `BUREAU_PORT=<random high port>` and
-  `BUREAU_DATA_DIR=<temp dir>` so you never collide with other agents.
+- Run the server, if you must, with `TALLY_PORT=<random high port>` and
+  `TALLY_DATA_DIR=<temp dir>` so you never collide with other agents.
 
 ## Shared services already built (use them, don't duplicate them)
 
 | Need | Use |
 | --- | --- |
-| Claude calls | `structured()` / `research()` in `server/ai/claude.ts`. Every call names a task from `TASKS`. Replay mode: `BUREAU_REPLAY=1` reads `fixtures/claude/<task>/<hash>.json`; `replayHash(task, system, content)` gives the hash. To make a recording for a test, write the JSON file yourself (`{ task, hash, model, usage, output }`) with realistic output. |
+| Claude calls | `structured()` / `research()` in `server/ai/claude.ts`. Every call names a task from `TASKS`. Replay mode: `TALLY_REPLAY=1` reads `fixtures/claude/<task>/<hash>.json`; `replayHash(task, system, content)` gives the hash. To make a recording for a test, write the JSON file yourself (`{ task, hash, model, usage, output }`) with realistic output. |
 | Cost | `taskCost(task)` in `server/ai/cost.ts`; budget is enforced inside `structured()`. |
 | Embeddings | `embed()`, `cosine()`, `toBlob()`, `fromBlob()` in `server/ai/embed.ts` (local MiniLM; deterministic hash fallback offline and in tests). |
 | Pipeline state | `transition()`, `ensurePipeline()`, `pipelineState()` in `server/campaign/pipeline.ts`. Never write the `pipeline` table directly. |
@@ -55,7 +55,7 @@ eleven agents can work at once without touching the same files.
   `async ({ check, section, sandbox, sharedBrowser }) => {}` (see
   `scripts/lib/harness.ts`). Use your agent number: `a01-scout.ts`,
   `a05-forms.ts`, … Run only yours with `npm run selfcheck -- a05`.
-- Selfcheck runs offline with `BUREAU_REPLAY=1` and `BUREAU_EMBED=hash`, in a
+- Selfcheck runs offline with `TALLY_REPLAY=1` and `TALLY_EMBED=hash`, in a
   temporary data dir. No network, no API key, no live sites.
 - e2e scenarios go in `scripts/e2e/` (A11 builds the runner and decides the shape).
 - `npm run typecheck` covers `server/`, `scripts/` and `web/`. Keep it clean.

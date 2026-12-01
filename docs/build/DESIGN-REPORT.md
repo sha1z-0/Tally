@@ -1,10 +1,10 @@
-# Bureau design overhaul: report
+# Tally design overhaul: report
 
 Branch `design-overhaul`, in the worktree `C:\Users\hp\Desktop\JobHunt-design`. Not merged, not pushed.
 
 ## Direction
 
-Bureau keeps the identity the owner pinned in `design/DESIGN.md`: cream as the main colour, with the crimson sash, saddle leather, brass and iron-gall ink of a Renaissance master assassin. That brief was honoured rather than replaced. What changed is the execution: the old look was one warm brown value throughout, so nothing led the eye. The new one has real contrast and a clear structure.
+Tally keeps the identity the owner pinned in `design/DESIGN.md`: cream as the main colour, with the crimson sash, saddle leather, brass and iron-gall ink of a Renaissance master assassin. That brief was honoured rather than replaced. What changed is the execution: the old look was one warm brown value throughout, so nothing led the eye. The new one has real contrast and a clear structure.
 
 - **A dark leather rail** in both themes frames the cream page. The current page is a tab cut from the rail into the page itself. This is the shell's one signature.
 - **The campaign band** is still the one bold element: a crimson sash with a darker fold crossing it, a deep foot, and larger type.
