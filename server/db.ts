@@ -1,12 +1,14 @@
 import path from 'node:path';
 import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
 import { DATA_DIR } from './config.ts';
+import { resolveDbFile } from './datafiles.ts';
 
-export const db = new DatabaseSync(path.join(DATA_DIR, 'bureau.db'));
+// data/tally.db; an install from before the rename has its data/bureau.db moved here first (server/datafiles.ts).
+export const db = new DatabaseSync(resolveDbFile(DATA_DIR));
 
 // busy_timeout first: switching to WAL (even when the file already is WAL) takes a lock, and without
 // a busy handler it fails at once with "database is locked" when another process (the e2e's worker
-// poller, a second Bureau process) is opening or checkpointing the same file at that moment.
+// poller, a second Tally process) is opening or checkpointing the same file at that moment.
 db.exec('PRAGMA busy_timeout = 5000');
 db.exec(`
   PRAGMA journal_mode = WAL;

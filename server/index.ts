@@ -1,3 +1,4 @@
+import { envVar } from './env.ts';
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -30,14 +31,16 @@ import { campaignRoutes } from './campaign/routes.ts';
 import { inboxRoutes } from './inbox/routes.ts';
 import { learningRoutes } from './learning/routes.ts';
 import { startLeadsWorker } from './leads/worker.ts';
+import { adoptLegacyLog } from './datafiles.ts';
+import { migrateAutostart } from './services/autostart.ts';
 
 initVault();
 
 // A desktop autopilot has to outlive a dropped connection: a mail server resetting the socket after the PC wakes,
-// a job site timing out mid-scout. Every stray error is written to data/bureau-crash.log so it leaves a trace.
-// A network error or an unhandled promise rejection is logged and Bureau carries on; any other uncaught exception
-// still ends the process (its state can't be trusted), and Bureau.cmd starts it again.
-const CRASH_LOG = path.join(DATA_DIR, 'bureau-crash.log');
+// a job site timing out mid-scout. Every stray error is written to data/tally-crash.log so it leaves a trace.
+// A network error or an unhandled promise rejection is logged and Tally carries on; any other uncaught exception
+// still ends the process (its state can't be trusted), and Tally.cmd starts it again.
+const CRASH_LOG = adoptLegacyLog(DATA_DIR, 'bureau-crash.log', 'tally-crash.log');
 const NETWORK_ERROR = /\b(ECONNRESET|ETIMEDOUT|ECONNREFUSED|ECONNABORTED|EPIPE|ENOTFOUND|EAI_AGAIN|ENETUNREACH|EHOSTUNREACH|UND_ERR_\w+)\b|socket hang up|Connection not available|Socket timeout/i;
 const noteCrash = (kind: string, err: unknown) => {
   const e = err as { stack?: string; message?: string; code?: string } | null;
@@ -60,17 +63,17 @@ process.on('uncaughtException', (err) => {
 });
 
 
-if (!IS_LOOPBACK && !passphraseSet() && process.env.BUREAU_ALLOW_UNLOCKED !== '1') {
+if (!IS_LOOPBACK && !passphraseSet() && envVar('ALLOW_UNLOCKED') !== '1') {
   console.error(
-    `\n  Refusing to listen on ${HOST}: Bureau is not locked.\n  Set a passphrase in Settings → Security while running on 127.0.0.1 first,\n  and serve it behind HTTPS (BUREAU_COOKIE_SECURE=1, BUREAU_ALLOWED_ORIGINS=https://your.domain).\n`,
+    `\n  Refusing to listen on ${HOST}: Tally is not locked.\n  Set a passphrase in Settings → Security while running on 127.0.0.1 first,\n  and serve it behind HTTPS (TALLY_COOKIE_SECURE=1, TALLY_ALLOWED_ORIGINS=https://your.domain).\n`,
   );
   process.exit(1);
 }
 
 const app = Fastify({
   logger: {
-    level: process.env.BUREAU_LOG ?? 'warn',
-    redact: ['req.headers.cookie', 'req.headers["x-bureau-csrf"]', 'req.headers.authorization'],
+    level: envVar('LOG') ?? 'warn',
+    redact: ['req.headers.cookie', 'req.headers["x-tally-csrf"]', 'req.headers.authorization'],
   },
   bodyLimit: 2 * 1024 * 1024,
   trustProxy: false,
@@ -107,7 +110,7 @@ app.setErrorHandler((err: Error, req, reply) => {
   if (status < 500) return reply.status(status).send({ error: 'REQUEST', message: err.message });
   req.log.error({ err: redact(String(err.stack ?? err.message)) }, 'unhandled');
   console.error(redact(String(err.stack ?? err.message)));
-  return reply.status(500).send({ error: 'INTERNAL', message: 'Something went wrong inside Bureau. Details are in the server log.' });
+  return reply.status(500).send({ error: 'INTERNAL', message: 'Something went wrong inside Tally. Details are in the server log.' });
 });
 
 registerGuard(app);
@@ -147,21 +150,23 @@ try {
   await app.listen({ host: HOST, port: PORT });
 } catch (err) {
   if ((err as NodeJS.ErrnoException).code === 'EADDRINUSE') {
-    console.error(`\n  Bureau is already running on port ${PORT} (perhaps in the background). Open http://127.0.0.1:${PORT}\n`);
+    console.error(`\n  Tally is already running on port ${PORT} (perhaps in the background). Open http://127.0.0.1:${PORT}\n`);
     process.exit(0);
   }
   throw err;
 }
+// Only the process that won the port swaps a pre-rename Start-with-Windows launcher for the new one.
+migrateAutostart();
 startScheduler(() => huntSettings().enabled);
 startHuntTimer();
 startAutopilot();
 startLeadsWorker();
 
 const url = `http://${HOST === '::1' ? '[::1]' : HOST}:${PORT}`;
-console.log(`\n  ⟡ Bureau is listening on ${url}\n`);
+console.log(`\n  ⟡ Tally is listening on ${url}\n`);
 
 // The desktop launcher asks for the browser only once the server is actually listening.
-if (process.env.BUREAU_OPEN === '1' && IS_LOOPBACK) {
+if (envVar('OPEN') === '1' && IS_LOOPBACK) {
   const [cmd, args]: [string, string[]] =
     process.platform === 'win32' ? ['cmd', ['/c', 'start', '', url]] : process.platform === 'darwin' ? ['open', [url]] : ['xdg-open', [url]];
   spawn(cmd, args, { stdio: 'ignore', detached: true, windowsHide: true }).unref();

@@ -5,6 +5,7 @@ import { api, del, loadSession, post, setCsrf, useLiveInvalidation, type Session
 import { Btn, Field, Modal, useToast } from './ui';
 import { until } from './kit';
 import { APP_NAME } from './brand';
+import { loadTheme, saveTheme } from './themeStore';
 import { Logo } from './tally/components';
 import { Shell as Frame } from './tally/Shell';
 import { resolve, SUBS, TABS, type PageId, type Resolved } from './tally/routes';
@@ -94,7 +95,7 @@ const prefersDark = () => typeof window !== 'undefined' && !!window.matchMedia?.
 function useTheme() {
   const [theme, setTheme] = useState<string | null>(() => {
     try {
-      return localStorage.getItem('bureau.theme');
+      return loadTheme(localStorage);
     } catch {
       return null;
     }
@@ -104,8 +105,7 @@ function useTheme() {
     if (theme) document.documentElement.dataset.theme = theme;
     else delete document.documentElement.dataset.theme;
     try {
-      if (theme) localStorage.setItem('bureau.theme', theme);
-      else localStorage.removeItem('bureau.theme');
+      saveTheme(localStorage, theme);
     } catch {
       /* private mode */
     }
@@ -263,8 +263,8 @@ export default function App() {
   useEffect(() => {
     loadSession().then(setSession);
     const onLocked = () => setSession((s) => (s ? { ...s, locked: true } : s));
-    window.addEventListener('bureau:locked', onLocked);
-    return () => window.removeEventListener('bureau:locked', onLocked);
+    window.addEventListener('tally:locked', onLocked);
+    return () => window.removeEventListener('tally:locked', onLocked);
   }, []);
 
   const unlocked = !!session && !session.locked;
