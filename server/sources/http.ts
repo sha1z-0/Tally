@@ -122,9 +122,9 @@ interface RobotsRules {
 }
 const robotsCache = new Map<string, RobotsRules | Promise<RobotsRules>>();
 const ROBOTS_TTL = 12 * 3_600_000;
-const AGENT_TOKEN = 'bureau';
+const AGENT_TOKEN = 'tally';
 
-/** Parse robots.txt into the rule set that applies to us (a "bureau" group if present, else "*"). */
+/** Parse robots.txt into the rule set that applies to us (a "tally" group if present, else "*"). */
 export function parseRobots(txt: string): Pick<RobotsRules, 'rules' | 'crawlDelayMs'> {
   type Group = { agents: string[]; rules: { allow: boolean; pattern: string }[]; delay: number };
   const groups: Group[] = [];

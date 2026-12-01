@@ -1,4 +1,4 @@
-"""Bureau's JobSpy sidecar: one JSON request in, one JSON document out.
+"""Tally's JobSpy sidecar: one JSON request in, one JSON document out.
 
     python -m jobspy_cli --json '{"sites":["indeed"],"search_term":"python developer","location":"Remote"}'
     python -m jobspy_cli --check

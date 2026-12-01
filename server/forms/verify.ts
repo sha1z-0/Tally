@@ -1,3 +1,4 @@
+import { envVar } from '../env.ts';
 import type { Page } from 'playwright-core';
 import type { FieldLogEntry, FieldValue, FormField, VerifyResult } from '../contracts/forms.ts';
 import { extractStep, frameFor } from './extract.ts';
@@ -85,7 +86,7 @@ export async function verifyFields(page: Page, fields: FormField[], intended: (F
     } else if (want && !want.unknown && want.value !== '') {
       ok = valuesMatch(f.kind, want.value, r.value, { display: r.display, chip: r.chip, format: f.meta?.format });
       if (!ok) note = `expected "${want.value.slice(0, 80)}", read "${shown.slice(0, 80)}"`;
-      if (!ok && process.env.BUREAU_FORMS_DEBUG === '1') console.log(`    [verify] ${f.id} ${f.kind} ${f.label}: ${JSON.stringify(r).slice(0, 200)} expect=${expects.get(f.id) ?? ''}`);
+      if (!ok && envVar('FORMS_DEBUG') === '1') console.log(`    [verify] ${f.id} ${f.kind} ${f.label}: ${JSON.stringify(r).slice(0, 200)} expect=${expects.get(f.id) ?? ''}`);
     } else if (f.required) {
       const empty = !shown.trim() || (f.kind === 'checkbox' || f.kind === 'consent' ? r.value !== 'true' && !r.value.includes(';') && !(f.options?.length && r.value) : false);
       if (empty) {

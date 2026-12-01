@@ -1,3 +1,4 @@
+import { envVar } from '../env.ts';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -16,7 +17,7 @@ import './schema.ts';
 
 export const TRACE_DIR = path.join(DATA_DIR, 'agent', 'traces');
 const SAFE_ID = /^[A-Za-z0-9-]{8,64}$/;
-const SHOTS = process.env.BUREAU_AGENT_SHOTS !== '0';
+const SHOTS = envVar('AGENT_SHOTS') !== '0';
 
 export class TraceRecorder {
   readonly id = crypto.randomUUID();

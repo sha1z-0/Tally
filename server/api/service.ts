@@ -71,7 +71,7 @@ function parseJson<T>(text: string | null | undefined, fallback: T): T {
 }
 
 export function unavailable(what: string): AppError {
-  return new AppError(503, 'UNAVAILABLE', `${what} is not available in this Bureau build yet. Try again after it is installed.`);
+  return new AppError(503, 'UNAVAILABLE', `${what} is not available in this Tally build yet. Try again after it is installed.`);
 }
 
 interface JobRow {
@@ -128,7 +128,7 @@ function mustHold(ctx: CallCtx, jobId: string) {
   const c = activeClaim(jobId);
   if (!c) throw new AppError(409, 'NOT_CLAIMED', 'Claim the job first: POST /api/v1/jobs/{id}/claim (MCP tool claim_job).');
   if (c.holder !== holderOf(ctx.key)) {
-    throw new AppError(409, 'CLAIMED', c.holder === 'autopilot' ? "Bureau's own autopilot is applying to this job." : 'Another agent is applying to this job.');
+    throw new AppError(409, 'CLAIMED', c.holder === 'autopilot' ? "Tally's own autopilot is applying to this job." : 'Another agent is applying to this job.');
   }
 }
 
@@ -217,7 +217,7 @@ export function claim(ctx: CallCtx, jobId: string, ttlMinutes: number) {
   const c = claimJob(jobId, holderOf(ctx.key), ttl);
   if (!c) {
     const holder = activeClaim(jobId)?.holder;
-    throw new AppError(409, 'CLAIMED', holder === 'autopilot' ? "Bureau's own autopilot is applying to this job." : 'Another agent is applying to this job.');
+    throw new AppError(409, 'CLAIMED', holder === 'autopilot' ? "Tally's own autopilot is applying to this job." : 'Another agent is applying to this job.');
   }
   recordStep(Date.now(), { campaignId: pipelineState(jobId)?.campaignId ?? null, jobId, step: 'claim', status: 'external', detail: { keyId: ctx.key.id, expiresAt: c.expiresAt } });
   return ClaimResponse.parse(c);
@@ -229,7 +229,7 @@ export function release(ctx: CallCtx, jobId: string) {
   return { ok: true as const };
 }
 
-/** States from which Bureau may write a packet for an external agent. */
+/** States from which Tally may write a packet for an external agent. */
 const WRITE_FROM: ReadonlySet<PipelineState> = new Set(['selected', 'written', 'failed', 'needs_you', 'rehearsed']);
 
 export async function packet(ctx: CallCtx, jobId: string) {
@@ -240,9 +240,9 @@ export async function packet(ctx: CallCtx, jobId: string) {
   if (row?.state === 'submitted') throw new AppError(409, 'ALREADY_SUBMITTED', 'This job has already been applied to.');
   let p = loadPacket(jobId);
   if (!p) {
-    if (row?.state === 'writing') throw new AppError(409, 'BUSY', 'Bureau is writing this packet right now. Try again in a minute.');
+    if (row?.state === 'writing') throw new AppError(409, 'BUSY', 'Tally is writing this packet right now. Try again in a minute.');
     if (!row || !WRITE_FROM.has(row.state)) {
-      throw new AppError(409, 'NOT_SELECTED', `Bureau writes packets only for selected jobs; this one is ${row?.state ?? 'not in the pipeline'}.`);
+      throw new AppError(409, 'NOT_SELECTED', `Tally writes packets only for selected jobs; this one is ${row?.state ?? 'not in the pipeline'}.`);
     }
     const ai = takeAi(ctx.key.id);
     if (!ai.ok) throw new AppError(429, 'AI_RATE_LIMITED', `This key has used its hourly allowance of written packets and answers. Retry in ${ai.retryAfterSec} s.`);
@@ -260,7 +260,7 @@ export async function packet(ctx: CallCtx, jobId: string) {
     }
     if ('skipped' in res) {
       transition(jobId, 'skipped', { reason: res.skipped });
-      throw new AppError(422, 'WRITER_SKIPPED', `Bureau decided not to apply: ${res.skipped}`);
+      throw new AppError(422, 'WRITER_SKIPPED', `Tally decided not to apply: ${res.skipped}`);
     }
     const parsed = ApplicationPacketSchema.safeParse(res);
     if (!parsed.success) {
@@ -275,7 +275,7 @@ export async function packet(ctx: CallCtx, jobId: string) {
     if (c && c.holder === holderOf(ctx.key) && Date.parse(c.expiresAt) - Date.now() < 10 * 60_000) claimJob(jobId, holderOf(ctx.key), 20);
   }
   if (!p.quality.truth.pass) {
-    throw new AppError(409, 'TRUTH_LOCK', "This packet did not pass Bureau's truth check. The owner has to review it in Bureau before anyone applies.");
+    throw new AppError(409, 'TRUTH_LOCK', "This packet did not pass Tally's truth check. The owner has to review it in Tally before anyone applies.");
   }
   return packetResponse(ctx, p);
 }

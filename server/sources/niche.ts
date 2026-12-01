@@ -201,7 +201,7 @@ export const ycombinator: Connector = {
   label: 'Y Combinator startups',
   kind: 'community',
   homepage: 'https://www.workatastartup.com',
-  description: 'YC startup roles: Hacker News job stories (official API) and Work at a Startup’s public listing pages. Applying on WAAS needs a YC account, so Bureau prefers each company’s own ATS when it can find it.',
+  description: 'YC startup roles: Hacker News job stories (official API) and Work at a Startup’s public listing pages. Applying on WAAS needs a YC account, so Tally prefers each company’s own ATS when it can find it.',
   defaultEnabled: true,
   async run(ctx) {
     const ids = await getJson<number[]>('https://hacker-news.firebaseio.com/v0/jobstories.json');

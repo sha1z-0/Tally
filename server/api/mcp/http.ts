@@ -41,7 +41,7 @@ export async function mcpHttpRoutes(app: FastifyInstance) {
     }
     try {
       await server.connect(transport);
-      const res = await transport.handleRequest(new Request('http://bureau.local/mcp', { method: 'POST', headers }), { parsedBody: req.body });
+      const res = await transport.handleRequest(new Request('http://tally.local/mcp', { method: 'POST', headers }), { parsedBody: req.body });
       const audit = req.apiAudit;
       if (audit) {
         const other = methods.filter((m) => m !== 'tools/call');

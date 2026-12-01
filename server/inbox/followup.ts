@@ -16,7 +16,7 @@ import { REPLY_CLASSES } from './stage.ts';
  * hiring contact published in the posting (or the company's own pages), drafted
  * by A04 (lint + truth lock), capped per day, and never after any reply that
  * moved the application, least of all a rejection. Scheduling, interviews and
- * offers are never answered by Bureau.
+ * offers are never answered by Tally.
  */
 
 export interface FollowUpCandidate {
@@ -47,7 +47,7 @@ const EMAIL_IN_TEXT = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
 
 /**
  * The hiring contact for an application: an address that appears in the
- * posting itself (so one posting can never point Bureau at someone else), that
+ * posting itself (so one posting can never point Tally at someone else), that
  * is not a no-reply or ATS robot, preferring the one we applied to.
  */
 export function hiringContact(app: { toEmail: string | null; applyEmail: string | null; description: string; jobUrl: string; companyDomain: string | null }): string | null {

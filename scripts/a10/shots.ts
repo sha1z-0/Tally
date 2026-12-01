@@ -1,9 +1,10 @@
 /**
  * Screenshots every page at 1440 px and 390 px for design review.
- *   BUREAU_URL=http://127.0.0.1:<port> npx tsx scripts/a10/shots.ts [only…]
+ *   TALLY_URL=http://127.0.0.1:<port> npx tsx scripts/a10/shots.ts [only…]
  * Point it at a server whose data dir was filled by scripts/a10/seed-demo.ts.
  * Writes design/shots/v2/<page>-<desktop|phone>.png.
  */
+import { envVar } from '../../server/env.ts';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,7 +12,7 @@ import { launchBrowser } from '../../server/services/browser.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.resolve(here, '../../design/shots/v2');
-const BASE = process.env.BUREAU_URL ?? 'http://127.0.0.1:4317';
+const BASE = envVar('URL') ?? 'http://127.0.0.1:4317';
 
 export const PAGES: { name: string; hash: string; wait?: string; maxHeight?: number }[] = [
   { name: 'overview', hash: '#/overview' },

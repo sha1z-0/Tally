@@ -9,8 +9,10 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+// The same lookup as server/env.ts (this file runs on plain node): TALLY_* first, then the pre-rename BUREAU_*.
+const envVar = (name) => process.env[`TALLY_${name}`] ?? process.env[`BUREAU_${name}`];
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const dataDir = process.env.BUREAU_DATA_DIR ?? path.join(os.tmpdir(), 'tally-sample', 'data');
+const dataDir = envVar('DATA_DIR') ?? path.join(os.tmpdir(), 'tally-sample', 'data');
 fs.mkdirSync(dataDir, { recursive: true });
 
 // One master key per sample folder, so saved test secrets survive a restart.
@@ -19,15 +21,15 @@ if (!fs.existsSync(keyFile)) fs.writeFileSync(keyFile, crypto.randomBytes(32).to
 
 const env = {
   ...process.env,
-  BUREAU_DATA_DIR: dataDir,
-  BUREAU_STARTUP_DIR: path.join(dataDir, '..', 'startup'),
-  BUREAU_REPLAY: '1',
-  BUREAU_JOBSPY_PYTHON: 'none',
-  BUREAU_EMBED: 'hash',
-  BUREAU_MASTER_KEY: fs.readFileSync(keyFile, 'utf8').trim(),
-  BUREAU_PORT: process.env.BUREAU_PORT ?? '4417',
-  BUREAU_DEV_WEB_PORT: process.env.BUREAU_DEV_WEB_PORT ?? '5417',
-  BUREAU_LOG: process.env.BUREAU_LOG ?? 'warn',
+  TALLY_DATA_DIR: dataDir,
+  TALLY_STARTUP_DIR: path.join(dataDir, '..', 'startup'),
+  TALLY_REPLAY: '1',
+  TALLY_JOBSPY_PYTHON: 'none',
+  TALLY_EMBED: 'hash',
+  TALLY_MASTER_KEY: fs.readFileSync(keyFile, 'utf8').trim(),
+  TALLY_PORT: envVar('PORT') ?? '4417',
+  TALLY_DEV_WEB_PORT: envVar('DEV_WEB_PORT') ?? '5417',
+  TALLY_LOG: envVar('LOG') ?? 'warn',
 };
 
 // --demo fills the sample folder with a made-up day first (scripts/demo-seed.ts).
@@ -37,7 +39,7 @@ if (process.argv.includes('--demo')) {
 }
 
 console.log(`Sample data in ${dataDir}`);
-console.log(`Open http://127.0.0.1:${env.BUREAU_DEV_WEB_PORT}`);
+console.log(`Open http://127.0.0.1:${env.TALLY_DEV_WEB_PORT}`);
 const child = spawn('npm', ['run', 'dev'], { cwd: root, env, stdio: 'inherit', shell: true });
 child.on('exit', (code) => process.exit(code ?? 0));
 for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => child.kill(sig));

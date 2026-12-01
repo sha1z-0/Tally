@@ -10,7 +10,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { FIXTURES } from './manifest.ts';
 
-export const REPLAY_SYSTEM = [{ type: 'text' as const, text: 'Bureau replay selfcheck (A11). You are a skeptical senior hiring manager scoring one cover letter.' }];
+export const REPLAY_SYSTEM = [{ type: 'text' as const, text: 'Tally replay selfcheck (A11). You are a skeptical senior hiring manager scoring one cover letter.' }];
 export const REPLAY_OK_CONTENT = 'Score this letter: "Your ledger API turns payment events into a general ledger, and I have spent two years on the other side of that problem."';
 export const REPLAY_BAD_CONTENT = 'Score this letter (malformed recording fixture).';
 export const RESEARCH_PROMPT = 'Research Lumen Ledger (lumenledger.example.com) for a cover-letter hook. Replay selfcheck fixture.';
@@ -45,7 +45,7 @@ export async function writeReplayFixtures() {
 
 const direct = !!process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url;
 if (direct) {
-  process.env.BUREAU_DATA_DIR ??= path.join((await import('node:os')).tmpdir(), 'bureau-replay-fixtures');
+  process.env.TALLY_DATA_DIR ??= path.join((await import('node:os')).tmpdir(), 'tally-replay-fixtures');
   console.log((await writeReplayFixtures()).join('\n'));
   process.exit(0);
 }

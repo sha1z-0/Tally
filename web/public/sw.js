@@ -4,7 +4,7 @@
  * It never touches /api (live data, sessions and the event stream always go
  * to the server) and never caches anything cross-origin.
  */
-const VERSION = 'bureau-shell-v2';
+const VERSION = 'tally-shell-v2';
 const SHELL = ['/', '/manifest.webmanifest', '/favicon.svg', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/maskable-512.png', '/icons/apple-touch-icon.png', '/icons/icon.svg'];
 
 self.addEventListener('install', (event) => {

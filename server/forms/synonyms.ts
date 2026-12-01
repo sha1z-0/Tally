@@ -10,7 +10,7 @@ import { labelNorm } from './normalize.ts';
  *  - eeo:       voluntary demographic questions: always the decline option
  *  - consent:   consent and certification checkboxes
  *  - generated: derived truthfully from the job (e.g. "how did you hear about us")
- *  - never:     data Bureau must never enter (government ids, date of birth): the owner does it
+ *  - never:     data Tally must never enter (government ids, date of birth): the owner does it
  */
 
 export type SynSource = 'profile' | 'file' | 'bank' | 'eeo' | 'consent' | 'generated' | 'never';
@@ -124,7 +124,7 @@ export const SYNONYMS: SynEntry[] = [
   // ── Signature dates: today ──
   { key: 'date_today', source: 'generated', labels: ['date', 'today s date', 'todays date', 'date signed', 'signature date', 'date of signature', 'signed on'] },
   { key: 'graduation_date', source: 'bank', labels: ['graduation date', 'graduation year', 'expected graduation', 'year of graduation', 'expected graduation date', 'date of graduation'] },
-  // ── Never entered by Bureau ──
+  // ── Never entered by Tally ──
   { key: 'date_of_birth', source: 'never', labels: ['date of birth', 'dob', 'birthday', 'birth date', 'geburtsdatum'], patterns: [/\b(date of birth|birth ?date|birthday)\b/] },
   { key: 'national_id', source: 'never', labels: ['social security number', 'ssn', 'national id', 'cnic', 'passport number', 'tax id', 'national insurance number', 'sin', 'id number'], patterns: [/\b(social security|ssn|national (id|identity|insurance)|passport|cnic|tax (id|number)|aadhaar|pan number)\b/] },
   { key: 'salary_history_ban', source: 'never', labels: ['bank account', 'iban', 'credit card'], patterns: [/\b(bank account|iban|credit card|routing number)\b/] },

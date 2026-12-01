@@ -3,7 +3,7 @@
  * smoke runs. Everything here is made up (example.net domains, a fictional
  * candidate from the writer's fixture scenario). Never point it at real data.
  *
- *   BUREAU_DATA_DIR=<temp dir> npx tsx scripts/a10/seed-demo.ts [--live]
+ *   TALLY_DATA_DIR=<temp dir> npx tsx scripts/a10/seed-demo.ts [--live]
  *
  * Runs offline: replay mode for Claude, hash embeddings, no network. The one
  * real writer run uses A04's recorded responses, so the Studio and the job
@@ -11,14 +11,15 @@
  * With --live the demo campaign's active hours include "now" (the sash shows
  * it applying soon); without it the campaign rests until its window opens.
  */
+import { envVar } from '../../server/env.ts';
 import crypto from 'node:crypto';
 
-if (!process.env.BUREAU_DATA_DIR) {
-  console.error('Set BUREAU_DATA_DIR to a temporary folder first.');
+if (!envVar('DATA_DIR')) {
+  console.error('Set TALLY_DATA_DIR to a temporary folder first.');
   process.exit(1);
 }
-process.env.BUREAU_REPLAY = '1';
-process.env.BUREAU_EMBED ??= 'hash';
+process.env.TALLY_REPLAY = '1';
+process.env.TALLY_EMBED ??= 'hash';
 
 export interface DemoSeed {
   campaignId: string;

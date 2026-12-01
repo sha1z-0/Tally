@@ -257,7 +257,7 @@ export async function campaignRoutes(app: FastifyInstance) {
       ntfy: { ...s.ntfy, enabled: channel === 'ntfy', alerts: true },
       ready: { ...s.ready, enabled: false },
     };
-    const res = await deliver(kind, { title: 'Bureau test message', body: 'If you can read this, notifications reach you.' }, only);
+    const res = await deliver(kind, { title: 'Tally test message', body: 'If you can read this, notifications reach you.' }, only);
     if (!res.via.includes(channel)) {
       const err = res.errors.find((x) => x.channel === channel)?.message ?? `${channel} is not set up yet.`;
       throw new AppError(502, 'NOTIFY_FAILED', err);

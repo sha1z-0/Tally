@@ -8,7 +8,7 @@ import { recipeValue } from '../forms/recipeRun.ts';
 
 /**
  * Value keys: the only way the agent can put data into a form. It names a key,
- * Bureau resolves the value from the profile, the packet or the answer bank
+ * Tally resolves the value from the profile, the packet or the answer bank
  * (through A05's recipe resolver, so compiled recipes resolve exactly the same
  * way). Free-typed facts are impossible by construction.
  *
@@ -67,7 +67,7 @@ export interface CatalogueEntry {
 
 const DUMMY = { id: 'x', kind: 'text', label: '', labelNorm: '', required: false, step: 0, signature: '' } as never;
 
-/** Every value key the agent may use, with whether Bureau has a value for it. Values themselves are never shown. */
+/** Every value key the agent may use, with whether Tally has a value for it. Values themselves are never shown. */
 export function catalogue(ctx: ValueCtx): CatalogueEntry[] {
   const out: CatalogueEntry[] = [];
   const c = ctx.candidate;
@@ -103,7 +103,7 @@ export function isKnownKey(valueKey: string, ctx: ValueCtx): boolean {
 export function resolveKey(valueKey: string, field: ExtractedField, ctx: ValueCtx, suggested: Map<string, MappedValue>): { value: MappedValue } | { error: string } {
   if (valueKey === 'suggested') {
     const s = suggested.get(field.id);
-    if (!s || s.unknown || !s.value) return { error: `Bureau has no confident value for "${field.label}"` };
+    if (!s || s.unknown || !s.value) return { error: `Tally has no confident value for "${field.label}"` };
     return { value: s };
   }
   if (!isKnownKey(valueKey, ctx)) return { error: `"${valueKey.slice(0, 60)}" is not a value key (values are never typed freely)` };

@@ -5,7 +5,7 @@ import { atsFamilyOf, baseDomain, companyTokens, hostOf } from './domains.ts';
 /**
  * Verification codes and links, held in memory only. They never touch the
  * database, the event log or the bus in plain text, and they expire 15 minutes
- * after Bureau sees them. Each one is handed out at most once.
+ * after Tally sees them. Each one is handed out at most once.
  */
 
 export const CODE_TTL_MS = 15 * 60_000;

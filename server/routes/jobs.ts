@@ -175,7 +175,7 @@ export async function jobRoutes(app: FastifyInstance) {
     if (!added.length) {
       const existing = get<{ id: string }>('SELECT id FROM jobs WHERE url = ?', raw.url);
       if (existing) return { id: existing.id, duplicate: true };
-      throw new AppError(422, 'NOT_TECH', 'That does not look like a tech role, so Bureau skipped it.');
+      throw new AppError(422, 'NOT_TECH', 'That does not look like a tech role, so Tally skipped it.');
     }
     const profile = loadProfile();
     if (profile) await scoreJobs(added, profile, undefined, { skipFilters: true }).catch(() => 0);

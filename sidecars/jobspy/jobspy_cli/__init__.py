@@ -1,1 +1,1 @@
-"""Bureau JobSpy sidecar (see __main__.py)."""
+"""Tally JobSpy sidecar (see __main__.py)."""

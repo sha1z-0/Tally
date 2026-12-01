@@ -11,7 +11,7 @@ import type { Frame, Page } from 'playwright-core';
  *              roots: kind, label, required, options, section, repeating group,
  *              EEO flag, stable selectors; plus "Add another" buttons, wizard
  *              navigation buttons and apply links. Controls are stamped with
- *              `data-bureau-id` (stable across re-extracts of the same document).
+ *              `data-tally-id` (stable across re-extracts of the same document).
  *  - read      the current value of stamped fields (and filename chips, errors).
  *  - options   the visible options of an open listbox / suggestion menu.
  *  - errors    visible validation messages and aria-invalid controls.
@@ -22,7 +22,7 @@ import type { Frame, Page } from 'playwright-core';
  */
 export const PAGE_LIB = String.raw`(op, arg) => {
   const W = window;
-  const S = W.__bureauState || (W.__bureauState = { seq: {} });
+  const S = W.__tallyState || (W.__tallyState = { seq: {} });
   const norm = (s) => String(s == null ? '' : s).replace(/[ \s]+/g, ' ').trim();
   const GENERIC = /^(attach|attach file|upload|upload file|choose( a)? files?|browse|select|select\.\.\.|select one|enter manually|or|drop files? here|drag (and|&) drop.*|paste|\+|add|remove|delete|clear|required|optional|\*|locate me|no file chosen)$/i;
   const CONTROL_SEL = 'input:not([type=hidden]),select,textarea,[role=combobox],[role=radio],[role=checkbox],[role=textbox],[role=spinbutton],[contenteditable=""],[contenteditable=true]';
@@ -63,7 +63,7 @@ export const PAGE_LIB = String.raw`(op, arg) => {
           const r = c.getAttribute('role');
           if (r === 'listbox' || r === 'option' || r === 'tooltip' || r === 'combobox') continue;
           if (t === 'BUTTON' && c.getAttribute('aria-haspopup')) continue;
-          if (c.hasAttribute('data-bureau-skiptext')) continue;
+          if (c.hasAttribute('data-tally-skiptext')) continue;
           // A <slot> shows the light-DOM content assigned to it (a label projected into a shadow <label>).
           if (t === 'SLOT' && c.assignedNodes && c.assignedNodes({ flatten: true }).length) {
             for (const a of c.assignedNodes({ flatten: true })) {
@@ -351,22 +351,22 @@ export const PAGE_LIB = String.raw`(op, arg) => {
     return false;
   }
   function stampField(el, prefix) {
-    const cur = el.getAttribute('data-bureau-id');
+    const cur = el.getAttribute('data-tally-id');
     if (cur && cur.indexOf(prefix) === 0 && cur.indexOf(':') < 0) return cur;
     S.seq[prefix] = S.seq[prefix] || 0;
     const id = prefix + (S.seq[prefix]++);
-    el.setAttribute('data-bureau-id', id);
+    el.setAttribute('data-tally-id', id);
     return id;
   }
   function stampGroup(members, prefix) {
     const first = members[0];
-    let id = first.getAttribute('data-bureau-group');
+    let id = first.getAttribute('data-tally-group');
     if (!id || id.indexOf(prefix) !== 0) {
       S.seq[prefix] = S.seq[prefix] || 0;
       id = prefix + (S.seq[prefix]++);
-      first.setAttribute('data-bureau-group', id);
+      first.setAttribute('data-tally-group', id);
     }
-    members.forEach((m, i) => m.setAttribute('data-bureau-id', id + ':' + i));
+    members.forEach((m, i) => m.setAttribute('data-tally-id', id + ':' + i));
     return id;
   }
   function stampAttr(el, attr, prefix) {
@@ -456,12 +456,12 @@ export const PAGE_LIB = String.raw`(op, arg) => {
         if (!visible(el) || honeypot(el, '')) continue;
         const raw = norm(el.getAttribute('label')) || norm(el.getAttribute('aria-label')) || labelOf(el) || humanName(el.getAttribute('name'));
         const id = stampField(el, prefix);
-        el.setAttribute('data-bureau-closed', '1');
+        el.setAttribute('data-tally-closed', '1');
         const label = cleanLabel(raw);
         out.push({ id, kind: 'text', rawLabel: raw, label, required: el.hasAttribute('required') || el.getAttribute('aria-required') === 'true' || requiredMark(raw), meta: { closed: true }, el, selectors: selectorsFor(el, label) });
         continue;
       }
-      // A required field Bureau cannot reach at all (a closed shadow root that is not form-associated):
+      // A required field Tally cannot reach at all (a closed shadow root that is not form-associated):
       // reported so the run stops before submit instead of sending a form the page will refuse.
       if (!native && !custom && opaqueHost(el)) {
         consumed.add(el);
@@ -473,7 +473,7 @@ export const PAGE_LIB = String.raw`(op, arg) => {
         continue;
       }
       if (!native && !custom) continue;
-      if (el.closest('[role="listbox"], [role="menu"], nav, header, footer, [data-bureau-ignore]')) continue;
+      if (el.closest('[role="listbox"], [role="menu"], nav, header, footer, [data-tally-ignore]')) continue;
       if (el.disabled || el.getAttribute('aria-disabled') === 'true') continue;
       const type = (el.getAttribute('type') || (tag === 'INPUT' ? 'text' : tag)).toLowerCase();
       if (tag === 'INPUT' && ['hidden', 'submit', 'button', 'image', 'reset', 'password', 'search'].indexOf(type) >= 0) continue;
@@ -602,7 +602,7 @@ export const PAGE_LIB = String.raw`(op, arg) => {
       const meta = {};
       if (nat) {
         const id = stampField(el, prefix);
-        nat.setAttribute("data-bureau-native", id);
+        nat.setAttribute("data-tally-native", id);
         const opts = Array.from(nat.options).filter((o) => !isPlaceholderOption(o) && !o.disabled).map((o) => norm(o.text)).filter(Boolean);
         out.push({ id, kind: 'combobox', rawLabel: raw, label, required, options: opts, meta: { trigger: 'button', native: true }, el, selectors: selectorsFor(nat, label) });
         continue;
@@ -646,7 +646,7 @@ export const PAGE_LIB = String.raw`(op, arg) => {
             consumed.add(picker.el);
             meta.cc = picker.kind;
             const fid = stampField(el, prefix);
-            picker.el.setAttribute('data-bureau-cc', fid);
+            picker.el.setAttribute('data-tally-cc', fid);
             out.push({ id: fid, kind, rawLabel: raw, label, required, meta, el, selectors: selectorsFor(el, label) });
             continue;
           }
@@ -694,7 +694,7 @@ export const PAGE_LIB = String.raw`(op, arg) => {
       const t0 = b.tagName;
       const isBtn = t0 === 'BUTTON' || (t0 === 'INPUT' && /^(submit|button)$/i.test(b.type)) || b.getAttribute('role') === 'button' || t0 === 'A';
       if (!isBtn || !visible(b) || b.disabled || b.getAttribute('aria-disabled') === 'true') continue;
-      if (b.closest('[role="listbox"], [role="menu"], [data-bureau-ignore]')) continue;
+      if (b.closest('[role="listbox"], [role="menu"], [data-tally-ignore]')) continue;
       let t = norm(t0 === 'INPUT' ? b.value : (b.innerText || b.textContent)) || norm(b.getAttribute('aria-label'));
       // A button in an open shadow root often shows light-DOM text through a <slot> (innerText misses it):
       // such a button counts as wizard navigation (Next / Submit), never as an "Add" or "Apply" control.
@@ -703,7 +703,7 @@ export const PAGE_LIB = String.raw`(op, arg) => {
       if (!t || t.length > 70) continue;
       const da = b.getAttribute('data-automation-id') || '';
       if (!slotted && (/^add\b(?!ress)/i.test(t.replace(/^[^a-z]+/i, '')) || /^add(Button)?$|-add$/i.test(da))) {
-        const id = stampAttr(b, 'data-bureau-add', prefix + 'a');
+        const id = stampAttr(b, 'data-tally-add', prefix + 'a');
         let ctx = t + ' ' + attrsOf(b) + ' ' + (b.getAttribute('data-test') || '') + ' ' + (b.getAttribute('data-ui') || '');
         let up = parentOf(b);
         for (let k = 0; up && k < 4 && groupKind(ctx) === 'other'; k++, up = parentOf(up)) {
@@ -720,10 +720,10 @@ export const PAGE_LIB = String.raw`(op, arg) => {
       else if (/^(submit|send|complete( application)?|finish|submit (my |your )?application|send application|apply now|apply)$/i.test(t) || /SubmitButton|submitButton/.test(da) || (t0 !== 'A' && b.type === 'submit' && !/^(next|continue|search|sign|log|create|verify|back|cancel)/i.test(t))) kind = 'submit';
       else if (/^(back|previous)\b/i.test(t)) kind = 'back';
       if (!slotted && (/^(apply( now| for this (job|position|role)| to this (job|position))?|i'?m interested|apply manually|start (your )?application|apply for job)$/i.test(t) || /adventureButton|applyManually/.test(da))) {
-        applies.push({ id: stampAttr(b, 'data-bureau-nav', prefix + 'n'), text: t, href: t0 === 'A' ? b.getAttribute('href') || '' : '', target: b.getAttribute('target') || '', inForm: !!b.closest('form'), da });
+        applies.push({ id: stampAttr(b, 'data-tally-nav', prefix + 'n'), text: t, href: t0 === 'A' ? b.getAttribute('href') || '' : '', target: b.getAttribute('target') || '', inForm: !!b.closest('form'), da });
       }
       if (!kind) continue;
-      navs.push({ id: stampAttr(b, 'data-bureau-nav', prefix + 'n'), text: t, kind, type: (b.getAttribute('type') || '').toLowerCase(), inForm: !!b.closest('form'), da, tag: t0 });
+      navs.push({ id: stampAttr(b, 'data-tally-nav', prefix + 'n'), text: t, kind, type: (b.getAttribute('type') || '').toLowerCase(), inForm: !!b.closest('form'), da, tag: t0 });
     }
     const forms = document.querySelectorAll('form').length;
     return { fields, adders, navs, applies, forms, url: location.href, title: document.title };
@@ -747,8 +747,8 @@ export const PAGE_LIB = String.raw`(op, arg) => {
     for (const it of items) {
       const id = it.id;
       const kind = it.kind;
-      const el = byStamp('data-bureau-id', id)[0];
-      const members = byStamp('data-bureau-group', id).length ? deepAll('[data-bureau-id^="' + id + ':"]') : [];
+      const el = byStamp('data-tally-id', id)[0];
+      const members = byStamp('data-tally-group', id).length ? deepAll('[data-tally-id^="' + id + ':"]') : [];
       if (!el && !members.length) { res[id] = { exists: false, value: '' }; continue; }
       const anchor = el || members[0];
       let value = '';
@@ -762,7 +762,7 @@ export const PAGE_LIB = String.raw`(op, arg) => {
         value = on ? optionLabel(on) : '';
       } else if (members.length && kind === 'checkbox') {
         value = members.filter((m) => m.checked || m.getAttribute('aria-checked') === 'true').map(optionLabel).join('; ');
-      } else if (el.getAttribute('data-bureau-closed')) {
+      } else if (el.getAttribute('data-tally-closed')) {
         value = formValueOf(el);
       } else if (el.tagName === 'SELECT') {
         const sel = Array.from(el.selectedOptions || []).filter((o) => !isPlaceholderOption(o));
@@ -787,11 +787,11 @@ export const PAGE_LIB = String.raw`(op, arg) => {
         value = el.value;
         if (kind === 'combobox' || kind === 'location') display = displayOf(el);
         if (kind === 'phone') {
-          const cc = byStamp('data-bureau-cc', id)[0];
+          const cc = byStamp('data-tally-cc', id)[0];
           if (cc) display = cc.tagName === 'SELECT' ? norm(cc.selectedOptions[0] && cc.selectedOptions[0].text) : norm(cc.getAttribute('title') || cc.getAttribute('aria-label') || cc.textContent);
         }
-      } else if (byStamp('data-bureau-native', id)[0]) {
-        const nat = byStamp('data-bureau-native', id)[0];
+      } else if (byStamp('data-tally-native', id)[0]) {
+        const nat = byStamp('data-tally-native', id)[0];
         value = Array.from(nat.selectedOptions || []).filter((o) => !isPlaceholderOption(o)).map((o) => norm(o.text)).join('; ');
         display = norm(el.innerText || el.textContent);
       } else if (it.trigger || el.getAttribute('aria-haspopup') === 'listbox' || el.getAttribute('role') === 'combobox') {
@@ -809,7 +809,7 @@ export const PAGE_LIB = String.raw`(op, arg) => {
   function options(arg) {
     let scope = null;
     if (arg && arg.forId) {
-      const el = byStamp('data-bureau-id', arg.forId)[0];
+      const el = byStamp('data-tally-id', arg.forId)[0];
       const ctl = el && (el.getAttribute('aria-controls') || el.getAttribute('aria-owns'));
       if (ctl) scope = (rootOf(el).getElementById ? rootOf(el).getElementById(ctl) : null) || document.getElementById(ctl);
       if (scope && !visible(scope) && !Array.from(scope.querySelectorAll('[role=option]')).some(visible)) scope = null;
@@ -825,7 +825,7 @@ export const PAGE_LIB = String.raw`(op, arg) => {
       if (o.querySelector('input, select, textarea')) continue;
       if (!o.matches('[role="option"], [role="menuitemcheckbox"], [role="menuitemradio"], .pac-item, .select2-result-selectable, .MuiAutocomplete-option, [data-automation-id="promptOption"], [data-automation-id="menuItem"]') && !o.closest('[role="listbox"], [role="menu"], .pac-container, [class*="menu" i], [class*="dropdown" i], [class*="results" i], [class*="suggest" i], [class*="popover" i], [class*="popup" i]')) continue;
       seen.add(o);
-      const id = stampAttr(o, 'data-bureau-opt', 'o');
+      const id = stampAttr(o, 'data-tally-opt', 'o');
       out.push({ opt: id, text: norm(o.innerText || o.textContent).replace(/\s*[›»▸▶❯>]+\s*$/, '').slice(0, 200) });
       if (out.length >= 200) break;
     }
@@ -895,12 +895,12 @@ export const PAGE_LIB = String.raw`(op, arg) => {
   if (op === 'confirm') return confirmCheck(arg);
   if (op === 'fingerprint') return fingerprint();
   if (op === 'blur') {
-    const el = byStamp('data-bureau-id', arg.id)[0];
+    const el = byStamp('data-tally-id', arg.id)[0];
     if (el) { el.dispatchEvent(new FocusEvent('focusout', { bubbles: true })); if (el.blur) el.blur(); el.dispatchEvent(new Event('change', { bubbles: true })); }
     return !!el;
   }
   if (op === 'selectOptions') {
-    const el = byStamp('data-bureau-id', arg.id)[0];
+    const el = byStamp('data-tally-id', arg.id)[0];
     if (!el || el.tagName !== 'SELECT') return [];
     return Array.from(el.options).map((o, i) => ({ index: i, text: norm(o.text), value: o.value, placeholder: isPlaceholderOption(o), disabled: o.disabled }));
   }
@@ -909,10 +909,10 @@ export const PAGE_LIB = String.raw`(op, arg) => {
     for (const s of arg.selectors) {
       let els = [];
       try { els = deepAll(s); } catch (e) { els = []; }
-      const v = els.filter((e) => visible(e) || (e.type === 'file') || e.getAttribute('data-bureau-group'));
+      const v = els.filter((e) => visible(e) || (e.type === 'file') || e.getAttribute('data-tally-group'));
       if (v.length === 1) {
         const e = v[0];
-        found.push({ selector: s, id: e.getAttribute('data-bureau-id') || (e.getAttribute('data-bureau-group') || ''), group: e.getAttribute('data-bureau-group') || '' });
+        found.push({ selector: s, id: e.getAttribute('data-tally-id') || (e.getAttribute('data-tally-group') || ''), group: e.getAttribute('data-tally-group') || '' });
       }
     }
     return found;
@@ -934,15 +934,15 @@ export const PAGE_LIB = String.raw`(op, arg) => {
       if (!box || box.tagName === 'FORM' || box === document.body) continue;
       if (box.querySelectorAll('input:not([type=hidden]), textarea, select').length > 12) continue;
       // The fields this save commits (they empty out afterwards): reported so verification checks the saved entry instead.
-      const ids = Array.from(box.querySelectorAll('[data-bureau-id]')).map((e) => e.getAttribute('data-bureau-id'));
+      const ids = Array.from(box.querySelectorAll('[data-tally-id]')).map((e) => e.getAttribute('data-tally-id'));
       const values = Array.from(box.querySelectorAll('input:not([type=hidden]):not([type=checkbox]):not([type=radio]), textarea')).map((e) => norm(e.value)).filter((v) => v.length >= 3);
-      out.push({ id: stampAttr(b, 'data-bureau-nav', 'sb'), fields: ids, values });
+      out.push({ id: stampAttr(b, 'data-tally-nav', 'sb'), fields: ids, values });
     }
     return out;
   }
   if (op === 'saveNear') {
     // The "Save" / "Done" button of an inline sub-form opened by an "Add" button.
-    const adder = byStamp('data-bureau-add', arg.adderId)[0];
+    const adder = byStamp('data-tally-add', arg.adderId)[0];
     let n = adder ? parentOf(adder) : null;
     const BTN = 'button, [role="button"], input[type=button], input[type=submit]';
     for (let i = 0; n && i < 7; i++, n = parentOf(n)) {
@@ -955,7 +955,7 @@ export const PAGE_LIB = String.raw`(op, arg) => {
         const tag = b.getAttribute('data-ui') || b.getAttribute('data-test') || (host && (host.getAttribute('data-ui') || host.getAttribute('data-test'))) || '';
         return /^(save|done|ok|confirm|add|save (entry|position|education|experience)|save (position|education|experience) entry)$/i.test(text) || /save(-section)?$|-save$|^save/i.test(tag);
       });
-      if (hit) return stampAttr(hit, 'data-bureau-nav', 'sv');
+      if (hit) return stampAttr(hit, 'data-tally-nav', 'sv');
       if (n.tagName === 'FORM') break;
     }
     return null;

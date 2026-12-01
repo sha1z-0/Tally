@@ -1,5 +1,5 @@
 /**
- * Preloaded (`--import`) into every child process the e2e spawns (the Bureau
+ * Preloaded (`--import`) into every child process the e2e spawns (the Tally
  * server for the external-agent and UI-smoke stages, the autopilot workers):
  * safeFetch answers from the e2e feed set and refuses everything else, so no
  * child can reach a live site. Without it the server child's background work

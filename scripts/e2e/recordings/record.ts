@@ -11,7 +11,7 @@
  *
  * How: each round runs the real e2e (scout, match and write stages) in replay
  * mode, so every prompt is exactly the one the e2e sends. Replay writes each
- * request it has no recording for to the miss dump (BUREAU_REPLAY_DUMP); this
+ * request it has no recording for to the miss dump (TALLY_REPLAY_DUMP); this
  * script matches each dumped request to its authored answer (by task, company
  * and step, read from the prompt itself), validates it against the request's
  * output schema shape and saves it under the request's replay hash. The next
@@ -83,7 +83,7 @@ if (argv.includes('--clean')) {
 }
 
 function runE2e(): { sandbox: string | null; summary: string } {
-  const report = path.join(os.tmpdir(), `bureau-rec-report-${process.pid}.json`);
+  const report = path.join(os.tmpdir(), `tally-rec-report-${process.pid}.json`);
   const res = spawnSync(process.execPath, ['--import', 'tsx', path.join(ROOT, 'scripts', 'e2e.ts'), '--only', stages, '--keep', '--report', report], {
     cwd: ROOT,
     env: process.env,

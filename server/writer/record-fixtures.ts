@@ -16,10 +16,10 @@ import os from 'node:os';
 import path from 'node:path';
 import type { z } from 'zod/v4';
 
-const sandbox = fs.mkdtempSync(path.join(os.tmpdir(), 'bureau-a04-rec-'));
-process.env.BUREAU_DATA_DIR = path.join(sandbox, 'data');
-process.env.BUREAU_EMBED = 'hash';
-delete process.env.BUREAU_REPLAY;
+const sandbox = fs.mkdtempSync(path.join(os.tmpdir(), 'tally-a04-rec-'));
+process.env.TALLY_DATA_DIR = path.join(sandbox, 'data');
+process.env.TALLY_EMBED = 'hash';
+delete process.env.TALLY_REPLAY;
 const preview = process.argv.includes('--preview');
 
 const F = await import('./fixtures.ts');

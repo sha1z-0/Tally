@@ -12,7 +12,7 @@ import os from 'node:os';
 import path from 'node:path';
 
 // Never touch the real database: replayHash lives in a module that opens it.
-process.env.BUREAU_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'bureau-a02-fixtures-'));
+process.env.TALLY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'tally-a02-fixtures-'));
 
 const { replayHash, FIXTURES_DIR } = await import('../ai/claude.ts');
 const { buildSystemBlocks, renderBatchContent } = await import('./assessment.ts');

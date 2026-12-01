@@ -2,7 +2,7 @@
  * A09's test world, shared by the selfcheck (scripts/checks/a09-inbox.ts) and
  * the fixture recorder (scripts/a09/record-fixtures.ts) so both send Claude
  * byte-identical prompts. Fictional candidate, fictional companies on
- * example.* domains, fixed dates. Import only after BUREAU_DATA_DIR is set.
+ * example.* domains, fixed dates. Import only after TALLY_DATA_DIR is set.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -245,7 +245,7 @@ export const jobId = (key: string) => `a09-job-${key}`;
 export const companyId = (key: string) => `a09-co-${key}`;
 
 /** The SMTP Message-ID A08 journaled when it emailed Lumen Pay (email 08 replies to it). */
-export const LUMEN_SENT_ID = '<lumen-app-1@mail.bureau.example>';
+export const LUMEN_SENT_ID = '<lumen-app-1@mail.tally.example>';
 
 /** A fixed candidate for plans and gap reports (never read from the shared database in tests). */
 export const PROFILE: MasterProfile = {

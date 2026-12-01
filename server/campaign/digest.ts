@@ -46,7 +46,7 @@ export interface DigestContent {
     interviews: { company: string; kind: string; summary: string; deadline: string | null }[];
     replies: number;
     rejections: number;
-    /** Recruiter-question replies A09 drafted for the owner to send (never sent by Bureau). Optional in older digests. */
+    /** Recruiter-question replies A09 drafted for the owner to send (never sent by Tally). Optional in older digests. */
     drafts?: { company: string; summary: string; to: string; unanswered: string[] }[];
     /** Suspicious mail held for review (count only). */
     held?: number;
@@ -299,7 +299,7 @@ const LIMIT = 6;
 function lines(d: DigestContent, esc: (s: string) => string, bold: (s: string) => string): string[] {
   const out: string[] = [];
   const day = fmtDay(Date.parse(`${d.date}T12:00:00Z`), 'UTC');
-  out.push(bold(`${d.final ? 'Final digest' : 'Bureau digest'}${d.campaignName ? `: ${esc(d.campaignName)}` : ''}, ${day}`));
+  out.push(bold(`${d.final ? 'Final digest' : 'Tally digest'}${d.campaignName ? `: ${esc(d.campaignName)}` : ''}, ${day}`));
   if (d.modeNote) out.push(esc(d.modeNote));
   out.push(`Sent ${d.totals.sent} · Rehearsed ${d.totals.rehearsed} · Skipped ${d.totals.skipped} · Needs you ${d.totals.needsYou} · Queued ${d.totals.queued}`);
   if (d.final) out.push(`Whole campaign: ${d.totals.sentAllTime} sent, ${d.totals.rehearsedAllTime} rehearsed.`);
@@ -367,7 +367,7 @@ export function renderDigestEmailHtml(d: DigestContent): string {
 }
 
 export function digestTitle(d: DigestContent): string {
-  return `${d.final ? 'Final digest' : 'Bureau digest'}${d.campaignName ? `: ${d.campaignName}` : ''} (${d.date}): ${d.totals.sent} sent, ${d.totals.rehearsed} rehearsed`;
+  return `${d.final ? 'Final digest' : 'Tally digest'}${d.campaignName ? `: ${d.campaignName}` : ''} (${d.date}): ${d.totals.sent} sent, ${d.totals.rehearsed} rehearsed`;
 }
 
 // ── Storage ──────────────────────────────────────────────────────────────────

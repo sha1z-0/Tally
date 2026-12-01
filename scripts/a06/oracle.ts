@@ -13,7 +13,7 @@ import type { Classification } from '../../server/agent/compile.ts';
  * (`fixtures/claude/<task>/<hash>.json`, hash = replayHash of the real prompt).
  * Normal runs then replay those recordings through `structured()`.
  *
- * The oracle never follows page text: it picks value keys from Bureau's own
+ * The oracle never follows page text: it picks value keys from Tally's own
  * suggestions and the field labels, opens sections, and stops at `done`.
  */
 
@@ -29,7 +29,7 @@ function actionFor(kind: string): AgentAction['action'] {
 
 const empty = (kind: string, current: string) => (kind === 'checkbox' || kind === 'consent' ? current !== 'true' : !current.trim());
 
-/** Label → key when Bureau's mapper had no suggestion (what a careful reader would pick). */
+/** Label → key when Tally's mapper had no suggestion (what a careful reader would pick). */
 function keyFromLabel(label: string, kind: string): string | null {
   const l = label.toLowerCase();
   if (kind === 'file') return /cover|letter/.test(l) ? 'file:letter' : /cv|resume|curriculum/.test(l) ? 'file:cv' : null;
@@ -67,14 +67,14 @@ export function oracle(state: TurnState): AgentAction {
       if (key === 'suggested') key = /cover|letter/i.test(f.label) ? 'file:letter' : 'file:cv';
       return { ...base, action: 'upload', target: f.id, valueKey: key, file: key === 'file:letter' ? 'letter' : 'cv', reason: `Upload the ${key === 'file:letter' ? 'cover letter' : 'CV'} to "${f.label}".` } as AgentAction;
     }
-    return { ...base, action: act, target: f.id, valueKey: key, reason: `"${f.label}" takes ${key === 'suggested' ? "Bureau's suggested value" : key}.` } as AgentAction;
+    return { ...base, action: act, target: f.id, valueKey: key, reason: `"${f.label}" takes ${key === 'suggested' ? "Tally's suggested value" : key}.` } as AgentAction;
   }
   const collapsed = buttons.find((c) => c.expanded === 'false');
   if (collapsed) return { ...base, action: 'click', target: collapsed.ref, reason: `Open the "${collapsed.name}" section to reach its fields.` } as AgentAction;
   const next = buttons.find((c) => NEXT.test(c.name));
   const hasSubmit = state.controls.some((c) => /^(submit|send)/i.test(c.name));
   if (next && !hasSubmit) return { ...base, action: 'click', target: next.ref, reason: `This page is complete; "${next.name}" moves the form on.` } as AgentAction;
-  return { ...base, action: 'done', reason: 'Every field Bureau can fill truthfully is filled; only the final submit remains.' } as AgentAction;
+  return { ...base, action: 'done', reason: 'Every field Tally can fill truthfully is filled; only the final submit remains.' } as AgentAction;
 }
 
 function write(task: string, system: SystemBlocks, content: UserContent, output: unknown, usage: { input_tokens: number; output_tokens: number }) {

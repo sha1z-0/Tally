@@ -1,3 +1,4 @@
+import { envVar } from '../env.ts';
 import crypto from 'node:crypto';
 import { apiKey } from '../ai/claude.ts';
 import { deepScan } from '../ai/scout.ts';
@@ -310,7 +311,7 @@ async function pipeline(id: string, startedAt: string, t0: number, opts: ScoutOp
     const profile = loadProfile();
     try {
       if (!profile) throw new SourceUnavailable('Deep scan needs a profile (upload a CV).');
-      if (!apiKey() && process.env.BUREAU_REPLAY !== '1') throw new SourceUnavailable('Deep scan needs an Anthropic API key.');
+      if (!apiKey() && envVar('REPLAY') !== '1') throw new SourceUnavailable('Deep scan needs an Anthropic API key.');
       const raw = await deepScan(profile, cfg.roles.join(', '), cfg.maxAgeDays, log, (found) => {
         const m = mineResearch(found.text, found.sources);
         discovered += m.boards;

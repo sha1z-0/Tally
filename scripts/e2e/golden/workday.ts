@@ -18,7 +18,7 @@ const s = (str: string) => str.toLowerCase();
  * sign in to the account the first run created (Workday refuses a duplicate).
  */
 function strongPassword(email: string): string {
-  const h = crypto.createHash('sha256').update(`bureau-golden:${email}`).digest('base64url').replace(/[^A-Za-z0-9]/g, 'x');
+  const h = crypto.createHash('sha256').update(`tally-golden:${email}`).digest('base64url').replace(/[^A-Za-z0-9]/g, 'x');
   return `Atl@s-${h.slice(0, 10)}9Qz!`;
 }
 

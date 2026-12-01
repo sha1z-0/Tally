@@ -1,13 +1,14 @@
+import { envVar } from '../env.ts';
 import type { Locator, Page } from 'playwright-core';
 
 /**
  * Human-like pacing without deception: ordinary typing cadence and short pauses
- * between fields. No fingerprint tricks. `BUREAU_FORMS_FAST=1` (tests) or a
+ * between fields. No fingerprint tricks. `TALLY_FORMS_FAST=1` (tests) or a
  * replay run turns the delays down so the suite stays quick.
  */
 
 export function fastMode(): boolean {
-  return process.env.BUREAU_FORMS_FAST === '1' || process.env.BUREAU_REPLAY === '1';
+  return envVar('FORMS_FAST') === '1' || envVar('REPLAY') === '1';
 }
 
 export function jitter(min: number, max: number): number {

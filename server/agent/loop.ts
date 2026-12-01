@@ -1,3 +1,4 @@
+import { envVar } from '../env.ts';
 import crypto from 'node:crypto';
 import type { Frame, Page, Route } from 'playwright-core';
 import { type AgentAction, AgentActionSchema, type AgentRunResult } from '../contracts/agent.ts';
@@ -209,7 +210,7 @@ export async function claudeDecide(req: DecideRequest): Promise<AgentAction> {
 
 /** Screenshots go to Claude only on live runs: they would make replay hashes unstable. */
 async function withVision(page: Page, text: string): Promise<UserContent> {
-  if (REPLAY || process.env.BUREAU_RECORD === '1' || process.env.BUREAU_AGENT_VISION === '0') return text;
+  if (REPLAY || envVar('RECORD') === '1' || envVar('AGENT_VISION') === '0') return text;
   try {
     const buf = await page.screenshot({ type: 'jpeg', quality: 45, timeout: 5_000 });
     return [
@@ -360,10 +361,10 @@ export async function agentFill(ctx: AgentCtx, deps: AgentDeps = {}): Promise<Ag
       if (!here.ok) {
         await page.goBack({ timeout: 5_000 }).catch(() => {});
         if (!urlVerdict(page.url(), policy).ok) return await finish('blocked', `Left the application site: ${here.why}.`, 'failed');
-        notes.push(`Bureau went back: ${here.why}.`);
+        notes.push(`Tally went back: ${here.why}.`);
       }
       const captcha = await challengeOn(page);
-      if (captcha) return await finish('blocked', `A CAPTCHA (${captcha}) is on the page: Bureau never touches those, so it needs you.`, 'gave_up');
+      if (captcha) return await finish('blocked', `A CAPTCHA (${captcha}) is on the page: Tally never touches those, so it needs you.`, 'gave_up');
 
       // Observe.
       const ex = await extractStep(page, pageStep);
@@ -494,7 +495,7 @@ export async function agentFill(ctx: AgentCtx, deps: AgentDeps = {}): Promise<Ag
           }
           const before = await fingerprint(page);
           const target = controlTarget(page, c);
-          const loc = target.frame.locator(`[data-bureau-agent="${target.ref}"]`).first();
+          const loc = target.frame.locator(`[data-tally-agent="${target.ref}"]`).first();
           const click = () => loc.click({ timeout: 5_000 }).then(() => true).catch(() => false);
           const clicked = verdict.next ? await withSubmitAllowed(page, click) : await click();
           await settle(page, 400);
@@ -544,7 +545,7 @@ export async function agentFill(ctx: AgentCtx, deps: AgentDeps = {}): Promise<Ag
           if (v.verified) {
             publish();
             await rec.add({ action: 'done', selectors: [], step: pageStep, ok: true, note: a.reason.slice(0, 200) || undefined });
-            return await finish('done', `Filled and verified ${intended.size} field(s) in ${turn + 1} turn(s); waiting for Bureau's verified submit.`, 'verified');
+            return await finish('done', `Filled and verified ${intended.size} field(s) in ${turn + 1} turn(s); waiting for Tally's verified submit.`, 'verified');
           }
           doneTries++;
           say(`not yet: ${v.problems.slice(0, 4).join('; ')}`);

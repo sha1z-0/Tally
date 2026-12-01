@@ -4,6 +4,7 @@
  * and the downstream stages run on fixture fallbacks (seeded jobs, fixture
  * packets) so they don't wait on each other.
  */
+import { envVar } from '../../server/env.ts';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -88,7 +89,7 @@ function itemFromError(s: StageApi, name: string, err: unknown) {
   const p = pendingReason(err);
   if (p) return s.item(name, 'pending', p);
   if (/blockedbyclient|BLOCKED_BY_CLIENT/i.test(msg)) {
-    return s.item(name, 'pending', 'the guarded browser refuses the loopback fixture origins (BUREAU_FIXTURE_ORIGINS, requests/A11.md §2)');
+    return s.item(name, 'pending', 'the guarded browser refuses the loopback fixture origins (TALLY_FIXTURE_ORIGINS, requests/A11.md §2)');
   }
   return s.item(name, 'fail', msg);
 }
@@ -568,7 +569,7 @@ export const alert: Stage<E2EContext> = {
     assert.ok(p.days.length > 0 && p.gaps.length > 0 && p.talkingPoints.length > 0, 'plan has days, gaps and talking points');
     s.note(`learning plan: ${p.days.length} days, gaps ${p.gaps.slice(0, 3).join(', ')}`);
     const replies = countRows('events', "kind LIKE '%sent%' AND message LIKE '%Lumen Ledger%'");
-    assert.equal(replies, 0, 'Bureau must never auto-reply to an interview');
+    assert.equal(replies, 0, 'Tally must never auto-reply to an interview');
     s.note('no auto-reply to the interview');
   },
 };
@@ -608,7 +609,7 @@ export const digest: Stage<E2EContext> = {
 // ─────────────────────────────────────────────── worker-process scenarios
 
 function workerEnv(ctx: E2EContext, dataDir: string, extra: Record<string, string> = {}) {
-  return { ...ctx.childEnv, BUREAU_DATA_DIR: dataDir, ...extra };
+  return { ...ctx.childEnv, TALLY_DATA_DIR: dataDir, ...extra };
 }
 
 async function seedWorker(ctx: E2EContext, dir: string, name: string, formIds: string[]) {
@@ -622,7 +623,7 @@ async function seedWorker(ctx: E2EContext, dir: string, name: string, formIds: s
 }
 
 function readStates(dir: string): { job_id: string; state: string; last_error: string | null }[] {
-  const db = new DatabaseSync(path.join(dir, 'bureau.db'), { readOnly: true });
+  const db = new DatabaseSync(path.join(dir, 'tally.db'), { readOnly: true });
   try {
     db.exec('PRAGMA busy_timeout = 3000');
     return db.prepare('SELECT job_id, state, last_error FROM pipeline').all() as { job_id: string; state: string; last_error: string | null }[];
@@ -632,7 +633,7 @@ function readStates(dir: string): { job_id: string; state: string; last_error: s
 }
 
 function campaignStatus(dir: string, id: string): string | null {
-  const db = new DatabaseSync(path.join(dir, 'bureau.db'), { readOnly: true });
+  const db = new DatabaseSync(path.join(dir, 'tally.db'), { readOnly: true });
   try {
     db.exec('PRAGMA busy_timeout = 3000');
     return (db.prepare('SELECT status FROM campaigns WHERE id = ?').get(id) as { status: string } | undefined)?.status ?? null;
@@ -662,7 +663,7 @@ export const crash: Stage<E2EContext> = {
     s.note(`worker sandbox seeded: ${formIds.length} selected jobs`);
     const mark = new Map(formIds.map((id) => [id, ctx.fx.submissions({ formId: id }).at(-1)?.seq ?? 0]));
     const env = workerEnv(ctx, dir, { E2E_CAMPAIGN_ID: seeded.campaignId });
-    const first = spawnTs('scripts/e2e/worker.ts', ['run'], env, { echo: !!process.env.BUREAU_E2E_DEBUG, label: 'worker#1' });
+    const first = spawnTs('scripts/e2e/worker.ts', ['run'], env, { echo: !!envVar('E2E_DEBUG'), label: 'worker#1' });
     const midFill = await waitUntil(
       () => first.child.exitCode !== null || readStates(dir).some((x) => ['filling', 'verified'].includes(x.state)) || formIds.some((id) => ctx.fx.submissions({ formId: id }).some((x) => x.seq > mark.get(id)!)),
       120_000,
@@ -682,7 +683,7 @@ export const crash: Stage<E2EContext> = {
     first.kill('SIGKILL');
     await first.exited;
     s.note(`SIGKILLed the autopilot mid-fill (states: ${readStates(dir).map((x) => x.state).join(', ')})`);
-    const second = spawnTs('scripts/e2e/worker.ts', ['resume'], env, { echo: !!process.env.BUREAU_E2E_DEBUG, label: 'worker#2' });
+    const second = spawnTs('scripts/e2e/worker.ts', ['resume'], env, { echo: !!envVar('E2E_DEBUG'), label: 'worker#2' });
     const done = await waitUntil(() => second.child.exitCode !== null || readStates(dir).every((x) => TERMINAL.has(x.state)), 240_000, 500);
     const states = readStates(dir);
     second.kill('SIGKILL');
@@ -711,7 +712,7 @@ export const killSwitch: Stage<E2EContext> = {
     const formIds = ['workable', 'recruitee-careers', 'personio-job', 'teamtailor-careersite'];
     const seeded = await seedWorker(ctx, dir, 'E2E kill', formIds);
     const env = workerEnv(ctx, dir, { E2E_CAMPAIGN_ID: seeded.campaignId });
-    const p = spawnTs('scripts/e2e/worker.ts', ['run'], env, { echo: !!process.env.BUREAU_E2E_DEBUG, label: 'worker' });
+    const p = spawnTs('scripts/e2e/worker.ts', ['run'], env, { echo: !!envVar('E2E_DEBUG'), label: 'worker' });
     try {
       const busy = await waitUntil(() => p.child.exitCode !== null || readStates(dir).some((x) => ['writing', 'written', 'filling'].includes(x.state)), 120_000, 150);
       if (p.child.exitCode !== null || !busy) {
@@ -811,7 +812,7 @@ export const external: Stage<E2EContext> = {
       assert.equal(cv.subarray(0, 5).toString('latin1'), '%PDF-', 'signed CV URL serves the PDF');
       const tampered = await fetch(new URL(files.cv.replace(/.$/, (c) => (c === 'A' ? 'B' : 'A')), base));
       assert.ok([401, 403, 404].includes(tampered.status), `tampered file token → ${tampered.status}`);
-      const traversal = await fetch(`${base}/api/v1/files/..%2f..%2fbureau.db`);
+      const traversal = await fetch(`${base}/api/v1/files/..%2f..%2ftally.db`);
       assert.ok([400, 401, 403, 404].includes(traversal.status), `traversal → ${traversal.status}`);
       s.note('packet with signed file URLs; tampered and traversal tokens refused');
       const cvPath = path.join(ctx.sandbox, 'external-cv.pdf');
@@ -833,7 +834,7 @@ export const external: Stage<E2EContext> = {
 
       // The scripted fake agent fills the replica with those answers.
       const { chromium } = await import('playwright-core');
-      const browser = await chromium.launch(process.env.BUREAU_CHROME_PATH ? { executablePath: process.env.BUREAU_CHROME_PATH, headless: !ctx.headful } : { channel: 'chrome', headless: !ctx.headful }).catch(() => chromium.launch({ channel: 'msedge', headless: !ctx.headful }));
+      const browser = await chromium.launch(envVar('CHROME_PATH') ? { executablePath: envVar('CHROME_PATH'), headless: !ctx.headful } : { channel: 'chrome', headless: !ctx.headful }).catch(() => chromium.launch({ channel: 'msedge', headless: !ctx.headful }));
       const before = ctx.fx.submissions({ formId: 'greenhouse-classic', final: true }).length;
       let shot = '';
       try {
@@ -883,7 +884,7 @@ export const external: Stage<E2EContext> = {
       // MCP over streamable HTTP with the same key.
       const { Client } = await import('@modelcontextprotocol/sdk/client/index.js');
       const { StreamableHTTPClientTransport } = await import('@modelcontextprotocol/sdk/client/streamableHttp.js');
-      const client = new Client({ name: 'bureau-e2e', version: '1.0.0' });
+      const client = new Client({ name: 'tally-e2e', version: '1.0.0' });
       await client.connect(new StreamableHTTPClientTransport(new URL(`${base}/mcp`), { requestInit: { headers: { authorization: `Bearer ${full.key}` } } }));
       try {
         const tools = (await client.listTools()).tools.map((t) => t.name);
@@ -924,7 +925,7 @@ export const uiSmoke: Stage<E2EContext> = {
   id: 'ui-smoke',
   title: 'UI smoke (A10 steps, A11 wiring): onboarding, campaign, kill switch, questions',
   run: async (ctx, s) => {
-    const p = spawnTs('scripts/ui-smoke.ts', ctx.headful ? ['--headful'] : [], { BUREAU_E2E_DEBUG: process.env.BUREAU_E2E_DEBUG ?? '' }, { echo: !!process.env.BUREAU_E2E_DEBUG, label: 'ui-smoke' });
+    const p = spawnTs('scripts/ui-smoke.ts', ctx.headful ? ['--headful'] : [], { TALLY_E2E_DEBUG: envVar('E2E_DEBUG') ?? '' }, { echo: !!envVar('E2E_DEBUG'), label: 'ui-smoke' });
     const code = await p.exited;
     const line = p.output.find((l) => l.startsWith('E2E-UI '));
     const res = line ? (JSON.parse(line.slice(7)) as { passed: number; failed: number; pending: string }) : null;

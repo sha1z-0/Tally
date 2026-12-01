@@ -1,3 +1,4 @@
+import { envVar } from '../env.ts';
 import nodemailer from 'nodemailer';
 import { getSetting } from '../db.ts';
 import { AppError } from '../errors.ts';
@@ -76,7 +77,7 @@ export interface PlainMail {
 export type PlainSender = (mail: PlainMail) => Promise<string>;
 
 /** Offline and replay modes never send mail. */
-export const mailOffline = () => process.env.BUREAU_REPLAY === '1' || process.env.BUREAU_NOTIFY_OFFLINE === '1' || process.env.BUREAU_MAIL_OFFLINE === '1';
+export const mailOffline = () => envVar('REPLAY') === '1' || envVar('NOTIFY_OFFLINE') === '1' || envVar('MAIL_OFFLINE') === '1';
 
 const realPlainSender: PlainSender = async (mail) => {
   if (mailOffline()) throw new AppError(503, 'OFFLINE', 'Email is disabled in offline mode.');

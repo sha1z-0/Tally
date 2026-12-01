@@ -25,7 +25,7 @@ export const SUGGESTED_PROMPTS = [
 ] as const;
 
 export const VOICE_GUIDANCE =
-  'Write 80–200 words per answer, the way you would say it to a friend in the field. Bureau edits these into your letters, so they keep sounding like you.';
+  'Write 80–200 words per answer, the way you would say it to a friend in the field. Tally edits these into your letters, so they keep sounding like you.';
 
 interface Row {
   id: string;

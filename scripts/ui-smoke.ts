@@ -14,6 +14,7 @@
  * Exit code 0 when every step passed (or, without --strict, when there is
  * nothing to run yet). `E2E-UI {json}` on the last line is read by `npm run e2e`.
  */
+import { envVar } from '../server/env.ts';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -28,7 +29,7 @@ export interface UiSmoke {
   page: Page;
   base: string;
   fx: FixtureServer;
-  /** The server's data folder (its bureau.db lives here), for steps that plant rows. */
+  /** The server's data folder (its tally.db lives here), for steps that plant rows. */
   dataDir: string;
   /** Folder for screenshots (design/shots/v2 when --shots is passed, else the sandbox). */
   shotsDir: string;
@@ -37,7 +38,7 @@ export interface UiSmoke {
 }
 
 const argv = process.argv.slice(2);
-const strict = argv.includes('--strict') || process.env.BUREAU_STRICT === '1';
+const strict = argv.includes('--strict') || envVar('STRICT') === '1';
 const headful = argv.includes('--headful');
 const only = argv.filter((a) => !a.startsWith('--'));
 const STEPS_DIR = path.join(ROOT, 'scripts', 'ui-smoke');
@@ -68,24 +69,24 @@ if (newestSource(path.join(ROOT, 'web', 'src')) > fs.statSync(path.join(ROOT, 'd
   finish(strict ? 1 : 0);
 }
 
-const sandbox = fs.mkdtempSync(path.join(os.tmpdir(), 'bureau-ui-'));
+const sandbox = fs.mkdtempSync(path.join(os.tmpdir(), 'tally-ui-'));
 const fx = await startFixtureServer({ quiet: true });
 const env: Record<string, string> = {
-  BUREAU_DATA_DIR: path.join(sandbox, 'data'),
-  BUREAU_STARTUP_DIR: path.join(sandbox, 'startup'),
-  BUREAU_REPLAY: '1',
-  BUREAU_JOBSPY_PYTHON: 'none',
-  BUREAU_EMBED: 'hash',
-  BUREAU_MASTER_KEY: crypto.randomBytes(32).toString('base64'),
-  BUREAU_FIXTURE_ORIGINS: `${fx.originA},${fx.originB}`,
-  BUREAU_LOG: 'error',
+  TALLY_DATA_DIR: path.join(sandbox, 'data'),
+  TALLY_STARTUP_DIR: path.join(sandbox, 'startup'),
+  TALLY_REPLAY: '1',
+  TALLY_JOBSPY_PYTHON: 'none',
+  TALLY_EMBED: 'hash',
+  TALLY_MASTER_KEY: crypto.randomBytes(32).toString('base64'),
+  TALLY_FIXTURE_ORIGINS: `${fx.originA},${fx.originB}`,
+  TALLY_LOG: 'error',
 };
 const { proc, base } = await startServer(env);
 const { chromium } = await import('playwright-core');
 let browser: Browser | null = null;
 try {
-  browser = process.env.BUREAU_CHROME_PATH
-    ? await chromium.launch({ executablePath: process.env.BUREAU_CHROME_PATH, headless: !headful })
+  browser = envVar('CHROME_PATH')
+    ? await chromium.launch({ executablePath: envVar('CHROME_PATH'), headless: !headful })
     : await chromium.launch({ channel: 'chrome', headless: !headful }).catch(() => chromium.launch({ channel: 'msedge', headless: !headful }));
   const shotsDir = argv.includes('--shots') ? path.join(ROOT, 'design', 'shots', 'v2') : path.join(sandbox, 'shots');
   fs.mkdirSync(shotsDir, { recursive: true });
@@ -98,7 +99,7 @@ try {
       page,
       base,
       fx,
-      dataDir: env.BUREAU_DATA_DIR,
+      dataDir: env.TALLY_DATA_DIR,
       shotsDir,
       step: async (name, fn) => {
         try {

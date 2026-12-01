@@ -6,7 +6,7 @@
  *   worker.ts run            first start: startCampaign(E2E_CAMPAIGN_ID), then tick() forever
  *   worker.ts resume         a restart: startAutopilot() only (what server boot does), then tick()
  *
- * Environment comes from the parent (BUREAU_DATA_DIR, BUREAU_REPLAY, …).
+ * Environment comes from the parent (TALLY_DATA_DIR, TALLY_REPLAY, …).
  * Status goes to stdout as `E2E {json}` lines. Exit code 3 = a module is not
  * built yet (NotImplemented) → the parent reports the scenario as pending.
  */

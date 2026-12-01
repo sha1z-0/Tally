@@ -1,3 +1,4 @@
+import { envVar } from '../env.ts';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -14,7 +15,7 @@ import { loadPacket } from '../campaign/journal.ts';
  * application, which file (cv | letter), the key it was issued to and the
  * expiry. It never contains a path: the file is resolved at download time from
  * the job's saved packet, and only a regular `.pdf` file inside DATA_DIR is
- * ever served. The HMAC key lives in the vault so every Bureau process (the
+ * ever served. The HMAC key lives in the vault so every Tally process (the
  * server and `npm run mcp`) signs and checks with the same one.
  */
 
@@ -45,6 +46,7 @@ function signingKey(reload = false): Buffer {
   return (signing = Buffer.from(s, 'base64'));
 }
 
+// The 'bureau-file:' label predates the rename to Tally. It is MAC input: changing it would invalidate links already handed out.
 const mac = (k: Buffer, body: string) => crypto.createHmac('sha256', k).update(`bureau-file:${body}`).digest('base64url');
 
 export function signFileToken(g: Omit<FileGrant, 'exp'>, ttlSec = FILE_TTL_SEC): { token: string; expiresAt: string } {
@@ -117,11 +119,11 @@ export function safePdf(raw: string | null | undefined): { file: string; size: n
 }
 
 /**
- * The origin external agents should use for links. BUREAU_PUBLIC_URL wins;
+ * The origin external agents should use for links. TALLY_PUBLIC_URL wins;
  * otherwise the (already allow-listed) Host of the request; otherwise loopback.
  */
 export function publicBase(req?: FastifyRequest): string {
-  const env = process.env.BUREAU_PUBLIC_URL;
+  const env = envVar('PUBLIC_URL');
   if (env) {
     try {
       const u = new URL(env);

@@ -7,7 +7,7 @@ import { htmlToText, isRemote, pool, toIso } from './util.ts';
 /**
  * Local and Gulf boards, read from their public listing pages. robots.txt is
  * checked before every page (http.ts), requests are spaced ≥1.5 s per host,
- * and the User-Agent says Bureau. Verified 2026-11-02 (docs/SOURCES.md §19):
+ * and the User-Agent says Tally. Verified 2026-11-02 (docs/SOURCES.md §19):
  *   - Rozee.pk: search pages embed the results as JSON (allowed by robots.txt).
  *   - Mustakbil: server-rendered category pages (allowed by robots.txt).
  *   - GulfTalent: search is behind a Cloudflare bot challenge → not used.

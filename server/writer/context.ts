@@ -69,7 +69,7 @@ export function loadMatch(jobId: string): MatchResult | null {
 /** The master profile, with CV facts synced first if this profile predates the fact store. */
 export function loadSourceProfile(): MasterProfile {
   let master = loadMasterProfile();
-  if (!master) throw new AppError(412, 'NO_PROFILE', 'Upload your CV in Profile before Bureau can write applications.');
+  if (!master) throw new AppError(412, 'NO_PROFILE', 'Upload your CV in Profile before Tally can write applications.');
   if (!master.facts.length) {
     const profile = loadProfile();
     if (profile) syncCvFacts(profile);

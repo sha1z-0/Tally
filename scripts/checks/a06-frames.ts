@@ -1,3 +1,4 @@
+import { envVar } from '../../server/env.ts';
 import assert from 'node:assert/strict';
 import type { Page } from 'playwright-core';
 import type { Harness } from '../lib/harness.ts';
@@ -54,8 +55,8 @@ export default async function a06Frames({ check, section, sandbox, sharedBrowser
   const { startStagedReplicas } = await import('../../fixtures/ats/_staged/server.ts');
   const fx = await startFixtureServer({ quiet: true });
   const sx = await startStagedReplicas({ quiet: true });
-  const prevOrigins = process.env.BUREAU_FIXTURE_ORIGINS;
-  process.env.BUREAU_FIXTURE_ORIGINS = `${fx.originA},${fx.originB},${sx.originA},${sx.originB}`;
+  const prevOrigins = envVar('FIXTURE_ORIGINS');
+  process.env.TALLY_FIXTURE_ORIGINS = `${fx.originA},${fx.originB},${sx.originA},${sx.originB}`;
   const { seedProfile, insertJob, fallbackPacket } = await import('../e2e/seed.ts');
   const { guardedContext } = await import('../../server/forms/browser.ts');
   const { verifyFields } = await import('../../server/forms/verify.ts');
@@ -193,8 +194,8 @@ export default async function a06Frames({ check, section, sandbox, sharedBrowser
       assert.equal(live.status, 'submitted', live.reason);
     });
   } finally {
-    if (prevOrigins === undefined) delete process.env.BUREAU_FIXTURE_ORIGINS;
-    else process.env.BUREAU_FIXTURE_ORIGINS = prevOrigins;
+    if (prevOrigins === undefined) delete process.env.TALLY_FIXTURE_ORIGINS;
+    else process.env.TALLY_FIXTURE_ORIGINS = prevOrigins;
     await sx.close();
     await fx.close();
     // Leave the shared sandbox as found: later modules (the digest) count today's active recipes.

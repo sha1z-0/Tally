@@ -8,7 +8,7 @@ import type { PartReport } from './types.ts';
 /**
  * LinkedIn, the honest way: the official data export (Settings → Data privacy →
  * Get a copy of your data; a zip of CSVs) or profile text the owner pastes.
- * Bureau never logs in to LinkedIn or scrapes it. Only the candidate's own
+ * Tally never logs in to LinkedIn or scrapes it. Only the candidate's own
  * profile files are read; connections, messages and everything about other
  * people are ignored.
  */
@@ -174,7 +174,7 @@ export function readExport(buf: Buffer, filename: string): Partial<Record<Wanted
   } else {
     if (buf.subarray(0, 4096).includes(0)) throw new AppError(415, 'UNSUPPORTED', 'Upload the LinkedIn export zip or one of its CSV files.');
     const kind = wantedKind(filename);
-    if (!kind) throw new AppError(415, 'UNSUPPORTED', 'That CSV is not one Bureau reads (Positions, Education, Skills, Certifications, Projects, Honors, Languages, Publications or Courses).');
+    if (!kind) throw new AppError(415, 'UNSUPPORTED', 'That CSV is not one Tally reads (Positions, Education, Skills, Certifications, Projects, Honors, Languages, Publications or Courses).');
     files[kind] = buf.toString('utf8');
   }
   if (!Object.keys(files).length) throw new AppError(422, 'EMPTY_EXPORT', 'No profile files found in that export. Request the full archive from LinkedIn.');

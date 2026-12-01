@@ -1,3 +1,4 @@
+import { envVar } from '../env.ts';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -8,7 +9,7 @@ import { get, run, now } from '../db.ts';
 /**
  * Secrets (Anthropic key, SMTP password) are encrypted at rest with AES-256-GCM.
  *
- * The 32-byte master key comes from BUREAU_MASTER_KEY when set (deployments),
+ * The 32-byte master key comes from TALLY_MASTER_KEY when set (deployments),
  * otherwise from data/.master.key. On Windows that file is additionally sealed
  * with DPAPI (CurrentUser scope), so a copied data folder is useless on another
  * account or machine. Secrets are never sent back to the browser — only a hint.
@@ -36,10 +37,10 @@ function dpapi(mode: 'Protect' | 'Unprotect', input: Buffer): Buffer | null {
 
 function loadMasterKey(): Buffer {
   if (masterKey) return masterKey;
-  const fromEnv = process.env.BUREAU_MASTER_KEY;
+  const fromEnv = envVar('MASTER_KEY');
   if (fromEnv) {
     const buf = Buffer.from(fromEnv, 'base64');
-    if (buf.length !== 32) throw new Error('BUREAU_MASTER_KEY must be 32 bytes, base64 encoded');
+    if (buf.length !== 32) throw new Error('TALLY_MASTER_KEY must be 32 bytes, base64 encoded');
     return (masterKey = buf);
   }
   if (fs.existsSync(KEY_FILE)) {
@@ -54,7 +55,7 @@ function loadMasterKey(): Buffer {
   const fresh = crypto.randomBytes(32);
   const sealed = dpapi('Protect', fresh);
   if (!sealed && process.platform === 'win32') console.warn('  ! Windows DPAPI unavailable; the master key is stored unsealed in data/.master.key');
-  if (process.platform !== 'win32') console.warn('  ! No DPAPI on this OS. Prefer BUREAU_MASTER_KEY from a secret manager.');
+  if (process.platform !== 'win32') console.warn('  ! No DPAPI on this OS. Prefer TALLY_MASTER_KEY from a secret manager.');
   const contents = sealed ? `dpapi:${sealed.toString('base64')}` : `raw:${fresh.toString('base64')}`;
   fs.writeFileSync(KEY_FILE, contents, { mode: 0o600 });
   return (masterKey = fresh);

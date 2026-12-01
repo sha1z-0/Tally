@@ -5,6 +5,7 @@
  *   npx tsx scripts/e2e/run-golden.ts lever ashby     forms whose id contains a term
  *   npx tsx scripts/e2e/run-golden.ts --headful lever watch it
  */
+import { envVar } from '../../server/env.ts';
 import { chromium, type Browser } from 'playwright-core';
 import { startFixtureServer } from '../fixture-server.ts';
 import { hasGolden, runGolden } from './golden.ts';
@@ -15,7 +16,7 @@ const verbose = args.includes('--verbose');
 const terms = args.filter((a) => !a.startsWith('--'));
 
 async function launch(): Promise<Browser> {
-  const executablePath = process.env.BUREAU_CHROME_PATH;
+  const executablePath = envVar('CHROME_PATH');
   if (executablePath) return chromium.launch({ executablePath, headless: !headful });
   for (const channel of ['chrome', 'msedge']) {
     try {
@@ -24,7 +25,7 @@ async function launch(): Promise<Browser> {
       /* next */
     }
   }
-  throw new Error('No Chrome/Edge found (set BUREAU_CHROME_PATH).');
+  throw new Error('No Chrome/Edge found (set TALLY_CHROME_PATH).');
 }
 
 const fx = await startFixtureServer({ quiet: !verbose });

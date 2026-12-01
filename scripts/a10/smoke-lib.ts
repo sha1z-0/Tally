@@ -1,3 +1,4 @@
+import { envVar } from '../../server/env.ts';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -27,7 +28,7 @@ export async function apiSend<T>(page: Page, method: string, p: string, body?: u
       const r = await fetch(url, {
         method,
         credentials: 'same-origin',
-        headers: { 'content-type': 'application/json', 'x-bureau-csrf': s.csrf },
+        headers: { 'content-type': 'application/json', 'x-tally-csrf': s.csrf },
         body: body === undefined ? undefined : JSON.stringify(body),
       });
       const j = await r.json().catch(() => ({}));
@@ -49,18 +50,19 @@ export async function waitFor(fn: () => Promise<boolean>, ms = 10_000, every = 2
 
 /**
  * The running server's data dir. The A11 runner keeps it in a fresh
- * `bureau-ui-*` folder under the OS temp dir; `t.dataDir` wins when the runner
+ * `tally-ui-*` folder under the OS temp dir; `t.dataDir` wins when the runner
  * provides it (requested in docs/build/requests/A10.md).
  */
 export function findDataDir(hint?: string): string | null {
-  if (hint && fs.existsSync(path.join(hint, 'bureau.db'))) return hint;
-  if (process.env.BUREAU_UI_DATA_DIR && fs.existsSync(path.join(process.env.BUREAU_UI_DATA_DIR, 'bureau.db'))) return process.env.BUREAU_UI_DATA_DIR;
+  if (hint && fs.existsSync(path.join(hint, 'tally.db'))) return hint;
+  const uiDataDir = envVar('UI_DATA_DIR');
+  if (uiDataDir && fs.existsSync(path.join(uiDataDir, 'tally.db'))) return uiDataDir;
   const tmp = os.tmpdir();
   const dirs = fs
     .readdirSync(tmp)
-    .filter((d) => d.startsWith('bureau-ui-'))
+    .filter((d) => d.startsWith('tally-ui-'))
     .map((d) => path.join(tmp, d, 'data'))
-    .filter((d) => fs.existsSync(path.join(d, 'bureau.db')))
+    .filter((d) => fs.existsSync(path.join(d, 'tally.db')))
     .sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs);
   return dirs[0] ?? null;
 }
@@ -72,7 +74,7 @@ export function findDataDir(hint?: string): string | null {
  */
 export async function plantUnknownQuestion(dataDir: string, question: string, options: string[] = []): Promise<{ jobId: string; questionId: string }> {
   const { DatabaseSync } = await import('node:sqlite');
-  const db = new DatabaseSync(path.join(dataDir, 'bureau.db'));
+  const db = new DatabaseSync(path.join(dataDir, 'tally.db'));
   try {
     const jobId = `smoke-${crypto.randomUUID().slice(0, 8)}`;
     const qid = crypto.randomUUID();

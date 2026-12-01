@@ -15,9 +15,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-const sandbox = fs.mkdtempSync(path.join(os.tmpdir(), 'bureau-a09-rec-'));
-process.env.BUREAU_DATA_DIR = path.join(sandbox, 'data');
-process.env.BUREAU_EMBED = 'hash';
+const sandbox = fs.mkdtempSync(path.join(os.tmpdir(), 'tally-a09-rec-'));
+process.env.TALLY_DATA_DIR = path.join(sandbox, 'data');
+process.env.TALLY_EMBED = 'hash';
 const preview = process.argv.includes('--preview');
 
 const S = await import('./scenario.ts');

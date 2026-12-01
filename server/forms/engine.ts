@@ -1,3 +1,4 @@
+import { envVar } from '../env.ts';
 import crypto from 'node:crypto';
 import type { Browser, BrowserContext, Frame, Page } from 'playwright-core';
 import type { AgentRunResult } from '../contracts/agent.ts';
@@ -183,7 +184,7 @@ async function findForm(r: Run): Promise<StepExtract> {
       await r.page.goto(next, { waitUntil: 'domcontentloaded', timeout: 45_000 }).catch(() => {});
     } else {
       const popup = r.page.context().waitForEvent('page', { timeout: 3000 }).catch(() => null);
-      await withSubmitAllowed(r.page, () => frame.locator(`[data-bureau-nav="${apply.id}"]`).first().click({ timeout: 5000 }).catch(() => {}));
+      await withSubmitAllowed(r.page, () => frame.locator(`[data-tally-nav="${apply.id}"]`).first().click({ timeout: 5000 }).catch(() => {}));
       const np = await popup;
       if (np) {
         await np.waitForLoadState('domcontentloaded').catch(() => {});
@@ -200,7 +201,7 @@ async function findForm(r: Run): Promise<StepExtract> {
 
 // ── Filling one step ─────────────────────────────────────────────────────────
 
-const DEBUG = process.env.BUREAU_FORMS_DEBUG === '1';
+const DEBUG = envVar('FORMS_DEBUG') === '1';
 function dbg(r: Run, msg: string) {
   r.notes.push(msg);
   if (DEBUG) console.log(`    [forms ${r.id.slice(0, 6)}] ${msg}`);
@@ -364,7 +365,7 @@ async function repeaters(r: Run, step: number, ex: StepExtract, rec: StepRecord)
       if (!adder) break;
       const before = new Set(ex.fields.map((f) => f.id));
       const frame = frameByKey(r.page, adder.frame);
-      if (!(await clickStamped(frame, 'data-bureau-add', adder.id))) break;
+      if (!(await clickStamped(frame, 'data-tally-add', adder.id))) break;
       await settle(r.page, 300);
       ex = await extract(r, step);
       const fresh = ex.fields.filter((f) => !before.has(f.id));
@@ -374,7 +375,7 @@ async function repeaters(r: Run, step: number, ex: StepExtract, rec: StepRecord)
         // Inline sub-form: fill this entry, save it, go again.
         const idx = have;
         await mapAndFill(r, step, fresh.filter((f) => !f.meta?.group || f.meta.group.name === group), rec, { name: group, index: idx });
-        await withSubmitAllowed(r.page, () => clickStamped(frame, 'data-bureau-nav', saveId));
+        await withSubmitAllowed(r.page, () => clickStamped(frame, 'data-tally-nav', saveId));
         await settle(r.page, 300);
         saved++;
         ex = await extract(r, step);
@@ -423,7 +424,7 @@ async function fillStep(r: Run, step: number): Promise<{ rec: StepRecord; ex: St
     if (fr.isDetached()) continue;
     const saves = await inFrame<{ id: string; fields: string[]; values: string[] }[]>(fr, 'saveButtons').catch(() => []);
     for (const sv of saves) {
-      await withSubmitAllowed(r.page, () => clickStamped(fr, 'data-bureau-nav', sv.id));
+      await withSubmitAllowed(r.page, () => clickStamped(fr, 'data-tally-nav', sv.id));
       await settle(r.page, 300);
       for (const id of sv.fields) saved.add(id);
       // The saved entry must show what was typed into it.
@@ -471,7 +472,7 @@ async function fillStep(r: Run, step: number): Promise<{ rec: StepRecord; ex: St
   // verified (and the page would refuse the submit anyway). Logged as a failed field; the run parks as needs_you.
   for (const f of live.unreachable) {
     v.fieldLog.push({ signature: f.signature, label: f.label, kind: f.kind, required: true, source: null, key: null, intended: null, readBack: null, ok: false, note: 'closed shadow root' });
-    v.problems.push(`${f.label || 'a required field'}: inside a closed shadow root, so Bureau cannot fill it or read it back`);
+    v.problems.push(`${f.label || 'a required field'}: inside a closed shadow root, so Tally cannot fill it or read it back`);
     v.verified = false;
   }
   rec.opaque = live.unreachable.length;
@@ -510,10 +511,10 @@ async function pickNav(r: Run, ex: StepExtract): Promise<Nav> {
   }
   if (sub) return { kind: 'submit', ...sub };
   const next = ex.navs.find((n) => n.kind === 'next' || n.kind === 'review');
-  if (next && !final) return { kind: 'next', frame: frameByKey(r.page, next.frame), selector: `[data-bureau-nav="${next.id}"]` };
+  if (next && !final) return { kind: 'next', frame: frameByKey(r.page, next.frame), selector: `[data-tally-nav="${next.id}"]` };
   const submits = ex.navs.filter((n) => n.kind === 'submit');
   const s = submits.find((n) => n.inForm && n.type === 'submit') ?? submits.find((n) => n.inForm) ?? submits[submits.length - 1];
-  if (s) return { kind: 'submit', frame: frameByKey(r.page, s.frame), selector: `[data-bureau-nav="${s.id}"]` };
+  if (s) return { kind: 'submit', frame: frameByKey(r.page, s.frame), selector: `[data-tally-nav="${s.id}"]` };
   return null;
 }
 
@@ -653,7 +654,7 @@ export async function runFill(packet: ApplicationPacket, opts: FillOptions, deps
   aborted(opts);
   const job = deps.job ?? jobInfo(packet.jobId);
   if (!job) return finish(null, { status: 'failed', reason: 'Job not found.' });
-  if (opts.submit && alreadySubmitted(packet.jobId)) return finish(null, { status: 'skipped', reason: 'Already submitted: Bureau never applies twice.' });
+  if (opts.submit && alreadySubmitted(packet.jobId)) return finish(null, { status: 'skipped', reason: 'Already submitted: Tally never applies twice.' });
   const url = deps.url ?? targetUrl(packet.jobId);
   if (!url) return finish(null, { status: 'needs_you', reason: 'No application page for this role.' });
   if (/(^|\.)(linkedin|indeed)\.[a-z.]+\//i.test(effectiveUrl(url) + '/')) return finish(null, { status: 'needs_you', reason: 'LinkedIn and Indeed applications are not automated. It needs you.' });
@@ -731,7 +732,7 @@ export async function runFill(packet: ApplicationPacket, opts: FillOptions, deps
       }
     }
 
-    // From here on the page cannot submit anything Bureau did not mean to.
+    // From here on the page cannot submit anything Tally did not mean to.
     await armSubmitGuard(ctx, page);
     const ex0 = await findForm(r);
     r.ats = r.ats && r.ats !== 'other' ? r.ats : await detectOnPage(page, job.ats);
@@ -790,7 +791,7 @@ export async function runFill(packet: ApplicationPacket, opts: FillOptions, deps
         stopReason = 'unverified';
         break;
       }
-      r.nexts.push({ step, selectors: [nav.selector.startsWith('[data-bureau') ? '' : nav.selector].filter(Boolean) });
+      r.nexts.push({ step, selectors: [nav.selector.startsWith('[data-tally') ? '' : nav.selector].filter(Boolean) });
       dbg(r, `next: ${nav.selector}`);
       const moved = await clickNext(r, nav);
       if (!moved.moved) {
@@ -863,13 +864,13 @@ export async function runFill(packet: ApplicationPacket, opts: FillOptions, deps
 
     // ── Submit (verified only).
     aborted(opts);
-    if (alreadySubmitted(packet.jobId)) return finish(r, { status: 'skipped', reason: 'Already submitted: Bureau never applies twice.', verified: true });
+    if (alreadySubmitted(packet.jobId)) return finish(r, { status: 'skipped', reason: 'Already submitted: Tally never applies twice.', verified: true });
     const last = r.steps.at(-1)!;
     const recheck = await verifyFields(page, last.fields.filter((f) => !last.saved?.has(f.id)), last.values, { ignoreErrors: r.adapter.ignoreErrors });
     if (!recheck.verified) {
       return finish(r, { status: 'needs_you', reason: `The form changed before submit: ${recheck.problems.slice(0, 3).join('; ')}`, shotPath: await proofShot(page, packet.applicationId), verified: false });
     }
-    r.submitSelectors = finalNav!.selector.startsWith('[data-bureau') ? [] : [finalNav!.selector];
+    r.submitSelectors = finalNav!.selector.startsWith('[data-tally') ? [] : [finalNav!.selector];
     run("UPDATE form_runs SET status = 'submitting' WHERE id = ?", runId);
     dbg(r, `submit: ${finalNav!.selector}`);
     await submitVerified({ page, verified, problems }, finalNav!);

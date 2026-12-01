@@ -1,3 +1,4 @@
+import { envVar } from '../env.ts';
 import { apiKey, research } from '../ai/claude.ts';
 import type { Category } from '../sources/types.ts';
 import { findAtsUrls } from './detect.ts';
@@ -57,7 +58,7 @@ export async function weeklyDiscovery(
   const log = opts.log ?? (() => {});
   if (!opts.force && !discoveryDue()) return { ran: false, reason: 'not due', urls: 0, added: 0 };
   if (!scoutSettings().discoveryEnabled && !opts.force) return { ran: false, reason: 'disabled in settings', urls: 0, added: 0 };
-  if (researchFn === research && !apiKey() && process.env.BUREAU_REPLAY !== '1') return { ran: false, reason: 'no Anthropic API key', urls: 0, added: 0 };
+  if (researchFn === research && !apiKey() && envVar('REPLAY') !== '1') return { ran: false, reason: 'no Anthropic API key', urls: 0, added: 0 };
   const cats = (opts.categories.length ? opts.categories : (['software'] as Category[])).slice(0, 4);
   const queries = cats.flatMap((c, i) => ATS_SITES.slice((i * 4) % ATS_SITES.length, ((i * 4) % ATS_SITES.length) + 5).map((s) => `site:${s} ${CATEGORY_QUERY[c]}`));
   const prompt = `Run these web searches and report every job-posting URL you see in the results, one per line, exactly as written. Do not invent URLs.\n${queries.map((q) => `- ${q}`).join('\n')}${

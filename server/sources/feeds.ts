@@ -206,7 +206,7 @@ const SUBREDDITS = ['forhire', 'remotejs', 'cybersecurityjobs', 'gameDevClassifi
 
 /**
  * Reddit closed its anonymous JSON API, but subreddit RSS still works when read
- * slowly. Bureau reads one subreddit every ~11 seconds to stay polite.
+ * slowly. Tally reads one subreddit every ~11 seconds to stay polite.
  */
 export const reddit: Connector = {
   id: 'reddit',
@@ -221,7 +221,7 @@ export const reddit: Connector = {
       if (i && usingLiveTransport()) await new Promise((r) => setTimeout(r, 11_000));
       const doc = await getText(`https://www.reddit.com/r/${sub}/new/.rss`, {
         accept: 'application/atom+xml, application/xml',
-        headers: { 'user-agent': 'desktop:bureau-jobhunt:1.0 (personal job search; low volume)' },
+        headers: { 'user-agent': 'desktop:tally-jobhunt:1.0 (personal job search; low volume)' },
       }).catch(() => null);
       if (!doc) {
         ctx.log(`Reddit: r/${sub} is throttled right now, skipping`);

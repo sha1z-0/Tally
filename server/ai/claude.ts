@@ -1,3 +1,4 @@
+import { envVar } from '../env.ts';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -11,7 +12,7 @@ import { AppError } from '../errors.ts';
 import { getSecret } from '../security/vault.ts';
 
 /**
- * Every Claude call in Bureau goes through here: one place for the key, model
+ * Every Claude call in Tally goes through here: one place for the key, model
  * choice per task, refusal handling, server-side fallback, and cost metering.
  */
 
@@ -133,20 +134,20 @@ const DEFAULT_EFFORT: Record<Task, Effort> = {
 };
 
 /**
- * Replay mode (BUREAU_REPLAY=1) serves recorded responses from
+ * Replay mode (TALLY_REPLAY=1) serves recorded responses from
  * fixtures/claude/<task>/<hash>.json so tests make no API calls; a missing
- * recording fails loudly with its task and hash. BUREAU_RECORD=1 records live
+ * recording fails loudly with its task and hash. TALLY_RECORD=1 records live
  * responses there (ignored while replaying). The hash covers the task, system
  * prompt and user content, so prompts must not embed timestamps or random ids.
  *
- * BUREAU_REPLAY_DUMP=<dir> additionally writes every missed request to
+ * TALLY_REPLAY_DUMP=<dir> additionally writes every missed request to
  * <dir>/<task>/<hash>.request.json (system, content, output schema), so a
  * recording can be written by hand or recorded later. Misses are also kept in
  * `replayMisses()` for test reports.
  */
-export const REPLAY = process.env.BUREAU_REPLAY === '1';
-const RECORD = process.env.BUREAU_RECORD === '1' && !REPLAY;
-export const FIXTURES_DIR = path.resolve(process.env.BUREAU_FIXTURES_DIR ?? path.join(ROOT, 'fixtures'));
+export const REPLAY = envVar('REPLAY') === '1';
+const RECORD = envVar('RECORD') === '1' && !REPLAY;
+export const FIXTURES_DIR = path.resolve(envVar('FIXTURES_DIR') ?? path.join(ROOT, 'fixtures'));
 
 interface Recording {
   task: string;
@@ -197,7 +198,7 @@ function dumpable(content: UserContent): unknown {
 }
 
 function dumpMiss(task: string, hash: string, system: SystemBlocks, content: UserContent, schema?: z.ZodType) {
-  const dir = process.env.BUREAU_REPLAY_DUMP;
+  const dir = envVar('REPLAY_DUMP');
   if (!dir) return;
   try {
     let jsonSchema: unknown = null;
@@ -224,7 +225,7 @@ function loadRecording(task: string, hash: string, req: { system: SystemBlocks; 
   if (!fs.existsSync(file)) {
     misses.push({ task, hash, file: path.relative(ROOT, file), at: new Date().toISOString() });
     dumpMiss(task, hash, req.system, req.content, req.schema);
-    throw new AppError(500, 'REPLAY_MISSING', `No recorded Claude response for task "${task}" (hash ${hash}). Record it with BUREAU_RECORD=1 or add ${path.relative(ROOT, file)}.`);
+    throw new AppError(500, 'REPLAY_MISSING', `No recorded Claude response for task "${task}" (hash ${hash}). Record it with TALLY_RECORD=1 or add ${path.relative(ROOT, file)}.`);
   }
   let rec: Recording;
   try {
@@ -273,7 +274,7 @@ export function modelFor(task: Task, lane: 'auto' | 'hand' | null = aiScope.getS
 let cached: { key: string; client: Anthropic } | null = null;
 
 export function apiKey(): string | null {
-  if (process.env.BUREAU_REPLAY === '1') return 'replay';
+  if (envVar('REPLAY') === '1') return 'replay';
   return getSecret('anthropic_api_key') ?? process.env.ANTHROPIC_API_KEY ?? null;
 }
 
@@ -386,7 +387,7 @@ function translate(err: unknown): never {
   if (err instanceof AppError) throw err;
   if (err instanceof Anthropic.AuthenticationError) throw new AppError(401, 'AI_AUTH', 'Anthropic rejected the API key. Check it in Settings.');
   if (err instanceof Anthropic.PermissionDeniedError) throw new AppError(403, 'AI_PERMISSION', 'This API key cannot use the selected model.');
-  if (err instanceof Anthropic.RateLimitError) throw new AppError(429, 'AI_RATE', 'Anthropic rate limit hit — Bureau will pick up again shortly.');
+  if (err instanceof Anthropic.RateLimitError) throw new AppError(429, 'AI_RATE', 'Anthropic rate limit hit — Tally will pick up again shortly.');
   if (err instanceof Anthropic.BadRequestError) throw new AppError(400, 'AI_BAD_REQUEST', `Claude rejected the request: ${err.message}`);
   if (err instanceof Anthropic.APIConnectionError) throw new AppError(503, 'AI_OFFLINE', 'Could not reach the Anthropic API. Are you online?');
   if (err instanceof Anthropic.APIError) throw new AppError(502, 'AI_ERROR', `Anthropic API error ${err.status ?? ''}`.trim());
@@ -466,7 +467,7 @@ export async function structured<S extends z.ZodType>(opts: {
     try {
       output = format.parse(text) as z.infer<S>;
     } catch {
-      throw new AppError(502, 'AI_PARSE', 'Claude returned something Bureau could not read.');
+      throw new AppError(502, 'AI_PARSE', 'Claude returned something Tally could not read.');
     }
     if (RECORD) saveRecording({ task: opts.task, hash, model: res.model ?? model, usage: res.usage, output });
     return output;

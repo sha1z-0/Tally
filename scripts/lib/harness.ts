@@ -1,3 +1,4 @@
+import { envVar } from '../../server/env.ts';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -11,7 +12,7 @@ import type { Browser } from 'playwright-core';
  * A check passes, fails, is skipped (return 'skip'), or is *pending*: it
  * depends on a module that still throws NotImplemented, or it called
  * `pending(reason)`. Pending checks don't fail the run unless `--strict`
- * (or BUREAU_STRICT=1) is set; the lead switches to strict at integration.
+ * (or TALLY_STRICT=1) is set; the lead switches to strict at integration.
  */
 
 export interface Harness {
@@ -19,13 +20,13 @@ export interface Harness {
   section: (title: string) => void;
   /** Mark the current check pending with a reason (throws; use inside a check). */
   pending: (reason: string) => never;
-  /** Throwaway folder; BUREAU_DATA_DIR already points inside it. */
+  /** Throwaway folder; TALLY_DATA_DIR already points inside it. */
   sandbox: string;
   /** One Chrome/Edge shared by every check module, or null when none is installed. */
   sharedBrowser: () => Promise<Browser | null>;
 }
 
-export const state = { failures: 0, skipped: 0, passed: 0, pending: 0, strict: process.env.BUREAU_STRICT === '1' };
+export const state = { failures: 0, skipped: 0, passed: 0, pending: 0, strict: envVar('STRICT') === '1' };
 export const pendingList: { name: string; reason: string }[] = [];
 
 export class PendingError extends Error {

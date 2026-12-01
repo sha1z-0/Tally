@@ -55,7 +55,7 @@ export interface Candidate {
   coreStack?: string[];
 }
 
-/** Calling codes for the countries Bureau users apply from and to most. */
+/** Calling codes for the countries Tally users apply from and to most. */
 export const DIAL_CODES: Record<string, string> = {
   'united states': '1', canada: '1', 'united kingdom': '44', ireland: '353', germany: '49', france: '33', netherlands: '31', belgium: '32',
   spain: '34', portugal: '351', italy: '39', switzerland: '41', austria: '43', poland: '48', sweden: '46', norway: '47', denmark: '45',

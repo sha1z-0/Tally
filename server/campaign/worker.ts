@@ -197,7 +197,7 @@ export async function applyOne(ctx: WorkerCtx, item: QueueItem): Promise<JobResu
     let packet = loadPacket(jobId);
     // By hand: the owner applies, so a site the bot can't open is no reason to stop (the owner gets a ready-to-paste view).
     const hand = laneOf(jobId) === 'hand';
-    // A job with no route Bureau may use (only a LinkedIn or Indeed link, no form, no email) is set aside before
+    // A job with no route Tally may use (only a LinkedIn or Indeed link, no form, no email) is set aside before
     // anything is paid for: writing it would only end in "needs you".
     if (row.state === 'selected' && !packet) {
       // The campaign's free filters as they stand now (they may have changed since the job was picked).
@@ -241,7 +241,7 @@ export async function applyOne(ctx: WorkerCtx, item: QueueItem): Promise<JobResu
             ? 'The posting has closed since it was found.'
             : posting === 'unreachable'
               ? `The job is listed, but its page at ${new URL(formUrl).hostname} is switched off (the company takes applications on its own careers site). Apply there yourself if you want it.`
-              : `${new URL(formUrl).hostname} puts a bot check in front of the page, which Bureau never solves. Apply there yourself if you want it.`;
+              : `${new URL(formUrl).hostname} puts a bot check in front of the page, which Tally never solves. Apply there yourself if you want it.`;
         transition(jobId, 'skipped', { reason: why });
         recordStep(clock.now(), { campaignId, jobId, step: 'skip', status: posting, detail: { url: formUrl } });
         ctx.say(`Set aside ${label(jobId)} before writing: ${why}`, 'info', jobId);
@@ -669,7 +669,7 @@ export function recoverJob(jobId: string, campaign: Campaign | null, nowMs: numb
   if (intent) {
     // It may or may not have gone out. Never guess "no".
     recordStep(nowMs, { campaignId, jobId, step: 'maybe_sent', status: 'interrupted' });
-    transition(jobId, 'needs_you', { reason: 'Bureau stopped while submitting. Check the employer site or your inbox before applying again.' });
+    transition(jobId, 'needs_you', { reason: 'Tally stopped while submitting. Check the employer site or your inbox before applying again.' });
     note('needs_you', { intent: intent.status });
     if (packet) updateApplication(packet.applicationId, 'needs_you', { reason: 'Interrupted during submit; may already be sent.' });
     return 'needs_you';

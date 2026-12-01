@@ -6,10 +6,10 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-const sandbox = fs.mkdtempSync(path.join(os.tmpdir(), 'bureau-a05d-'));
-process.env.BUREAU_DATA_DIR = path.join(sandbox, 'data');
-process.env.BUREAU_REPLAY = '1';
-process.env.BUREAU_EMBED ??= 'hash';
+const sandbox = fs.mkdtempSync(path.join(os.tmpdir(), 'tally-a05d-'));
+process.env.TALLY_DATA_DIR = path.join(sandbox, 'data');
+process.env.TALLY_REPLAY = '1';
+process.env.TALLY_EMBED ??= 'hash';
 const args = process.argv.slice(2);
 const id = args[0];
 const clicks: string[] = [];
@@ -17,7 +17,7 @@ for (let i = 1; i < args.length; i++) if (args[i] === '--click') clicks.push(arg
 
 const { startFixtureServer } = await import('../fixture-server.ts');
 const fx = await startFixtureServer({ quiet: true });
-process.env.BUREAU_FIXTURE_ORIGINS = `${fx.originA},${fx.originB}`;
+process.env.TALLY_FIXTURE_ORIGINS = `${fx.originA},${fx.originB}`;
 const { seedProfile, insertJob, fallbackPacket, formJob } = await import('../e2e/seed.ts');
 const { launchBrowser, guardedContext } = await import('../../server/forms/browser.ts');
 const { extractStep } = await import('../../server/forms/extract.ts');

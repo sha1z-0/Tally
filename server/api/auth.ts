@@ -1,3 +1,4 @@
+import { envVar } from '../env.ts';
 import type { FastifyRequest } from 'fastify';
 import { ALLOWED_ORIGINS } from '../config.ts';
 import { getSetting } from '../db.ts';
@@ -11,9 +12,9 @@ import { verifyFileToken, type FileGrant } from './files.ts';
  * (server/security/guard.ts) hands these paths here after its Host check and
  * before any route runs. In order:
  *
- *  1. Off-loopback callers are refused unless Bureau has a passphrase.
+ *  1. Off-loopback callers are refused unless Tally has a passphrase.
  *  2. CORS is off: a request that carries an Origin is refused unless that
- *     origin is listed in BUREAU_API_CORS_ORIGINS (or is Bureau's own UI).
+ *     origin is listed in TALLY_API_CORS_ORIGINS (or is Tally's own UI).
  *  3. Too many failed attempts from one address → 429.
  *  4. `Authorization: Bearer bur_<prefix>_<secret>` (scrypt-checked), or, for
  *     GET /api/v1/files/:token only, the signed token itself.
@@ -46,7 +47,7 @@ export const isLoopbackAddress = (addr: string | undefined) => !!addr && (LOOPBA
 
 export function apiCorsOrigins(): Set<string> {
   return new Set(
-    (process.env.BUREAU_API_CORS_ORIGINS ?? '')
+    (envVar('API_CORS_ORIGINS') ?? '')
       .split(',')
       .map((s) => s.trim())
       .filter((s) => /^https?:\/\/[^/\s]+$/i.test(s)),
@@ -67,7 +68,7 @@ export async function authenticateExternal(req: FastifyRequest): Promise<void> {
   const addr = req.socket?.remoteAddress ?? req.ip ?? 'unknown';
 
   if (!passphraseIsSet() && !isLoopbackAddress(addr)) {
-    fail(req, 403, 'LOOPBACK_ONLY', 'The agent API answers only on this computer until Bureau has a passphrase.');
+    fail(req, 403, 'LOOPBACK_ONLY', 'The agent API answers only on this computer until Tally has a passphrase.');
   }
 
   const origin = req.headers.origin;

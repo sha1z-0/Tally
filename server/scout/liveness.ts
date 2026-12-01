@@ -1,7 +1,7 @@
 import { request } from '../sources/http.ts';
 
 /**
- * Is a posting still open? Asked right before Bureau pays to write an application, because boards close roles
+ * Is a posting still open? Asked right before Tally pays to write an application, because boards close roles
  * between a scout and the apply (a JS job page then just says "Page not found").
  *
  * The ATS families with public posting APIs are asked directly; any other page counts as closed only on 404 or 410.
@@ -9,7 +9,7 @@ import { request } from '../sources/http.ts';
  */
 export type Liveness = 'open' | 'closed' | 'blocked' | 'unreachable' | 'unknown';
 
-/** A bot wall (Cloudflare and the like) in front of the page: Bureau never solves those, so the form is out of reach. */
+/** A bot wall (Cloudflare and the like) in front of the page: Tally never solves those, so the form is out of reach. */
 const BOT_WALL = /challenge-platform|cf-chl|just a moment\.\.\.|attention required|verify you are human|captcha-delivery|px-captcha/i;
 
 const GREENHOUSE = /^https?:\/\/(?:job-boards|boards)(?:\.eu)?\.greenhouse\.io\/([^/?#]+)\/jobs\/(\d+)/i;

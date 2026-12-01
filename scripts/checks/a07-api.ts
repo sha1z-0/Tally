@@ -95,7 +95,7 @@ export default async function a07Api({ check, section, sandbox, sharedBrowser }:
       const res = await app.inject({
         method,
         url,
-        headers: { host: HOST, cookie: sid, ...(csrfOk ? { 'x-bureau-csrf': csrf } : {}) },
+        headers: { host: HOST, cookie: sid, ...(csrfOk ? { 'x-tally-csrf': csrf } : {}) },
         ...(payload !== undefined ? { payload: payload as object } : {}),
       });
       return { status: res.statusCode, json: (res.body ? JSON.parse(res.body) : {}) as Record<string, unknown> };
@@ -401,7 +401,7 @@ export default async function a07Api({ check, section, sandbox, sharedBrowser }:
       assert.equal(evil.json.error, 'BAD_ORIGIN');
       assert.equal((await call('GET', '/api/v1/health', { key: keyA.key, headers: { 'sec-fetch-site': 'cross-site' } })).status, 403);
       assert.equal((await call('OPTIONS', '/api/v1/jobs', { headers: { origin: 'https://evil.example', 'access-control-request-method': 'GET' } })).status, 403);
-      process.env.BUREAU_API_CORS_ORIGINS = 'https://muse.example';
+      process.env.TALLY_API_CORS_ORIGINS = 'https://muse.example';
       try {
         const pre = await call('OPTIONS', '/api/v1/jobs', { headers: { origin: 'https://muse.example', 'access-control-request-method': 'GET' } });
         assert.equal(pre.status, 204);
@@ -411,7 +411,7 @@ export default async function a07Api({ check, section, sandbox, sharedBrowser }:
         assert.equal(ok.status, 200);
         assert.equal(ok.headers['access-control-allow-origin'], 'https://muse.example');
       } finally {
-        delete process.env.BUREAU_API_CORS_ORIGINS;
+        delete process.env.TALLY_API_CORS_ORIGINS;
       }
       assert.equal((await call('GET', '/api/v1/health', { key: keyA.key })).headers['access-control-allow-origin'], undefined);
     });
@@ -442,7 +442,7 @@ export default async function a07Api({ check, section, sandbox, sharedBrowser }:
       saveRateLimitSettings({ ...DEFAULT_LIMITS, perKey: {} });
       const conn = await ui('GET', '/api/agent-keys/connect');
       assert.equal(conn.json.mcpUrl, `http://${HOST}/mcp`);
-      assert.match(JSON.stringify(conn.json.snippets), /BUREAU_API_KEY/);
+      assert.match(JSON.stringify(conn.json.snippets), /TALLY_API_KEY/);
     });
 
     // ── Jobs, claims, packets, files ────────────────────────────────────────
@@ -577,7 +577,7 @@ export default async function a07Api({ check, section, sandbox, sharedBrowser }:
       const forged = Buffer.from(JSON.stringify({ ...JSON.parse(Buffer.from(body, 'base64url').toString()), f: 'letter' })).toString('base64url');
       assert.equal((await call('GET', `/api/v1/files/${forged}.${sig}`)).status, 401);
       assert.equal((await call('GET', `/api/v1/files/${body}.${sig.slice(0, -2)}AA`)).status, 401);
-      assert.equal((await call('GET', '/api/v1/files/..%2F..%2Fbureau.db')).status, 401);
+      assert.equal((await call('GET', '/api/v1/files/..%2F..%2Ftally.db')).status, 401);
       const expired = signFileToken({ jobId: jHigh, applicationId: String(packetJson.applicationId), kind: 'cv', keyId: keyA.info.id }, -5);
       const ex = await call('GET', `/api/v1/files/${expired.token}`);
       assert.equal(ex.status, 401);
@@ -607,7 +607,7 @@ export default async function a07Api({ check, section, sandbox, sharedBrowser }:
         [notPdf, 'not a .pdf'],
         [fakePdf, 'no %PDF- header'],
         ['relative/cv.pdf', 'relative path'],
-        [path.join(DATA_DIR, 'bureau.db'), 'the database'],
+        [path.join(DATA_DIR, 'tally.db'), 'the database'],
       ] as const) {
         const p = packetFor(j, { cvPdfPath: cv });
         savePacket(j, null, p, Date.now());
@@ -972,7 +972,7 @@ export default async function a07Api({ check, section, sandbox, sharedBrowser }:
       const target = mkJob({ score: 100, title: 'Fixture Engineer', company: 'Fixture Labs', url: formUrl });
       const before = auditRows(agentKey.info.id).length;
 
-      // A tiny HTTP client: real sockets, with the Host header Bureau expects.
+      // A tiny HTTP client: real sockets, with the Host header Tally expects.
       const rest = (method: string, p: string, payload?: unknown, auth = true) =>
         new Promise<{ status: number; body: Buffer; json: Record<string, unknown> }>((resolve, reject) => {
           const data = payload === undefined ? undefined : Buffer.from(JSON.stringify(payload));
@@ -1160,7 +1160,7 @@ export default async function a07Api({ check, section, sandbox, sharedBrowser }:
     await app2.register(apiV1Routes);
     await app2.ready();
 
-    /** fetch() that goes through Fastify's inject, with Bureau's Host header. */
+    /** fetch() that goes through Fastify's inject, with Tally's Host header. */
     const injectFetch = async (input: string | URL | Request, init?: RequestInit): Promise<Response> => {
       const u = new URL(typeof input === 'string' ? input : input instanceof URL ? input.href : input.url);
       const headers: Record<string, string> = {};
@@ -1301,7 +1301,7 @@ export default async function a07Api({ check, section, sandbox, sharedBrowser }:
       const env: Record<string, string> = {};
       for (const [k, v] of Object.entries(process.env)) if (typeof v === 'string') env[k] = v;
       const spawnClient = async (key: string) => {
-        const t = new StdioClientTransport({ command: process.execPath, args: [tsxCli, script], env: { ...env, BUREAU_API_KEY: key }, cwd: ROOT, stderr: 'pipe' });
+        const t = new StdioClientTransport({ command: process.execPath, args: [tsxCli, script], env: { ...env, TALLY_API_KEY: key }, cwd: ROOT, stderr: 'pipe' });
         const c = new Client({ name: 'a07-stdio', version: '1.0.0' });
         await c.connect(t);
         return c;

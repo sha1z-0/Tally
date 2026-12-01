@@ -1,3 +1,4 @@
+import { envVar } from '../env.ts';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod/v4';
 import { all, getSetting } from '../db.ts';
@@ -113,7 +114,7 @@ export function resultsView(opts: { campaignId?: string | null; days?: number | 
     ...leadParams,
   ).map((r): Row => ({ lane: 'leads', source: 'leads', grade: null, replied: r.replied ? 1 : 0, reply_class: r.reply_class }));
   const s = inboxSettings();
-  const connected = !!(process.env.BUREAU_INBOX_EML_DIR || (s.enabled && s.host && s.user && imapPassword()));
+  const connected = !!(envVar('INBOX_EML_DIR') || (s.enabled && s.host && s.user && imapPassword()));
   return {
     since,
     campaignId: opts.campaignId ?? null,

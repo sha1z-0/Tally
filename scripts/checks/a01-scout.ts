@@ -1,3 +1,4 @@
+import { envVar } from '../../server/env.ts';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -96,7 +97,7 @@ const TARGETS: Partial<Record<AtsFamily, string>> = {
 };
 
 export default async function scout({ check, section }: Harness) {
-  process.env.BUREAU_JOBSPY_PYTHON = 'none';
+  process.env.TALLY_JOBSPY_PYTHON = 'none';
   const http = await import('../../server/sources/http.ts');
   const { detectAts, detectAtsInHtml, canonicalApplyUrl, findAtsUrls, employerDomain, boardUrlFor } = await import('../../server/scout/detect.ts');
   const { parseSalaryText, relativePosted, workMode, visaMention, seniority, normalizeJob, relevantTitle } = await import('../../server/scout/normalize.ts');
@@ -233,7 +234,7 @@ export default async function scout({ check, section }: Harness) {
     assert.equal(http.robotsAllows(r.rules, '/search?q=x'), false);
     assert.equal(http.robotsAllows(r.rules, '/search/jobs'), true);
     assert.equal(http.robotsAllows(r.rules, '/a?s=b'), false);
-    assert.equal(http.robotsAllows(http.parseRobots('User-agent: bureau\nDisallow: /\nUser-agent: *\nAllow: /').rules, '/x'), false);
+    assert.equal(http.robotsAllows(http.parseRobots('User-agent: tally\nDisallow: /\nUser-agent: *\nAllow: /').rules, '/x'), false);
   });
   await check('a robots-disallowed page is refused before any request', async () => {
     await assert.rejects(http.getText('https://blocked.example.org/private/page', { robots: true }), /robots\.txt disallows/);
@@ -770,12 +771,12 @@ export default async function scout({ check, section }: Harness) {
     assert.equal(again.applyUrl, 'https://jobs.lever.co/brackenridge/7a6b5c4d-3e2f-4a1b-9c8d-7e6f5a4b3c2d');
     assert.deepEqual([st.resolved, st.offline, seen.length], [1, 1, 0]);
   });
-  await check('replay (BUREAU_REPLAY=1, live transport, the e2e): no new lookups; budget and deadline bound the rest', async () => {
+  await check('replay (TALLY_REPLAY=1, live transport, the e2e): no new lookups; budget and deadline bound the rest', async () => {
     const seen: string[] = [];
     resolverTransport([], seen);
     assert.equal(resolver.lookupsAllowed(), true, 'a test transport may be used');
     http.setTransport(null);
-    assert.equal(process.env.BUREAU_REPLAY, '1');
+    assert.equal(envVar('REPLAY'), '1');
     assert.equal(resolver.lookupsAllowed(), false, 'replay with the live transport: only recorded feeds');
     resolverTransport([], seen);
     // With lookups off, a LinkedIn listing of a registry company makes no request at all.

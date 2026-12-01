@@ -221,7 +221,7 @@ async function signIn(page: Page, sel: AccountSelectors, email: string, password
 export async function ensureAccount(page: Page, deps: AccountDeps, sel: AccountSelectors = DEFAULT_ACCOUNT_SELECTORS): Promise<AccountResult> {
   const domain = accountDomain(page.url());
   if (!domain) return { ok: false, reason: 'Could not tell which site the login is for.' };
-  if (FORBIDDEN_ACCOUNT_HOSTS.test(domain)) return { ok: false, reason: `Bureau never signs in to or creates accounts on ${domain}. It needs you.` };
+  if (FORBIDDEN_ACCOUNT_HOSTS.test(domain)) return { ok: false, reason: `Tally never signs in to or creates accounts on ${domain}. It needs you.` };
   let f = await authFrame(page, sel);
   const existing = getAccount(domain);
   if (existing) {
@@ -233,7 +233,7 @@ export async function ensureAccount(page: Page, deps: AccountDeps, sel: AccountS
     return { ok: false, reason: `The saved ${domain} account would not sign in. It needs you.` };
   }
   const email = await deps.email();
-  if (!email) return { ok: false, reason: 'Set the dedicated job-search email (Forms settings) so Bureau can create the account.' };
+  if (!email) return { ok: false, reason: 'Set the dedicated job-search email (Forms settings) so Tally can create the account.' };
   if ((await authView(page, sel)) === 'signin') {
     const link = await first(f, sel.toCreate);
     await link?.click().catch(() => {});
@@ -264,9 +264,9 @@ export async function ensureAccount(page: Page, deps: AccountDeps, sel: AccountS
   const v = await waitView(page, sel, 10_000, 'create');
   const body = (await (await authFrame(page, sel)).locator(ERRORS).filter({ visible: true }).allInnerTexts().catch(() => [] as string[])).join(' ');
   if (v === 'create' && sel.exists.test(body)) {
-    // An account exists that Bureau has no password for (made by hand): the owner decides.
+    // An account exists that Tally has no password for (made by hand): the owner decides.
     run('DELETE FROM site_accounts WHERE domain = ?', domain);
-    return { ok: false, reason: `An account for ${email} already exists on ${domain}, and Bureau has no password for it. It needs you.` };
+    return { ok: false, reason: `An account for ${email} already exists on ${domain}, and Tally has no password for it. It needs you.` };
   }
   if (v === 'verify') return verify(page, deps, sel, domain, email, true);
   if (v === 'create') return { ok: false, reason: `${domain} did not accept the new account.` };

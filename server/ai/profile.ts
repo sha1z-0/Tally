@@ -70,7 +70,7 @@ export const PortfolioDigest = z.object({
 /** Read portfolio / GitHub / personal-site pages and fold real evidence into the profile. */
 export async function digestPortfolio(urls: string[]): Promise<Profile> {
   const profile = loadProfile();
-  if (!profile) throw new Error('Upload a CV first so Bureau knows who you are.');
+  if (!profile) throw new Error('Upload a CV first so Tally knows who you are.');
   const pages: string[] = [];
   for (const url of urls.slice(0, 6)) {
     try {
@@ -106,7 +106,7 @@ ${fence(htmlToText(res.text()).slice(0, 25_000))}
 
 // ── v2: sourced fact extraction (task `profile_sync`) ─────────────────────────
 
-export const FACT_EXTRACTOR = `You extract factual claims about one candidate from the candidate's own material: GitHub READMEs, portfolio pages and pasted profile text. Bureau's writer may only ever state facts you return, so precision matters more than coverage.
+export const FACT_EXTRACTOR = `You extract factual claims about one candidate from the candidate's own material: GitHub READMEs, portfolio pages and pasted profile text. Tally's writer may only ever state facts you return, so precision matters more than coverage.
 
 Rules:
 - Copy the wording verbatim or near-verbatim from the source. Never add numbers, adjectives, outcomes, scale, dates or technologies the source does not state. Never merge claims from different sources.

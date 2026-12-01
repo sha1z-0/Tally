@@ -10,12 +10,12 @@ import os from 'node:os';
 import path from 'node:path';
 
 // Point everything at a throwaway folder before any app module loads.
-const sandbox = fs.mkdtempSync(path.join(os.tmpdir(), 'bureau-selfcheck-'));
-process.env.BUREAU_DATA_DIR = path.join(sandbox, 'data');
-process.env.BUREAU_STARTUP_DIR = path.join(sandbox, 'startup');
-process.env.BUREAU_REPLAY = '1';
-process.env.BUREAU_EMBED ??= 'hash';
-if (process.argv.includes('--strict')) process.env.BUREAU_STRICT = '1';
+const sandbox = fs.mkdtempSync(path.join(os.tmpdir(), 'tally-selfcheck-'));
+process.env.TALLY_DATA_DIR = path.join(sandbox, 'data');
+process.env.TALLY_STARTUP_DIR = path.join(sandbox, 'startup');
+process.env.TALLY_REPLAY = '1';
+process.env.TALLY_EMBED ??= 'hash';
+if (process.argv.includes('--strict')) process.env.TALLY_STRICT = '1';
 
 const { closeSharedBrowser, runCheckModules, state } = await import('./lib/harness.ts');
 const only = process.argv.slice(2).filter((a) => !a.startsWith('-'));

@@ -1,5 +1,5 @@
 /**
- * Renders the PWA icons from Bureau's insignia with the installed Chrome or
+ * Renders the PWA icons from Tally's insignia with the installed Chrome or
  * Edge (no image libraries). Run after changing the mark:
  *   npx tsx scripts/a10/make-icons.ts
  * Writes web/public/icons/*.png.

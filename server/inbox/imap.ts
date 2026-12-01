@@ -1,3 +1,4 @@
+import { envVar } from '../env.ts';
 import fs from 'node:fs';
 import path from 'node:path';
 import { ImapFlow, type ImapFlowOptions } from 'imapflow';
@@ -6,7 +7,7 @@ import { imapPassword, inboxSettings, type InboxSettings, type MailCursor } from
 
 /**
  * The mailbox, behind an injectable seam. Production reads a dedicated
- * job-search mailbox over IMAP (read-only: Bureau never moves, flags or
+ * job-search mailbox over IMAP (read-only: Tally never moves, flags or
  * deletes mail). Tests and local development feed .eml files instead, so no
  * real mailbox is ever touched during development.
  */
@@ -41,7 +42,7 @@ function clientOptions(s: Pick<InboxSettings, 'host' | 'port' | 'secure' | 'user
     auth: { user: s.user, pass },
     logger: false,
     disableAutoIdle: true,
-    clientInfo: { name: 'Bureau' },
+    clientInfo: { name: 'Tally' },
     connectionTimeout: 20_000,
     greetingTimeout: 15_000,
     socketTimeout: 90_000,
@@ -137,7 +138,7 @@ export class ImapSource implements MailSource {
 /**
  * A fake mailbox made of .eml files: each file is one message, UIDs follow the
  * order given. Used by the selfcheck and for local development
- * (BUREAU_INBOX_EML_DIR=fixtures/mail). Messages can be appended while running.
+ * (TALLY_INBOX_EML_DIR=fixtures/mail). Messages can be appended while running.
  */
 export class EmlSource implements MailSource {
   private items: { uid: number; source: Buffer }[] = [];
@@ -186,12 +187,12 @@ export type MailSourceFactory = () => Promise<MailSource | null>;
 
 /** The configured mailbox, or null when none is set up (or polling is switched off). */
 export const imapFactory: MailSourceFactory = async () => {
-  const devDir = process.env.BUREAU_INBOX_EML_DIR;
+  const devDir = envVar('INBOX_EML_DIR');
   if (devDir) return EmlSource.fromDir(path.resolve(devDir));
   const s = inboxSettings();
   const pass = imapPassword();
   if (!s.enabled || !s.host || !s.user || !pass) return null;
-  if (process.env.BUREAU_REPLAY === '1' || process.env.BUREAU_INBOX_OFFLINE === '1') return null;
+  if (envVar('REPLAY') === '1' || envVar('INBOX_OFFLINE') === '1') return null;
   return ImapSource.open(s, pass);
 };
 
@@ -222,7 +223,7 @@ export interface ConnectionReport {
 export async function testConnection(s: InboxSettings, pass: string | null, opener: (s: InboxSettings, pass: string) => Promise<ImapFlow> = defaultOpener): Promise<ConnectionReport> {
   if (!s.host || !s.user) return { ok: false, message: 'Enter the IMAP host and username first.' };
   if (!pass) return { ok: false, message: 'Enter the mailbox app password first.' };
-  if (process.env.BUREAU_REPLAY === '1' || process.env.BUREAU_INBOX_OFFLINE === '1') {
+  if (envVar('REPLAY') === '1' || envVar('INBOX_OFFLINE') === '1') {
     if (opener === defaultOpener) throw new AppError(503, 'OFFLINE', 'IMAP is disabled in offline mode.');
   }
   let client: ImapFlow | null = null;

@@ -208,7 +208,7 @@ export default async function a10Ui({ check, section }: Harness) {
       fs.writeFileSync(path.join(dir, 'step-1.jpg'), Buffer.from([0xff, 0xd8, 0xff, 0xd9]));
       fs.writeFileSync(
         path.join(dir, 'run.json'),
-        JSON.stringify({ status: 'rehearsed', shots: [`forms/runs/${runId}/step-1.jpg`, `forms/runs/${runId}/../../../bureau.db`, `forms/runs/${runId}/..jpg`, 'a b.jpg', 42], fieldLog: [] }),
+        JSON.stringify({ status: 'rehearsed', shots: [`forms/runs/${runId}/step-1.jpg`, `forms/runs/${runId}/../../../tally.db`, `forms/runs/${runId}/..jpg`, 'a b.jpg', 42], fieldLog: [] }),
       );
       run("INSERT INTO form_runs (id, job_id, url, ats, via, submit, status, verified, started_at) VALUES (?, ?, 'https://a10.example.net/apply', 'greenhouse', 'adapter', 0, 'rehearsed', 1, ?)", runId, jobId, ts);
       const r = await call('GET', `/api/forms/runs/${runId}`);

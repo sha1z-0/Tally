@@ -12,7 +12,7 @@ import { prettyCompany } from '../sources/util.ts';
 import { boardUrlFor, detectAts, detectAtsInHtml, employerDomain, type AtsHit } from './detect.ts';
 
 /**
- * The company registry: every employer Bureau knows, and for those on a
+ * The company registry: every employer Tally knows, and for those on a
  * supported ATS, the board token it polls. It grows by itself: any apply URL
  * seen anywhere (aggregators, HN, deep scan, SimplifyJobs) that points at an
  * ATS adds that company's whole board.

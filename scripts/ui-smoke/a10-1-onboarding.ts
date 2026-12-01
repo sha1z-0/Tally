@@ -101,7 +101,7 @@ export default async function onboarding(t: UiSmoke) {
   for (const c of list.campaigns.filter((x) => x.status === 'active')) {
     await page.evaluate(async (id) => {
       const s = (await (await fetch('/api/session')).json()) as { csrf: string };
-      await fetch(`/api/campaigns/${id}/pause`, { method: 'POST', headers: { 'x-bureau-csrf': s.csrf } });
+      await fetch(`/api/campaigns/${id}/pause`, { method: 'POST', headers: { 'x-tally-csrf': s.csrf } });
     }, c.id);
   }
 }

@@ -1,3 +1,4 @@
+import { envVar } from '../env.ts';
 import path from 'node:path';
 import { DATA_DIR } from '../config.ts';
 
@@ -6,7 +7,7 @@ import { DATA_DIR } from '../config.ts';
  * (similarity pre-rank) and the answer bank (fuzzy questions). Runs a small
  * model on this machine through @huggingface/transformers; nothing leaves it.
  *
- * When the model can't load (first run offline, or BUREAU_EMBED=hash in tests)
+ * When the model can't load (first run offline, or TALLY_EMBED=hash in tests)
  * a deterministic feature-hashing embedding stands in. Vectors from different
  * models are never comparable, so every result names its model.
  */
@@ -21,7 +22,7 @@ let loading: Promise<Extractor | null> | null = null;
 let failedReason: string | null = null;
 
 function useHash() {
-  return process.env.BUREAU_EMBED === 'hash';
+  return envVar('EMBED') === 'hash';
 }
 
 async function loadModel(): Promise<Extractor | null> {
@@ -43,7 +44,7 @@ async function loadModel(): Promise<Extractor | null> {
 /** Which model embeddings will come from right now, and why the fallback is in use if it is. */
 export async function embedStatus(): Promise<{ model: string; fallbackReason: string | null }> {
   const m = await loadModel();
-  return { model: m ? MODEL_ID : HASH_MODEL, fallbackReason: m ? null : useHash() ? 'BUREAU_EMBED=hash' : failedReason };
+  return { model: m ? MODEL_ID : HASH_MODEL, fallbackReason: m ? null : useHash() ? 'TALLY_EMBED=hash' : failedReason };
 }
 
 function fnv1a(s: string): number {

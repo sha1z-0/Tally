@@ -1,3 +1,4 @@
+import { envVar } from '../../server/env.ts';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -125,7 +126,7 @@ export default async function core({ check, sandbox }: Harness) {
     if (!fs.existsSync(path.join(process.cwd(), 'dist', 'web', 'index.html'))) return 'skip';
     setAutostart(true);
     assert.equal(autostartEnabled(), true);
-    const vbs = fs.readFileSync(path.join(process.env.BUREAU_STARTUP_DIR!, 'Bureau (job hunt).vbs'), 'utf8');
+    const vbs = fs.readFileSync(path.join(envVar('STARTUP_DIR')!, 'Tally (job hunt).vbs'), 'utf8');
     assert.match(vbs, /shell\.Run .*server\\index\.ts.*, 0, False/);
     setAutostart(false);
     assert.equal(autostartEnabled(), false);

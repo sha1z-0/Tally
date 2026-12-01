@@ -340,7 +340,7 @@ export async function systemRoutes(app: FastifyInstance) {
       events: all('SELECT * FROM events'),
       settings: all("SELECT key, value FROM settings WHERE key NOT LIKE 'security.%'"),
     };
-    reply.header('content-disposition', `attachment; filename="bureau-export-${data.exportedAt.slice(0, 10)}.json"`);
+    reply.header('content-disposition', `attachment; filename="tally-export-${data.exportedAt.slice(0, 10)}.json"`);
     return data;
   });
 

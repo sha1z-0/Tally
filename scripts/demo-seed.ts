@@ -4,21 +4,23 @@
  * a draft to approve, an interview reply, spend and recent events. Every company and
  * person here is invented.
  *
- *   BUREAU_DATA_DIR=<scratch folder> npx tsx scripts/demo-seed.ts
+ *   TALLY_DATA_DIR=<scratch folder> npx tsx scripts/demo-seed.ts
  *
- * It refuses to run without BUREAU_DATA_DIR, or against a real install's data folder.
+ * It refuses to run without TALLY_DATA_DIR, or against a real install's data folder.
  * Running it again replaces the previous demo rows (ids start with "demo-"), with times moved to today.
  * The demo campaign is left paused so the engine does no work on it.
  */
+import { envVar } from '../server/env.ts';
 import crypto from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const target = process.env.BUREAU_DATA_DIR ? path.resolve(process.env.BUREAU_DATA_DIR) : null;
+const dataDirEnv = envVar('DATA_DIR');
+const target = dataDirEnv ? path.resolve(dataDirEnv) : null;
 const forbidden = [path.join(root, 'data'), path.resolve(root, '..', 'JobHunt', 'data')].map((p) => p.toLowerCase());
 if (!target || forbidden.includes(target.toLowerCase())) {
-  console.error('demo-seed: set BUREAU_DATA_DIR to a scratch folder (never a real install). Nothing was written.');
+  console.error('demo-seed: set TALLY_DATA_DIR to a scratch folder (never a real install). Nothing was written.');
   process.exit(1);
 }
 

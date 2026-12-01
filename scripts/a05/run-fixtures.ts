@@ -11,11 +11,11 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-const sandbox = fs.mkdtempSync(path.join(os.tmpdir(), 'bureau-a05-'));
-process.env.BUREAU_DATA_DIR = path.join(sandbox, 'data');
-process.env.BUREAU_REPLAY = '1';
-process.env.BUREAU_EMBED ??= 'hash';
-process.env.BUREAU_MASTER_KEY ??= Buffer.alloc(32, 7).toString('base64');
+const sandbox = fs.mkdtempSync(path.join(os.tmpdir(), 'tally-a05-'));
+process.env.TALLY_DATA_DIR = path.join(sandbox, 'data');
+process.env.TALLY_REPLAY = '1';
+process.env.TALLY_EMBED ??= 'hash';
+process.env.TALLY_MASTER_KEY ??= Buffer.alloc(32, 7).toString('base64');
 
 const args = process.argv.slice(2);
 const flag = (f: string) => args.includes(f);
@@ -24,7 +24,7 @@ const par = Number(args.find((x) => x.startsWith('--par='))?.slice(6) ?? 4);
 
 const { startFixtureServer } = await import('../fixture-server.ts');
 const fx = await startFixtureServer({ quiet: true });
-process.env.BUREAU_FIXTURE_ORIGINS = `${fx.originA},${fx.originB}`;
+process.env.TALLY_FIXTURE_ORIGINS = `${fx.originA},${fx.originB}`;
 const { seedProfile, insertJob, fallbackPacket, formJob, insertCampaign, campaignConfig } = await import('../e2e/seed.ts');
 const { checkExpectations } = await import('../e2e/expect.ts');
 const { loadExpected } = await import('../e2e/manifest.ts');

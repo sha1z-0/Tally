@@ -5,7 +5,7 @@ import { all, getSetting, run, setSetting } from '../db.ts';
  * Per-key rate limits (sliding windows, counted in sqlite so a restart does not
  * reset them and the HTTP server and stdio MCP processes share one count).
  *  - `req`: every authenticated call (default 120 a minute).
- *  - `ai`:  calls that make Bureau spend on Claude: writing a packet, or a
+ *  - `ai`:  calls that make Tally spend on Claude: writing a packet, or a
  *           written answer to a form question (default 30 an hour).
  * Per-key overrides live in the same setting. Failed authentication is
  * throttled per client address so a guessing loop is cut off quickly.

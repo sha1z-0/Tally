@@ -625,7 +625,7 @@ export default async function a08Campaign({ check, section }: Harness) {
     if (point === 'write') engine.deps.write = never;
     if (point === 'rehearse_fill' || point === 'live_fill') engine.deps.fill = never;
     if (point === 'after_submit') {
-      // The employer got it, then the process died before Bureau heard back.
+      // The employer got it, then the process died before Tally heard back.
       engine.deps.fill = async (p) => {
         ledger.submitted.set(p.jobId, (ledger.submitted.get(p.jobId) ?? 0) + 1);
         return never();
@@ -1037,7 +1037,7 @@ export default async function a08Campaign({ check, section }: Harness) {
         if (!next) await new Promise((r) => setTimeout(r, 25)); // a real long poll waits; never spin
         return { ok: true, result: next ?? [] };
       }
-      if (method === 'getMe') return { ok: true, result: { id: 1, username: 'BureauBot' } };
+      if (method === 'getMe') return { ok: true, result: { id: 1, username: 'TallyBot' } };
       return { ok: false, description: 'unknown method' };
     });
     return { calls, restore };
@@ -1049,8 +1049,8 @@ export default async function a08Campaign({ check, section }: Harness) {
 
   await check('commands parse with or without @botname, and other bots are ignored', () => {
     assert.deepEqual(parseCommand('/status'), { cmd: 'status', args: '', raw: '/status' });
-    assert.equal(parseCommand('/pause@BureauBot  Spring push', 'BureauBot')?.args, 'Spring push');
-    assert.equal(parseCommand('/pause@OtherBot x', 'BureauBot'), null);
+    assert.equal(parseCommand('/pause@TallyBot  Spring push', 'TallyBot')?.args, 'Spring push');
+    assert.equal(parseCommand('/pause@OtherBot x', 'TallyBot'), null);
     assert.equal(parseCommand('/STOP')?.cmd, 'stop');
     assert.equal(parseCommand('/frobnicate')?.cmd, 'unknown');
     assert.equal(parseCommand('hello there'), null);
@@ -1091,7 +1091,7 @@ export default async function a08Campaign({ check, section }: Harness) {
       await handleUpdate(msg(OWNER, '/resume'), h);
       assert.equal(C.requireCampaign(c.id).status, 'active');
       const today = await handleUpdate(msg(OWNER, '/today'), h);
-      assert.match(today.reply ?? '', /Bureau digest/);
+      assert.match(today.reply ?? '', /Tally digest/);
       await handleUpdate(msg(OWNER, '/stop'), h);
       assert.equal(killState()?.source, 'telegram');
       assert.equal(C.requireCampaign(c.id).status, 'paused');
@@ -1161,7 +1161,7 @@ export default async function a08Campaign({ check, section }: Harness) {
   });
   await check('alerts and digests fan out to Telegram, ntfy and email; a dead channel does not block the others', async () => {
     setTelegramCredentials(TOKEN, OWNER);
-    setNtfyTopic('bureau-test-topic-1');
+    setNtfyTopic('tally-test-topic-1');
     saveNotifySettings({ ...DEFAULT_NOTIFY, email: { digest: true, to: 'owner@example.com' }, ntfy: { enabled: true, server: 'https://ntfy.sh', alerts: true, digest: true } });
     const { calls, restore } = mockTelegram();
     const ntfy: string[] = [];
@@ -1174,7 +1174,7 @@ export default async function a08Campaign({ check, section }: Harness) {
     try {
       const a = await N.deliver('alert', { title: 'Interview: Acme', body: 'Pick a slot by Friday' });
       assert.deepEqual(a.via.sort(), ['ntfy', 'telegram']);
-      assert.ok(ntfy[0].endsWith('/bureau-test-topic-1 high'));
+      assert.ok(ntfy[0].endsWith('/tally-test-topic-1 high'));
       assert.match(String(calls[0].body.text), /Alert: Interview: Acme/);
       const d = await N.deliver('digest', { title: 'Digest', body: 'Sent 2' });
       assert.deepEqual(d.via.sort(), ['ntfy', 'telegram']);
@@ -1283,7 +1283,7 @@ export default async function a08Campaign({ check, section }: Harness) {
       setEngine(e);
       e.startCampaign(c.id);
       const pv = await inject('POST', '/api/digests/preview', { campaignId: c.id });
-      assert.match(pv.json.text as string, /Bureau digest/);
+      assert.match(pv.json.text as string, /Tally digest/);
       const sent = await inject('POST', '/api/digests/send', { campaignId: c.id });
       assert.deepEqual(sent.json.via, ['test']);
       assert.equal(ledger.notes.at(-1)?.kind, 'digest');
@@ -1553,7 +1553,7 @@ export default async function a08Campaign({ check, section }: Harness) {
     });
     await check('replay mode: the batch path runs offline on the recorded answers and matches the direct replay', async () => {
       const real = keys.map((k) => insertMatchJob({ ...FIXTURE_JOBS[k] }));
-      const rbm = createBatchMatcher({ now: () => t }); // default client: the replay stand-in under BUREAU_REPLAY=1
+      const rbm = createBatchMatcher({ now: () => t }); // default client: the replay stand-in under TALLY_REPLAY=1
       const before = usageRows().length;
       assert.equal((await cycle(rbm, real)).length, 0);
       t += 2 * MIN;

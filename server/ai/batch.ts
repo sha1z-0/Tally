@@ -43,7 +43,7 @@ import {
  * meanwhile).
  *
  * Uses client().beta.messages.batches (create, retrieve, results). In replay
- * mode (BUREAU_REPLAY=1) a fake served from the recordings stands in, and tests
+ * mode (TALLY_REPLAY=1) a fake served from the recordings stands in, and tests
  * can pass any BatchApi.
  */
 

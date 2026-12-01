@@ -1,3 +1,4 @@
+import { envVar } from '../../server/env.ts';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -263,12 +264,12 @@ export default async function a05({ check, section, sandbox, sharedBrowser }: Ha
     try {
       assert.equal(await urlAllowed('http://127.0.0.1:59999/x'), true);
       assert.equal(await urlAllowed('http://127.0.0.1:59998/x'), false);
-      const prev = process.env.BUREAU_REPLAY;
-      delete process.env.BUREAU_REPLAY;
+      const prev = envVar('REPLAY');
+      delete process.env.TALLY_REPLAY;
       try {
         assert.equal(await urlAllowed('http://127.0.0.1:59999/x'), false);
       } finally {
-        process.env.BUREAU_REPLAY = prev;
+        process.env.TALLY_REPLAY = prev;
       }
     } finally {
       undo();
@@ -304,8 +305,8 @@ export default async function a05({ check, section, sandbox, sharedBrowser }: Ha
   }
   const { startFixtureServer } = await import('../fixture-server.ts');
   const fx = await startFixtureServer({ quiet: true });
-  const prevOrigins = process.env.BUREAU_FIXTURE_ORIGINS;
-  process.env.BUREAU_FIXTURE_ORIGINS = `${fx.originA},${fx.originB}`;
+  const prevOrigins = envVar('FIXTURE_ORIGINS');
+  process.env.TALLY_FIXTURE_ORIGINS = `${fx.originA},${fx.originB}`;
   const { seedProfile, insertJob, fallbackPacket, formJob } = await import('../e2e/seed.ts');
   const { checkExpectations } = await import('../e2e/expect.ts');
   const { loadExpected } = await import('../e2e/manifest.ts');
@@ -391,11 +392,11 @@ export default async function a05({ check, section, sandbox, sharedBrowser }: Ha
     await check('every run leaves step screenshots and a field log on disk', () => {
       const out = rehearsals.get('greenhouse-classic')!;
       assert.ok(out.shots.length >= 1);
-      for (const s of out.shots) assert.ok(fs.existsSync(path.join(process.env.BUREAU_DATA_DIR!, s)), s);
+      for (const s of out.shots) assert.ok(fs.existsSync(path.join(envVar('DATA_DIR')!, s)), s);
       const runId = out.shots[0].split('/')[2];
-      const log = JSON.parse(fs.readFileSync(path.join(process.env.BUREAU_DATA_DIR!, 'forms', 'runs', runId, 'fieldlog.json'), 'utf8')) as unknown[];
+      const log = JSON.parse(fs.readFileSync(path.join(envVar('DATA_DIR')!, 'forms', 'runs', runId, 'fieldlog.json'), 'utf8')) as unknown[];
       assert.equal(log.length, out.fieldLog.length);
-      assert.ok(out.shotPath && fs.existsSync(path.join(process.env.BUREAU_DATA_DIR!, 'shots', out.shotPath)));
+      assert.ok(out.shotPath && fs.existsSync(path.join(envVar('DATA_DIR')!, 'shots', out.shotPath)));
     });
     await check('unknown required questions go to the answer-bank loop (recordUnknown; skipped or needs_you)', async () => {
       const uj = insertJob({ fingerprint: 'a05:unknown', title: 'Junior Developer', company: 'Unknowable Ltd', url: fx.url('/ats/_a05/heal.html'), ats: 'other', campaignId: null });
@@ -495,7 +496,7 @@ export default async function a05({ check, section, sandbox, sharedBrowser }: Ha
     section('A05 forms: iCIMS, Taleo, SuccessFactors and shadow-root replicas (staged, fixtures/ats/*/staged.json)');
     const { startStagedReplicas } = await import('../../fixtures/ats/_staged/server.ts');
     const sx = await startStagedReplicas({ quiet: true });
-    process.env.BUREAU_FIXTURE_ORIGINS = `${fx.originA},${fx.originB},${sx.originA},${sx.originB}`;
+    process.env.TALLY_FIXTURE_ORIGINS = `${fx.originA},${fx.originB},${sx.originA},${sx.originB}`;
     try {
       type Staged = { rehearsal: Out; live: Out; finals: import('../e2e/expect.ts').Submission[] };
       const staged = new Map<string, Staged>();
@@ -558,7 +559,7 @@ export default async function a05({ check, section, sandbox, sharedBrowser }: Ha
         assert.ok(rehearsal.fieldLog.some((e) => e.note === 'closed shadow root' && !e.ok));
         assert.equal(rehearsal.unknownQuestions.length, 0, 'not an answer-bank question: an answer would not help');
       });
-      await check('Taleo account Bureau has no password for (made by hand): "already exists" → needs_you, nothing sent', async () => {
+      await check('Taleo account Tally has no password for (made by hand): "already exists" → needs_you, nothing sent', async () => {
         run("DELETE FROM site_accounts WHERE domain = 'northbeam.taleo.net'");
         const before = sx.submissions({ formId: 'taleo-careersection' }).length;
         const out = await runFill(stagedJob('taleo-careersection', ':handmade'), { submit: true, onUnknown: 'skip', allowAgent: false }, engineDeps);
@@ -581,7 +582,7 @@ export default async function a05({ check, section, sandbox, sharedBrowser }: Ha
         }
       });
     } finally {
-      process.env.BUREAU_FIXTURE_ORIGINS = `${fx.originA},${fx.originB}`;
+      process.env.TALLY_FIXTURE_ORIGINS = `${fx.originA},${fx.originB}`;
       await sx.close();
     }
 
@@ -611,7 +612,7 @@ export default async function a05({ check, section, sandbox, sharedBrowser }: Ha
         [0, 'needs_you', 0, 'Could not verify the form'],
         [1, 'submitted', 1, 'Submitted.'],
         [1, 'needs_you', 1, 'Submitted, but no confirmation appeared.'],
-        [1, 'skipped', 0, 'Already submitted: Bureau never applies twice.'],
+        [1, 'skipped', 0, 'Already submitted: Tally never applies twice.'],
       ];
       const ids = rows.map(([submit, status, verified, reason], i) => {
         const id = `a05-split-${i}`;
@@ -636,8 +637,8 @@ export default async function a05({ check, section, sandbox, sharedBrowser }: Ha
     // Leave the shared sandbox as found: later modules (the digest) count today's active recipes.
     run('DELETE FROM form_recipe_runs');
     run('DELETE FROM form_recipes');
-    if (prevOrigins === undefined) delete process.env.BUREAU_FIXTURE_ORIGINS;
-    else process.env.BUREAU_FIXTURE_ORIGINS = prevOrigins;
+    if (prevOrigins === undefined) delete process.env.TALLY_FIXTURE_ORIGINS;
+    else process.env.TALLY_FIXTURE_ORIGINS = prevOrigins;
     await fx.close();
   }
 }

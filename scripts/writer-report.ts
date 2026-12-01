@@ -9,7 +9,7 @@
  *   npm run writer:report -- --detail <appId>     one application: steps, evidence map, variants, every lint check, issues, letter
  *   npm run writer:report -- --json               machine-readable
  *
- * Reads the database in BUREAU_DATA_DIR (default ./data). Read-only; no AI calls.
+ * Reads the database in TALLY_DATA_DIR (default ./data). Read-only; no AI calls.
  */
 const args = process.argv.slice(2);
 const flag = (name: string) => args.includes(`--${name}`);

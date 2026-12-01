@@ -52,7 +52,7 @@ export const Answers = z.object({
   blockers: z.array(z.object({ id: z.string(), reason: z.string() })),
 });
 
-/** In-page expression: every fillable control, tagged with data-bureau-id (the v2 extractor). */
+/** In-page expression: every fillable control, tagged with data-tally-id (the v2 extractor). */
 export const EXTRACT_FIELDS = `(${PAGE_LIB})('extract', { prefix: 'f' }).fields`;
 export const VISIBLE_CHALLENGE = `(${PAGE_LIB})('challenge', {}).found`;
 export const CONFIRMED = `(${PAGE_LIB})('confirm', {}).confirmed`;

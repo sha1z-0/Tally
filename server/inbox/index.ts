@@ -1,3 +1,4 @@
+import { envVar } from '../env.ts';
 import './schema.ts';
 import { getSetting, logEvent, setSetting } from '../db.ts';
 import { redact } from '../errors.ts';
@@ -116,11 +117,11 @@ export function imapSettings(): InboxSettings & { passwordSet: boolean } {
   return { ...inboxSettings(), passwordSet: !!imapPassword() };
 }
 
-let codePollMs = Number(process.env.BUREAU_CODE_POLL_MS ?? 15_000);
+let codePollMs = Number(envVar('CODE_POLL_MS') ?? 15_000);
 
 /** Tests shorten the fast-poll interval used while a code is awaited. */
 export function setCodePollInterval(ms: number | null) {
-  codePollMs = ms ?? Number(process.env.BUREAU_CODE_POLL_MS ?? 15_000);
+  codePollMs = ms ?? Number(envVar('CODE_POLL_MS') ?? 15_000);
 }
 
 /**
@@ -154,7 +155,7 @@ async function watch() {
   try {
     const s = inboxSettings();
     const pass = imapPassword();
-    const canIdle = s.idle && s.enabled && !!pass && !process.env.BUREAU_INBOX_EML_DIR && process.env.BUREAU_REPLAY !== '1' && process.env.BUREAU_INBOX_OFFLINE !== '1';
+    const canIdle = s.idle && s.enabled && !!pass && !envVar('INBOX_EML_DIR') && envVar('REPLAY') !== '1' && envVar('INBOX_OFFLINE') !== '1';
     if (canIdle) idle = await ImapSource.open(s, pass!).catch(() => null);
     while (waitingCount() > 0) {
       await pollInbox().catch(() => 0);

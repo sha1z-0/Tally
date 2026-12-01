@@ -1,3 +1,4 @@
+import { envVar } from '../env.ts';
 import { spawn, type ChildProcess } from 'node:child_process';
 
 /**
@@ -6,7 +7,7 @@ import { spawn, type ChildProcess } from 'node:child_process';
  * A tiny hidden PowerShell process calls SetThreadExecutionState with
  * ES_CONTINUOUS | ES_SYSTEM_REQUIRED and then blocks reading stdin. The
  * request lives exactly as long as that process: we release it by killing the
- * process, and if Bureau dies the pipe closes and PowerShell exits on its own,
+ * process, and if Tally dies the pipe closes and PowerShell exits on its own,
  * so the PC can never be left awake by accident. The display may still turn
  * off. Other platforms: no-op. Start-with-Windows (services/autostart.ts) is
  * untouched.
@@ -14,7 +15,7 @@ import { spawn, type ChildProcess } from 'node:child_process';
 
 const SCRIPT = [
   "$sig = '[DllImport(\"kernel32.dll\")] public static extern uint SetThreadExecutionState(uint esFlags);'",
-  "$k = Add-Type -MemberDefinition $sig -Name 'Awake' -Namespace 'Bureau' -PassThru",
+  "$k = Add-Type -MemberDefinition $sig -Name 'Awake' -Namespace 'Tally' -PassThru",
   // 0x80000001 = ES_CONTINUOUS | ES_SYSTEM_REQUIRED
   '[void]$k::SetThreadExecutionState([uint32]2147483649)',
   'while ($null -ne [Console]::In.ReadLine()) { }',
@@ -37,7 +38,7 @@ export interface KeepAwake {
 
 export function createKeepAwake(opts: { platform?: NodeJS.Platform; spawner?: Spawner } = {}): KeepAwake {
   // Offline / selfcheck runs never spawn a real helper unless a test injects one.
-  const platform = opts.platform ?? (process.env.BUREAU_REPLAY === '1' ? 'linux' : process.platform);
+  const platform = opts.platform ?? (envVar('REPLAY') === '1' ? 'linux' : process.platform);
   const spawner: Spawner =
     opts.spawner ??
     ((cmd, args) => spawn(cmd, args, { stdio: ['pipe', 'ignore', 'ignore'], windowsHide: true, detached: false }));

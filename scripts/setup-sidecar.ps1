@@ -1,6 +1,6 @@
 # Creates sidecars/jobspy/.venv and installs the JobSpy sidecar's dependencies.
 #   powershell -ExecutionPolicy Bypass -File scripts/setup-sidecar.ps1 [-Python <path>] [-Force]
-# Bureau runs fine without it: the jobspy source just reports "unavailable".
+# Tally runs fine without it: the jobspy source just reports "unavailable".
 param(
   [string]$Python = "",
   [switch]$Force
@@ -36,7 +36,7 @@ function Find-Python {
 $py = Find-Python
 if (-not $py) {
   Write-Host "Python 3.10+ was not found. Install it from https://www.python.org/downloads/ and re-run." -ForegroundColor Yellow
-  Write-Host "Bureau keeps working without it; the JobSpy source shows as unavailable."
+  Write-Host "Tally keeps working without it; the JobSpy source shows as unavailable."
   exit 1
 }
 $pyExe = $py[0]

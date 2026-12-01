@@ -1,3 +1,4 @@
+import { envVar } from '../env.ts';
 import type { AtsFamily, RawJob } from '../contracts/job.ts';
 import { all, db, get, now, run } from '../db.ts';
 import { canonicalUrl, normalizeForFingerprint } from '../services/classify.ts';
@@ -32,7 +33,7 @@ import { companyKey } from './registry.ts';
  *  kept as the apply URL (counted as `employerSite`, not `resolved`).
  *
  * Nothing here logs in, solves a challenge, fills or submits a form. Under
- * replay (BUREAU_REPLAY=1) with the live transport — the e2e — the new network
+ * replay (TALLY_REPLAY=1) with the live transport — the e2e — the new network
  * lookups (4, 6, 7 and the outbound follow in 5) are off: only the offline
  * steps and the original single page fetch run, and those go to the recorded
  * feeds like every other request.
@@ -102,7 +103,7 @@ export function emptyResolveStats(): ResolveStats {
 }
 
 export function lookupsAllowed(): boolean {
-  return !(process.env.BUREAU_REPLAY === '1' && usingLiveTransport());
+  return !(envVar('REPLAY') === '1' && usingLiveTransport());
 }
 
 const web = (u?: string | null): u is string => !!u && /^https?:\/\//i.test(u);

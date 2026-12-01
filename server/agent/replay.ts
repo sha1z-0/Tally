@@ -130,7 +130,7 @@ export async function replayRecipe(
         }
       }
     }
-    const loc = frame.locator(`[data-bureau-agent="${ref}"]`).first();
+    const loc = frame.locator(`[data-tally-agent="${ref}"]`).first();
     const go = () => loc.click({ timeout: 5_000 }).then(() => true).catch(() => false);
     const ok = s.action === 'next' || verdict.next ? await withSubmitAllowed(page, go) : await go();
     await page.waitForLoadState('domcontentloaded', { timeout: 8_000 }).catch(() => {});

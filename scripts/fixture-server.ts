@@ -281,7 +281,7 @@ export async function startFixtureServer(opts: { portA?: number; portB?: number;
       const rows = manifest.forms
         .map((f) => `<li><a href="${f.origin === 'b' ? origins.b : origins.a}${f.route}">${f.id}</a> <small>(${f.ats}) ${f.title}</small></li>`)
         .join('\n');
-      return reply.type('text/html; charset=utf-8').send(`<!doctype html><title>Bureau fixtures</title><h1>Bureau ATS fixtures (origin ${origin.toUpperCase()})</h1><ul>${rows}</ul>`);
+      return reply.type('text/html; charset=utf-8').send(`<!doctype html><title>Tally fixtures</title><h1>Tally ATS fixtures (origin ${origin.toUpperCase()})</h1><ul>${rows}</ul>`);
     });
 
     for (const spec of manifest.forms) {
@@ -392,7 +392,7 @@ if (invokedDirectly) {
   const i = process.argv.indexOf('--port');
   const port = i > 0 ? Number(process.argv[i + 1]) : undefined;
   const fx = await startFixtureServer({ portA: port, portB: port ? port + 1 : undefined });
-  console.log(`\n  Bureau fixture server\n  origin A: ${fx.originA}\n  origin B: ${fx.originB}\n`);
+  console.log(`\n  Tally fixture server\n  origin A: ${fx.originA}\n  origin B: ${fx.originB}\n`);
   for (const f of fx.manifest.forms) console.log(`  ${f.id.padEnd(30)} ${fx.url(f.id)}`);
   console.log('\n  GET /__fixture/submissions · GET /__fixture/mail · POST /__fixture/reset · Ctrl+C to stop\n');
   const stop = async () => {

@@ -64,7 +64,7 @@ export interface StagedServer {
   url: (formIdOrPath: string, origin?: 'a' | 'b') => string;
   form: (formId: string) => StagedSpec;
   submissions: (filter?: { formId?: string; final?: boolean; valid?: boolean }) => Submission[];
-  /** Plant an account the way a candidate who registered by hand would have (Bureau has no password for it). */
+  /** Plant an account the way a candidate who registered by hand would have (Tally has no password for it). */
   seedAccount: (formId: string, username: string, password: string) => void;
   accounts: (formId: string) => string[];
   reset: () => void;
@@ -252,7 +252,7 @@ export async function startStagedReplicas(opts: { quiet?: boolean } = {}): Promi
 const invokedDirectly = !!process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url;
 if (invokedDirectly) {
   const sx = await startStagedReplicas();
-  console.log(`\n  Bureau staged replicas\n  origin A: ${sx.originA}\n  origin B: ${sx.originB}\n`);
+  console.log(`\n  Tally staged replicas\n  origin A: ${sx.originA}\n  origin B: ${sx.originB}\n`);
   for (const f of sx.forms) console.log(`  ${f.id.padEnd(30)} ${sx.url(f.id)}`);
   process.on('SIGINT', async () => {
     await sx.close();

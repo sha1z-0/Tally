@@ -72,16 +72,16 @@ export function connectionInfo(base: string) {
   const node = process.execPath;
   const tsx = path.join(ROOT, 'node_modules', 'tsx', 'dist', 'cli.mjs');
   const stdio = path.join(ROOT, 'server', 'api', 'mcp', 'stdio.ts');
-  const env = { BUREAU_API_KEY: KEY, BUREAU_DATA_DIR: DATA_DIR };
+  const env = { TALLY_API_KEY: KEY, TALLY_DATA_DIR: DATA_DIR };
   const q = (s: string) => (/[\s"]/.test(s) ? `"${s.replace(/"/g, '\\"')}"` : s);
   return {
     restBase: `${base}/api/v1`,
     mcpUrl: `${base}/mcp`,
     docs: 'docs/AGENT_API.md',
     snippets: {
-      claudeDesktop: { mcpServers: { bureau: { command: node, args: [tsx, stdio], env } } },
-      claudeCodeStdio: `claude mcp add bureau --env BUREAU_API_KEY=${KEY} --env BUREAU_DATA_DIR=${q(DATA_DIR)} -- ${q(node)} ${q(tsx)} ${q(stdio)}`,
-      claudeCodeHttp: `claude mcp add --transport http bureau ${base}/mcp --header "Authorization: Bearer ${KEY}"`,
+      claudeDesktop: { mcpServers: { tally: { command: node, args: [tsx, stdio], env } } },
+      claudeCodeStdio: `claude mcp add tally --env TALLY_API_KEY=${KEY} --env TALLY_DATA_DIR=${q(DATA_DIR)} -- ${q(node)} ${q(tsx)} ${q(stdio)}`,
+      claudeCodeHttp: `claude mcp add --transport http tally ${base}/mcp --header "Authorization: Bearer ${KEY}"`,
       genericHttp: { type: 'streamable-http', url: `${base}/mcp`, headers: { Authorization: `Bearer ${KEY}` } },
       genericStdio: { command: node, args: [tsx, stdio], env },
     },

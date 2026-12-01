@@ -108,7 +108,7 @@ export type ClickVerdict = { ok: true; next: boolean } | { ok: false; why: strin
 
 export function clickVerdict(c: Clickable, policy: UrlPolicy): ClickVerdict {
   const name = c.name.trim();
-  if (FINAL_RE.test(name)) return { ok: false, why: `"${name.slice(0, 60)}" looks like a final submit: Bureau verifies first and only then submits, never the agent` };
+  if (FINAL_RE.test(name)) return { ok: false, why: `"${name.slice(0, 60)}" looks like a final submit: Tally verifies first and only then submits, never the agent` };
   const next = NEXT_RE.test(name);
   if (c.type === 'submit' && !next) return { ok: false, why: `"${name.slice(0, 60)}" is a submit button` };
   if (c.role === 'link' && /^(log ?in|sign ?in|sign ?up|register|create (an )?account)\b/i.test(name) && !policy.allowLogin) return { ok: false, why: 'login and sign-up are A05’s accounts flow, never the agent’s' };

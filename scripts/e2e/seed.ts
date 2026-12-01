@@ -1,6 +1,6 @@
 /**
  * Test-harness seeding for the e2e run and its worker processes. Import only
- * after BUREAU_DATA_DIR points at a sandbox (scripts/e2e.ts does this).
+ * after TALLY_DATA_DIR points at a sandbox (scripts/e2e.ts does this).
  *
  * The seed writes the fictional candidate through the v1 profile store and the
  * v2 tables directly: it is setup data, not a substitute for A03's logic, and

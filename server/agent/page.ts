@@ -7,7 +7,7 @@ import type { Frame } from 'playwright-core';
  *
  * Ops:
  *  - snapshot  a compact accessibility view of the page: headings, every visible
- *              clickable control (stamped `data-bureau-agent="k<n>"`, stable across
+ *              clickable control (stamped `data-tally-agent="k<n>"`, stable across
  *              calls in one document; open shadow roots included, after the light DOM)
  *              with its role, name, href and selector candidates, and the visible text.
  *              Run per frame: the loop adds child frames' controls as `k<n>@<frame>`.
@@ -20,7 +20,7 @@ import type { Frame } from 'playwright-core';
  */
 export const AGENT_LIB = String.raw`(op, arg) => {
   const W = window;
-  const S = W.__bureauAgent || (W.__bureauAgent = { seq: 0 });
+  const S = W.__tallyAgent || (W.__tallyAgent = { seq: 0 });
   const norm = (s) => String(s == null ? '' : s).replace(/[ \s]+/g, ' ').trim();
   function visible(el) {
     if (!el || !el.isConnected) return false;
@@ -90,8 +90,8 @@ export const AGENT_LIB = String.raw`(op, arg) => {
       if (el.closest('[role="listbox"], [role="menu"]')) continue;
       const name = nameOf(el).slice(0, 90);
       if (!name) continue;
-      let ref = el.getAttribute('data-bureau-agent');
-      if (!ref) { ref = 'k' + (++S.seq); el.setAttribute('data-bureau-agent', ref); }
+      let ref = el.getAttribute('data-tally-agent');
+      if (!ref) { ref = 'k' + (++S.seq); el.setAttribute('data-tally-agent', ref); }
       const role = roleOf(el);
       out.push({
         ref, role, name,
@@ -140,7 +140,7 @@ export const AGENT_LIB = String.raw`(op, arg) => {
       try { els = deepQuery(s); } catch (e) { els = []; }
       const el = els.find(visible);
       if (el) {
-        const ref = el.getAttribute('data-bureau-agent');
+        const ref = el.getAttribute('data-tally-agent');
         if (ref) return ref;
       }
     }

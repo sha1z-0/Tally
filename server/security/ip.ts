@@ -1,7 +1,7 @@
 import net from 'node:net';
 
 /**
- * Is this address somewhere Bureau must never fetch from? Works on raw bytes, so
+ * Is this address somewhere Tally must never fetch from? Works on raw bytes, so
  * every spelling of an address is judged the same: `127.0.0.1`, `::ffff:7f00:1`,
  * `::127.0.0.1`, `64:ff9b::7f00:1` and `2002:7f00:1::` are all loopback.
  */

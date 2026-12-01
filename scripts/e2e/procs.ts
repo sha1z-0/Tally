@@ -4,7 +4,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ROOT } from './manifest.ts';
 
-/** Child processes for the e2e: the real Bureau server and the autopilot worker. */
+/** Child processes for the e2e: the real Tally server and the autopilot worker. */
 
 export function freePort(): Promise<number> {
   return new Promise((resolve, reject) => {
@@ -31,7 +31,7 @@ export interface Proc {
 export function spawnTs(entry: string, args: string[], env: Record<string, string>, opts: { echo?: boolean; label?: string } = {}): Proc {
   const merged = { ...process.env, ...env };
   // The e2e's pinned clock (scripts/e2e/clock.ts) goes to every child, so prompts carry the same dates.
-  const clock = merged.BUREAU_E2E_NOW ? ['--import', pathToFileURL(path.join(ROOT, 'scripts/e2e/clock.ts')).href] : [];
+  const clock = merged.TALLY_E2E_NOW ? ['--import', pathToFileURL(path.join(ROOT, 'scripts/e2e/clock.ts')).href] : [];
   // Offline: every child answers safeFetch from the e2e feed set and refuses the rest (scripts/e2e/offline.ts).
   const offline = ['--import', pathToFileURL(path.join(ROOT, 'scripts/e2e/offline.ts')).href];
   const child = spawn(process.execPath, ['--import', 'tsx', ...clock, ...offline, path.join(ROOT, entry), ...args], {
@@ -99,10 +99,10 @@ export async function waitUntil(fn: () => boolean | Promise<boolean>, timeoutMs:
   return fn();
 }
 
-/** Start the real Bureau server (server/index.ts) on a free port and wait until it answers. */
+/** Start the real Tally server (server/index.ts) on a free port and wait until it answers. */
 export async function startServer(env: Record<string, string>): Promise<{ proc: Proc; base: string; port: number }> {
   const port = await freePort();
-  const proc = spawnTs('server/index.ts', [], { ...env, BUREAU_PORT: String(port), BUREAU_HOST: '127.0.0.1', BUREAU_OPEN: '0' }, { label: 'server' });
+  const proc = spawnTs('server/index.ts', [], { ...env, TALLY_PORT: String(port), TALLY_HOST: '127.0.0.1', TALLY_OPEN: '0' }, { label: 'server' });
   const base = `http://127.0.0.1:${port}`;
   const up = await waitUntil(async () => {
     try {
@@ -114,7 +114,7 @@ export async function startServer(env: Record<string, string>): Promise<{ proc: 
   }, 60_000, 300);
   if (!up) {
     proc.kill();
-    throw new Error(`Bureau server did not start on ${base}: ${proc.output.slice(-5).join(' | ')}`);
+    throw new Error(`Tally server did not start on ${base}: ${proc.output.slice(-5).join(' | ')}`);
   }
   return { proc, base, port };
 }

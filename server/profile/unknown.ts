@@ -64,7 +64,7 @@ export function recordUnknown(q: { question: string; jobId: string | null; field
     now(),
   );
   logEvent('question', `New question for you: ${question.slice(0, 160)}`, jobId);
-  emit({ type: 'activity', message: `A form asked something Bureau can't answer yet: "${question.slice(0, 120)}"`, level: 'info', ...(jobId ? { jobId } : {}) });
+  emit({ type: 'activity', message: `A form asked something Tally can't answer yet: "${question.slice(0, 120)}"`, level: 'info', ...(jobId ? { jobId } : {}) });
   return id;
 }
 

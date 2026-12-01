@@ -85,7 +85,7 @@ export async function parseEmail(raw: Buffer | string, fallbackDate?: Date | nul
   const replyTo = firstAddress(mail.replyTo)?.address ?? null;
   const date = mail.date && !Number.isNaN(mail.date.getTime()) ? mail.date : (fallbackDate ?? new Date());
   const messageId =
-    normId(mail.messageId ?? '') || `<sha256-${crypto.createHash('sha256').update(typeof raw === 'string' ? raw : raw).digest('hex').slice(0, 32)}@bureau.local>`;
+    normId(mail.messageId ?? '') || `<sha256-${crypto.createHash('sha256').update(typeof raw === 'string' ? raw : raw).digest('hex').slice(0, 32)}@tally.local>`;
   const autoSubmitted = (header(mail, 'auto-submitted') ?? '').toLowerCase();
   const precedence = (header(mail, 'precedence') ?? '').toLowerCase();
   const subject = (mail.subject ?? '').replace(/\s+/g, ' ').trim().slice(0, 500);

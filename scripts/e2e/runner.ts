@@ -5,6 +5,7 @@
  * stages don't fail the run unless --strict. A stage whose prerequisites
  * failed is "blocked" (counts as a failure only through its prerequisite).
  */
+import { envVar } from '../../server/env.ts';
 
 export type StageStatus = 'pass' | 'fail' | 'pending' | 'blocked' | 'skipped';
 
@@ -120,7 +121,7 @@ export async function runStages<C>(stages: Stage<C>[], ctx: C, opts: { only?: st
       } else {
         res.status = 'fail';
         res.reason = errText(err);
-        if (process.env.BUREAU_E2E_DEBUG) console.error(err);
+        if (envVar('E2E_DEBUG')) console.error(err);
       }
     }
     res.ms = Date.now() - t0;

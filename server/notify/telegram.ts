@@ -1,3 +1,4 @@
+import { envVar } from '../env.ts';
 import { getSetting, setSetting } from '../db.ts';
 import { AppError, redact } from '../errors.ts';
 import { safeFetch } from '../security/safeFetch.ts';
@@ -19,7 +20,7 @@ export interface TgResponse<T = unknown> {
 
 export type TelegramHttp = (token: string, method: string, body: Record<string, unknown>, opts: { timeoutMs: number; signal?: AbortSignal }) => Promise<TgResponse>;
 
-export const offline = () => process.env.BUREAU_REPLAY === '1' || process.env.BUREAU_NOTIFY_OFFLINE === '1';
+export const offline = () => envVar('REPLAY') === '1' || envVar('NOTIFY_OFFLINE') === '1';
 
 const realHttp: TelegramHttp = async (token, method, body, { timeoutMs, signal }) => {
   if (offline()) throw new AppError(503, 'OFFLINE', 'Telegram is disabled in offline mode.');

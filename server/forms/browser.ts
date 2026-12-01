@@ -1,3 +1,4 @@
+import { envVar } from '../env.ts';
 import dns from 'node:dns/promises';
 import net from 'node:net';
 import { chromium, type Browser, type BrowserContext } from 'playwright-core';
@@ -19,7 +20,7 @@ const CHANNELS = ['chrome', 'msedge'] as const;
 
 export async function launchBrowser(headless = true): Promise<Browser> {
   // An explicit Chromium (the Docker image sets /usr/bin/chromium) wins over the installed channels.
-  const exe = process.env.BUREAU_CHROME_PATH;
+  const exe = envVar('CHROME_PATH');
   if (exe) {
     try {
       return await chromium.launch({ executablePath: exe, headless });
@@ -55,9 +56,9 @@ export async function browserAvailable(): Promise<boolean> {
 /**
  * Exact origins (scheme://host:port) the guard lets through even though they are
  * on this machine: the local fixture servers that tests and the e2e serve the ATS
- * replicas from. Only ever honoured in replay mode (`BUREAU_REPLAY=1`), so a
+ * replicas from. Only ever honoured in replay mode (`TALLY_REPLAY=1`), so a
  * production run can never be pointed at loopback. Sources:
- *  - `BUREAU_FIXTURE_ORIGINS` (comma separated), read on every request;
+ *  - `TALLY_FIXTURE_ORIGINS` (comma separated), read on every request;
  *  - `allowFixtureOrigins()` for in-process tests.
  * In strict mode nothing else is reachable at all, so a fixture that links a real
  * site by accident can never load it.
@@ -75,12 +76,12 @@ function originOf(raw: string): string | null {
 }
 
 function replayMode(): boolean {
-  return process.env.BUREAU_REPLAY === '1';
+  return envVar('REPLAY') === '1';
 }
 
 function fixtureOrigins(): Set<string> {
   if (!replayMode()) return new Set();
-  const env = (process.env.BUREAU_FIXTURE_ORIGINS ?? '')
+  const env = (envVar('FIXTURE_ORIGINS') ?? '')
     .split(',')
     .map((s) => originOf(s.trim()))
     .filter((s): s is string => !!s);
@@ -136,7 +137,7 @@ export async function urlAllowed(raw: string): Promise<boolean> {
   const fx = fixtureOrigins();
   if (fx.has(url.origin)) return true;
   // Replay runs that serve fixtures never reach anything else.
-  if (replayMode() && (strictFixtures || !!process.env.BUREAU_FIXTURE_ORIGINS)) return false;
+  if (replayMode() && (strictFixtures || !!envVar('FIXTURE_ORIGINS'))) return false;
   return hostAllowed(url.hostname);
 }
 

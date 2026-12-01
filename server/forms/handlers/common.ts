@@ -35,7 +35,7 @@ export interface HandlerResult {
   chip?: string;
 }
 
-export const sel = (id: string) => `[data-bureau-id="${id.replace(/"/g, '\\"')}"]`;
+export const sel = (id: string) => `[data-tally-id="${id.replace(/"/g, '\\"')}"]`;
 
 export function ctxFor(page: Page, field: HField): Frame {
   return frameFor(page, field);
@@ -88,7 +88,7 @@ export function bestOf(value: string, options: OptionView[], min = 0.7): OptionV
 export const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 export async function clickOption(frame: Frame, o: OptionView) {
-  const l = frame.locator(`[data-bureau-opt="${o.opt}"]`).first();
+  const l = frame.locator(`[data-tally-opt="${o.opt}"]`).first();
   await l.scrollIntoViewIfNeeded({ timeout: 1000 }).catch(() => {});
   try {
     await l.click({ timeout: 1200 });

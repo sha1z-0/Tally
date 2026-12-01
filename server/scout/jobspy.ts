@@ -1,3 +1,4 @@
+import { envVar } from '../env.ts';
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -12,7 +13,7 @@ import { employerDomain } from './detect.ts';
  * document it prints. When Python or the venv is missing, `jobspyStatus()`
  * says so and the connector reports `unavailable` instead of failing the scan.
  *
- * Override the interpreter with BUREAU_JOBSPY_PYTHON (a path, or "none" to
+ * Override the interpreter with TALLY_JOBSPY_PYTHON (a path, or "none" to
  * force the unavailable path, which selfcheck uses).
  */
 
@@ -66,7 +67,7 @@ export interface JobSpyResult {
 }
 
 export function jobspyPython(): string | null {
-  const env = process.env.BUREAU_JOBSPY_PYTHON;
+  const env = envVar('JOBSPY_PYTHON');
   if (env) return env === 'none' || !fs.existsSync(env) ? null : env;
   const candidates =
     process.platform === 'win32'

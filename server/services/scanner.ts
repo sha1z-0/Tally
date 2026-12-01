@@ -153,7 +153,7 @@ export async function scanAndWait(kind: 'sources' | 'deep', options: { only?: st
   return id;
 }
 
-/** Re-runs a source scan when the configured interval has passed. Checks every five minutes while Bureau is open. */
+/** Re-runs a source scan when the configured interval has passed. Checks every five minutes while Tally is open. */
 /** Plain re-scans when the hunt is off. When it's on, the hunt's own timer drives scanning. The kill switch stops them too. */
 export function startScheduler(huntEnabled: () => boolean) {
   const tick = () => {

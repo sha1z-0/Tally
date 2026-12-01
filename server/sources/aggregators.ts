@@ -71,7 +71,7 @@ export const remoteok: Connector = {
   label: 'Remote OK',
   kind: 'aggregator',
   homepage: 'https://remoteok.com',
-  description: 'Large remote job board. Their terms require a visible link back to Remote OK, which Bureau keeps.',
+  description: 'Large remote job board. Their terms require a visible link back to Remote OK, which Tally keeps.',
   defaultEnabled: true,
   async run() {
     const data = await getJson<RemoteOkJob[]>('https://remoteok.com/api');

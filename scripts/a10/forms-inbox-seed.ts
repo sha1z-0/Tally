@@ -32,7 +32,7 @@ export const SMOKE_COMPANY = 'Quillfeather Labs';
 
 export async function plantFormsInbox(dataDir: string, opts: { shot?: Buffer; company?: string } = {}): Promise<PlantedFormsInbox> {
   const { DatabaseSync } = await import('node:sqlite');
-  const db = new DatabaseSync(path.join(dataDir, 'bureau.db'));
+  const db = new DatabaseSync(path.join(dataDir, 'tally.db'));
   const company = opts.company ?? SMOKE_COMPANY;
   const slug = company.toLowerCase().replace(/[^a-z]+/g, '');
   const now = Date.now();
@@ -50,7 +50,7 @@ export async function plantFormsInbox(dataDir: string, opts: { shot?: Buffer; co
       CREATE TABLE IF NOT EXISTS form_recipe_runs (id INTEGER PRIMARY KEY AUTOINCREMENT, recipe_id TEXT NOT NULL, ok INTEGER NOT NULL, detail TEXT, at TEXT NOT NULL);
     `);
 
-    // ── A job Bureau applied to, with its application.
+    // ── A job Tally applied to, with its application.
     const jobId = `smoke-forms-${short()}`;
     const applicationId = crypto.randomUUID();
     const url = `https://boards.greenhouse.example.net/${slug}/jobs/4207`;

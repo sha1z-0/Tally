@@ -3,7 +3,7 @@ import type { Boards } from './types.ts';
 /**
  * Curated company boards, every token confirmed live on 2026-10-27 (see
  * docs/SOURCES.md §15 for the full list with job counts). Weighted toward the
- * four lanes Bureau hunts in: security, game studios, AI/dev tools, and fintech.
+ * four lanes Tally hunts in: security, game studios, AI/dev tools, and fintech.
  * Edit freely in Sources → Company boards.
  */
 export const DEFAULT_BOARDS: Boards = {

@@ -1,3 +1,4 @@
+import { envVar } from '../env.ts';
 import { apiKey, REPLAY } from '../ai/claude.ts';
 import { killState, stopFilePresent } from '../campaign/kill.ts';
 import { inWindow } from '../campaign/time.ts';
@@ -104,9 +105,9 @@ export async function leadsPass(opts: { nowMs?: number; fetchText?: FetchText; a
 let timer: NodeJS.Timeout | null = null;
 let busy = false;
 
-/** Every 15 minutes. Off in replay mode (tests and the demo) and with BUREAU_LEADS_OFF=1. */
+/** Every 15 minutes. Off in replay mode (tests and the demo) and with TALLY_LEADS_OFF=1. */
 export function startLeadsWorker(): void {
-  if (timer || REPLAY || process.env.BUREAU_LEADS_OFF === '1') return;
+  if (timer || REPLAY || envVar('LEADS_OFF') === '1') return;
   const run = async () => {
     if (busy) return;
     busy = true;

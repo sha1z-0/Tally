@@ -44,7 +44,7 @@ function canonical(u: URL): string {
   return c.toString();
 }
 
-/** Disallow rules for `User-agent: *` (and Bureau), longest-prefix semantics with Allow overrides. */
+/** Disallow rules for `User-agent: *` (and Tally), longest-prefix semantics with Allow overrides. */
 export function parseRobots(txt: string): (path: string) => boolean {
   const rules: { allow: boolean; path: string }[] = [];
   let applies = false;
@@ -57,7 +57,7 @@ export function parseRobots(txt: string): (path: string) => boolean {
     if (/^user-agent$/i.test(key)) {
       if (!inGroup) applies = false;
       inGroup = true;
-      if (value === '*' || /bureau/i.test(value)) applies = true;
+      if (value === '*' || /tally/i.test(value)) applies = true;
     } else {
       inGroup = false;
       if (applies && /^(dis)?allow$/i.test(key) && value) rules.push({ allow: /^allow$/i.test(key), path: value.replace(/\*$/, '') });

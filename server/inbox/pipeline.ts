@@ -166,9 +166,9 @@ function alertBody(m: StoredMessage, plan: { id: string; days: number; gaps: str
   const assess = m.links.find((l) => /hackerrank|codility|codesignal|testgorilla|coderbyte|hackerearth|karat|qualified|coderpad|devskiller/i.test(l));
   if (m.class === 'assessment' && assess) lines.push(`Assessment link: ${assess}`);
   if (plan) lines.push(`Learning plan: ${plan.days} day${plan.days === 1 ? '' : 's'}${plan.gaps.length ? `, focus ${plan.gaps.slice(0, 3).join(', ')}` : ''}. ${publicUrl(`/learning/plans/${plan.id}`)}`);
-  if (m.needsReview) lines.push('(Bureau is not sure about this one: check the email.)');
+  if (m.needsReview) lines.push('(Tally is not sure about this one: check the email.)');
   if (!m.applicationId) lines.push('Not linked to an application yet.');
-  lines.push('Bureau never replies to this: it is yours to answer.');
+  lines.push('Tally never replies to this: it is yours to answer.');
   return lines.join('\n');
 }
 
@@ -183,7 +183,7 @@ export async function act(m: StoredMessage, email: ParsedEmail | null, opts: { p
     if (!m.alerted) {
       await deps.notify('info', {
         title: `Suspicious email held: ${m.subject.slice(0, 80)}`,
-        body: `From ${m.from}. It contains instructions aimed at an AI or asks for sensitive details, so Bureau did nothing with it. Treat any links in it with care.`,
+        body: `From ${m.from}. It contains instructions aimed at an AI or asks for sensitive details, so Tally did nothing with it. Treat any links in it with care.`,
         url: publicUrl(`/inbox/${m.id}`),
       });
       m.alerted = true;

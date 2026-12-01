@@ -52,7 +52,7 @@ export async function api<T = unknown>(path: string, init: RequestInit & { json?
   if (!csrf) await loadSession();
   const headers = new Headers(init.headers);
   if (init.json !== undefined) headers.set('content-type', 'application/json');
-  if (init.method && init.method !== 'GET') headers.set('x-bureau-csrf', csrf ?? '');
+  if (init.method && init.method !== 'GET') headers.set('x-tally-csrf', csrf ?? '');
   const res = await fetch(path, {
     ...init,
     headers,
@@ -65,7 +65,7 @@ export async function api<T = unknown>(path: string, init: RequestInit & { json?
       await loadSession(true);
       return api<T>(path, init, true);
     }
-    if (data.error === 'LOCKED') window.dispatchEvent(new Event('bureau:locked'));
+    if (data.error === 'LOCKED') window.dispatchEvent(new Event('tally:locked'));
   }
   if (!res.ok) {
     const data = await res.json().catch(() => ({ error: 'HTTP', message: res.statusText }));
@@ -82,7 +82,7 @@ export const del = <T = unknown>(path: string) => api<T>(path, { method: 'DELETE
 
 export async function upload<T>(path: string, form: FormData): Promise<T> {
   if (!csrf) await loadSession();
-  const res = await fetch(path, { method: 'POST', body: form, headers: { 'x-bureau-csrf': csrf ?? '' }, credentials: 'same-origin' });
+  const res = await fetch(path, { method: 'POST', body: form, headers: { 'x-tally-csrf': csrf ?? '' }, credentials: 'same-origin' });
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));
     throw new ApiError(res.status, data.error ?? 'HTTP', data.message ?? 'Upload failed');

@@ -13,7 +13,7 @@ export async function fillPhone(c: HandlerCtx): Promise<HandlerResult> {
   const sp = splitPhone(c.value, '');
   const country = sp.country || Object.entries(DIAL_CODES).find(([, code]) => code === sp.cc)?.[0] || '';
   const l = loc(c.frame, c.field.id);
-  const picker = c.frame.locator(`[data-bureau-cc="${c.field.id}"]`).first();
+  const picker = c.frame.locator(`[data-tally-cc="${c.field.id}"]`).first();
   let countrySet = false;
   if (c.field.meta?.cc === 'select') {
     const opts = await picker.evaluate((s) => Array.from((s as HTMLSelectElement).options).map((o, i) => ({ i, t: o.text, v: o.value }))).catch(() => [] as { i: number; t: string; v: string }[]);

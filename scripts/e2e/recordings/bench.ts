@@ -11,6 +11,7 @@
  * --letters prints every variant's lint checks, not just the chosen one's.
  * Nothing is written to fixtures/; the sandbox itself is left untouched.
  */
+import { envVar } from '../../../server/env.ts';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -19,22 +20,22 @@ import { E2E_NOW_DEFAULT, installClock } from '../clock.ts';
 
 const argv = process.argv.slice(2);
 const sandbox = argv.find((a) => !a.startsWith('--'));
-if (!sandbox || !fs.existsSync(path.join(sandbox, 'data', 'bureau.db'))) {
-  console.error('usage: bench.ts <e2e sandbox dir (with data/bureau.db)> [company ...]');
+if (!sandbox || !fs.existsSync(path.join(sandbox, 'data', 'tally.db'))) {
+  console.error('usage: bench.ts <e2e sandbox dir (with data/tally.db)> [company ...]');
   process.exit(2);
 }
 const only = argv.filter((a) => !a.startsWith('--') && a !== sandbox);
 const showAll = argv.includes('--letters');
 
-if (!process.env.BUREAU_E2E_NOW) process.env.BUREAU_E2E_NOW = E2E_NOW_DEFAULT;
+if (!envVar('E2E_NOW')) process.env.TALLY_E2E_NOW = E2E_NOW_DEFAULT;
 installClock();
-const work = fs.mkdtempSync(path.join(os.tmpdir(), 'bureau-bench-'));
+const work = fs.mkdtempSync(path.join(os.tmpdir(), 'tally-bench-'));
 fs.cpSync(path.join(sandbox, 'data'), path.join(work, 'data'), { recursive: true });
-process.env.BUREAU_DATA_DIR = path.join(work, 'data');
-process.env.BUREAU_REPLAY = '1';
-process.env.BUREAU_EMBED = 'hash';
-process.env.BUREAU_LOG = 'error';
-delete process.env.BUREAU_REPLAY_DUMP;
+process.env.TALLY_DATA_DIR = path.join(work, 'data');
+process.env.TALLY_REPLAY = '1';
+process.env.TALLY_EMBED = 'hash';
+process.env.TALLY_LOG = 'error';
+delete process.env.TALLY_REPLAY_DUMP;
 
 const { all, get } = await import('../../../server/db.ts');
 const { loadManifest } = await import('../manifest.ts');

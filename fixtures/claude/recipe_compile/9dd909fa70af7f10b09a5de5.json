@@ -1,6 +1,6 @@
 {
   "task": "recipe_compile",
-  "hash": "fb6e7d50c1d0f249d5e2edcb",
+  "hash": "9dd909fa70af7f10b09a5de5",
   "model": "claude-sonnet-5-5",
   "usage": {
     "input_tokens": 365,

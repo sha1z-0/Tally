@@ -1,7 +1,7 @@
 import { all, get, now, run, tx } from '../db.ts';
 
 /**
- * Short leases that stop Bureau's own autopilot and an external agent from
+ * Short leases that stop Tally's own autopilot and an external agent from
  * applying to the same job at once. Lead baseline; A07 exposes it over the API
  * and A08's apply worker checks it before touching a job.
  */

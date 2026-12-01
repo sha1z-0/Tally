@@ -516,7 +516,7 @@ export function NotificationsCard() {
         </div>
         {s.ntfy.enabled ? (
           <div className="row" style={{ paddingBottom: 'var(--s-2)' }}>
-            <input className="input" value={topic} onChange={(e) => setTopic(e.target.value)} placeholder={data.ntfy.topicSet ? 'Replace the topic…' : 'bureau-alerts-7f3k9q'} aria-label="ntfy topic" />
+            <input className="input" value={topic} onChange={(e) => setTopic(e.target.value)} placeholder={data.ntfy.topicSet ? 'Replace the topic…' : 'tally-alerts-7f3k9q'} aria-label="ntfy topic" />
             <Btn disabled={!topic.trim()} busy={saveTopic.isPending} onClick={() => saveTopic.mutate(topic.trim())}>
               Save
             </Btn>
@@ -547,7 +547,7 @@ export function AutostartCard({ data }: { data: SettingsData }) {
         <Switch label="Start with Windows" checked={data.autostart.enabled} onChange={(v) => m.mutate(v)} />
       </div>
       <p className="muted" style={{ margin: 0, fontSize: '0.875rem' }}>
-        Campaigns only run while {APP_NAME} is running. With this on, {APP_NAME} starts quietly in the background when you sign in, with no window. Open it any time at <code>http://127.0.0.1:4317</code>. Its log is in <code>data/bureau.log</code>.
+        Campaigns only run while {APP_NAME} is running. With this on, {APP_NAME} starts quietly in the background when you sign in, with no window. Open it any time at <code>http://127.0.0.1:4317</code>. Its log is in <code>data/tally.log</code>.
       </p>
     </section>
   );
@@ -892,7 +892,7 @@ export function DataCard() {
         Your data
       </h2>
       <p className="muted" style={{ marginTop: 0, fontSize: '0.875rem' }}>
-        Everything lives in <code>data/bureau.db</code> on this computer. Export it any time; secrets are never included.
+        Everything lives in <code>data/tally.db</code> on this computer. Export it any time; secrets are never included.
       </p>
       <div className="row wrap">
         <a className="btn" href="/api/export">

@@ -17,7 +17,7 @@ import { authenticateExternal } from '../api/auth.ts';
  *  5. CSRF header              → every non-GET call carries a per-session token that
  *                                a cross-site page can neither read nor forge.
  *  6. Optional passphrase lock → async scrypt, per-IP and global back-off;
- *                                mandatory whenever Bureau is bound off-loopback.
+ *                                mandatory whenever Tally is bound off-loopback.
  */
 
 interface Session {
@@ -27,7 +27,7 @@ interface Session {
   lastSeen: number;
 }
 
-const SESSION_COOKIE = 'bureau_sid';
+const SESSION_COOKIE = 'tally_sid';
 const SESSION_TTL_MS = 12 * 60 * 60 * 1000;
 const MAX_SESSIONS = 200;
 const sessions = new Map<string, Session>();
@@ -49,7 +49,7 @@ export async function setPassphrase(next: string | null, current: string) {
     throw new AppError(403, 'BAD_PASSPHRASE', 'Your current passphrase is not right.');
   }
   if (!next) {
-    if (!IS_LOOPBACK) throw new AppError(403, 'LOCK_REQUIRED', 'Bureau must stay locked while it listens beyond this computer.');
+    if (!IS_LOOPBACK) throw new AppError(403, 'LOCK_REQUIRED', 'Tally must stay locked while it listens beyond this computer.');
     setSetting('security.passphrase', null);
   } else {
     const salt = crypto.randomBytes(16);
@@ -175,9 +175,9 @@ export function registerGuard(app: FastifyInstance) {
     const found = readSession(req);
     if (!found) throw new AppError(401, 'NO_SESSION', 'Session expired');
     const [, session] = found;
-    if (!session.authed) throw new AppError(401, 'LOCKED', 'Bureau is locked');
+    if (!session.authed) throw new AppError(401, 'LOCKED', 'Tally is locked');
     if (mutating) {
-      const token = req.headers['x-bureau-csrf'];
+      const token = req.headers['x-tally-csrf'];
       if (typeof token !== 'string' || !safeEqual(token, session.csrf)) {
         throw new AppError(403, 'BAD_CSRF', 'Missing or invalid CSRF token');
       }
@@ -199,9 +199,9 @@ export function registerGuard(app: FastifyInstance) {
       if (!found) throw new AppError(401, 'NO_SESSION', 'Session expired');
       const origin = req.headers.origin;
       if (!origin || !ALLOWED_ORIGINS.has(origin)) throw new AppError(403, 'BAD_ORIGIN', 'Cross-origin request refused');
-      const csrf = req.headers['x-bureau-csrf'];
+      const csrf = req.headers['x-tally-csrf'];
       if (typeof csrf !== 'string' || !safeEqual(csrf, found[1].csrf)) throw new AppError(403, 'BAD_CSRF', 'Missing or invalid CSRF token');
-      if (!passphraseSet()) throw new AppError(409, 'NO_LOCK', 'Bureau has no passphrase set.');
+      if (!passphraseSet()) throw new AppError(409, 'NO_LOCK', 'Tally has no passphrase set.');
 
       const wait = loginDelayMs();
       if (wait) await new Promise((r) => setTimeout(r, wait));

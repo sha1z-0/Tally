@@ -15,6 +15,7 @@
  *
  * Exit code: 0 when nothing failed (and, with --strict, nothing is pending).
  */
+import { envVar } from '../server/env.ts';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -28,36 +29,36 @@ const opt = (f: string) => {
   const i = argv.indexOf(f);
   return i >= 0 ? argv[i + 1] : undefined;
 };
-const strict = flag('--strict') || process.env.BUREAU_STRICT === '1';
+const strict = flag('--strict') || envVar('STRICT') === '1';
 const keep = flag('--keep');
 const headful = flag('--headful');
 
 // 0. A pinned clock, so date-bearing prompts hash the same every day (scripts/e2e/clock.ts).
-if (!process.env.BUREAU_E2E_NOW) process.env.BUREAU_E2E_NOW = E2E_NOW_DEFAULT;
+if (!envVar('E2E_NOW')) process.env.TALLY_E2E_NOW = E2E_NOW_DEFAULT;
 installClock();
 
 // 1. Sandbox and environment, before any app module reads it.
-const sandbox = fs.mkdtempSync(path.join(os.tmpdir(), 'bureau-e2e-'));
+const sandbox = fs.mkdtempSync(path.join(os.tmpdir(), 'tally-e2e-'));
 const dataDir = path.join(sandbox, 'data');
 fs.mkdirSync(dataDir, { recursive: true });
 const masterKey = crypto.randomBytes(32).toString('base64');
-const fx = await startFixtureServer({ quiet: !process.env.BUREAU_E2E_DEBUG });
+const fx = await startFixtureServer({ quiet: !envVar('E2E_DEBUG') });
 const childEnv: Record<string, string> = {
-  BUREAU_DATA_DIR: dataDir,
-  BUREAU_STARTUP_DIR: path.join(sandbox, 'startup'),
-  BUREAU_REPLAY: '1',
+  TALLY_DATA_DIR: dataDir,
+  TALLY_STARTUP_DIR: path.join(sandbox, 'startup'),
+  TALLY_REPLAY: '1',
   // Offline: the JobSpy sidecar (when installed) would search the live web.
-  BUREAU_JOBSPY_PYTHON: 'none',
-  BUREAU_EMBED: process.env.BUREAU_EMBED ?? 'hash',
-  BUREAU_MASTER_KEY: masterKey,
-  BUREAU_REPLAY_DUMP: path.join(sandbox, 'replay-misses'),
+  TALLY_JOBSPY_PYTHON: 'none',
+  TALLY_EMBED: envVar('EMBED') ?? 'hash',
+  TALLY_MASTER_KEY: masterKey,
+  TALLY_REPLAY_DUMP: path.join(sandbox, 'replay-misses'),
   // Test-only allow-list for the guarded browser (honoured only in replay mode; requests/A11.md §2).
-  BUREAU_FIXTURE_ORIGINS: `${fx.originA},${fx.originB}`,
+  TALLY_FIXTURE_ORIGINS: `${fx.originA},${fx.originB}`,
   E2E_ORIGIN_A: fx.originA,
   E2E_ORIGIN_B: fx.originB,
-  BUREAU_LOG: 'error',
-  BUREAU_E2E_NOW: process.env.BUREAU_E2E_NOW ?? '',
-  BUREAU_E2E_CLOCK_OFFSET: process.env.BUREAU_E2E_CLOCK_OFFSET ?? '',
+  TALLY_LOG: 'error',
+  TALLY_E2E_NOW: envVar('E2E_NOW') ?? '',
+  TALLY_E2E_CLOCK_OFFSET: envVar('E2E_CLOCK_OFFSET') ?? '',
 };
 Object.assign(process.env, childEnv);
 
@@ -121,8 +122,8 @@ if (flag('--fakes')) {
   const { makeFakes } = await import('./e2e/fakes.ts');
   const { chromium } = await import('playwright-core');
   const made = makeFakes(fx, () =>
-    process.env.BUREAU_CHROME_PATH
-      ? chromium.launch({ executablePath: process.env.BUREAU_CHROME_PATH, headless: !headful })
+    envVar('CHROME_PATH')
+      ? chromium.launch({ executablePath: envVar('CHROME_PATH'), headless: !headful })
       : chromium.launch({ channel: 'chrome', headless: !headful }).catch(() => chromium.launch({ channel: 'msedge', headless: !headful })),
   );
   for (const [file, mod] of Object.entries(made.modules)) FAKES[file] = { ...((await import(`../${file}`)) as Record<string, unknown>), ...mod };
@@ -147,7 +148,7 @@ const bridge = setInterval(() => {
   }
 }, 250);
 
-console.log(`\nBureau e2e  ·  sandbox ${sandbox}\nfixtures A ${fx.originA}  B ${fx.originB}  ·  ${fx.manifest.forms.length} forms  ·  ${strict ? 'STRICT' : 'pending allowed'}`);
+console.log(`\nTally e2e  ·  sandbox ${sandbox}\nfixtures A ${fx.originA}  B ${fx.originB}  ·  ${fx.manifest.forms.length} forms  ·  ${strict ? 'STRICT' : 'pending allowed'}`);
 const t0 = Date.now();
 let results: Awaited<ReturnType<typeof runStages<Ctx>>> = [];
 try {
@@ -168,7 +169,7 @@ for (const r of results) {
 }
 if (misses.length) {
   const uniq = [...new Map(misses.map((m) => [m.file, m])).values()];
-  console.log(`\nMissing Claude recordings (${uniq.length}); request dumps in ${childEnv.BUREAU_REPLAY_DUMP}:`);
+  console.log(`\nMissing Claude recordings (${uniq.length}); request dumps in ${childEnv.TALLY_REPLAY_DUMP}:`);
   for (const m of uniq.slice(0, 20)) console.log(`  ${m.task.padEnd(14)} ${m.file}`);
   if (uniq.length > 20) console.log(`  … and ${uniq.length - 20} more`);
 }

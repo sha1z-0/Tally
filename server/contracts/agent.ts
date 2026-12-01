@@ -2,11 +2,11 @@ import { z } from 'zod/v4';
 import { AtsFamily } from './job.ts';
 import { ValueSource } from './forms.ts';
 
-/** Browser agent actions and the traces that teach Bureau new form recipes. */
+/** Browser agent actions and the traces that teach Tally new form recipes. */
 
 /**
  * One turn of the agent: Claude picks exactly one action. Values are never
- * free-typed facts — the agent names a value key and Bureau's mapper resolves it.
+ * free-typed facts — the agent names a value key and Tally's mapper resolves it.
  */
 export const AgentActionSchema = z.object({
   action: z.enum(['fill', 'select', 'check', 'upload', 'click', 'next', 'wait', 'ask_value', 'done', 'give_up']),

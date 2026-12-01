@@ -73,7 +73,7 @@ export default async function a09Inbox({ check, section }: Harness) {
     draftFollowUp: (id) => drafter(id),
     sendMail: async (m) => {
       sent.push(m);
-      return `<fu-${sent.length}@mail.bureau.example>`;
+      return `<fu-${sent.length}@mail.tally.example>`;
     },
   });
   const restoreProfile = setLearningProfileSource(async () => S.PROFILE);
@@ -469,7 +469,7 @@ export default async function a09Inbox({ check, section }: Harness) {
       assert.equal(showTime(bare.local, bare, 'Asia/Karachi'), '2026-11-12 15:00 (time zone not stated)');
     });
 
-    await check('Bureau never replies: no mail sent, recruiter answers are drafted for the owner only', () => {
+    await check('Tally never replies: no mail sent, recruiter answers are drafted for the owner only', () => {
       assert.equal(sent.length, 0);
       const b = row('a09-13-recruiter-notice.eml');
       assert.equal(b.draft?.status, 'queued');
@@ -577,7 +577,7 @@ export default async function a09Inbox({ check, section }: Harness) {
       assert.equal((await runFollowUps()).sent, 0, 'cap already used today');
       const row1 = get<{ status: string; message_id: string }>('SELECT status, message_id FROM inbox_followups WHERE application_id = ?', fu1)!;
       assert.equal(row1.status, 'sent');
-      assert.match(row1.message_id, /^<fu-\d+@mail\.bureau\.example>$/);
+      assert.match(row1.message_id, /^<fu-\d+@mail\.tally\.example>$/);
     });
 
     await check('the next day the rest go out, each application gets exactly one, never after a rejection', async () => {

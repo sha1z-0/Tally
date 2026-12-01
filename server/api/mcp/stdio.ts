@@ -1,12 +1,13 @@
 /**
- * A07 — Bureau's MCP server over stdio (`npm run --silent mcp`).
+ * A07 — Tally's MCP server over stdio (`npm run --silent mcp`).
  *
- *   BUREAU_API_KEY   the agent's key (bur_<prefix>_<secret>), required
- *   BUREAU_DATA_DIR  the same data folder the Bureau server uses (default ./data)
- *   BUREAU_PUBLIC_URL / BUREAU_PORT  where signed file links should point
+ *   TALLY_API_KEY   the agent's key (bur_<prefix>_<secret>), required
+ *   TALLY_DATA_DIR  the same data folder the Tally server uses (default ./data)
+ *   TALLY_PUBLIC_URL / TALLY_PORT  where signed file links should point
  *
  * stdout carries the protocol, so every log line goes to stderr.
  */
+import { envVar } from '../../env.ts';
 const toStderr = (...args: unknown[]) => console.error(...args);
 console.log = toStderr;
 console.info = toStderr;
@@ -22,15 +23,15 @@ const { publicBase } = await import('../files.ts');
 const { loadApiModules } = await import('../deps.ts');
 const { buildMcpServer } = await import('./tools.ts');
 
-const keyText = (process.env.BUREAU_API_KEY ?? '').trim();
+const keyText = (envVar('API_KEY') ?? '').trim();
 if (!keyText) {
-  console.error('Bureau MCP: set BUREAU_API_KEY to an API key created in Bureau → Agents & API.');
+  console.error('Tally MCP: set TALLY_API_KEY to an API key created in Tally → Agents & API.');
   process.exit(1);
 }
 const res = await verifyApiKey(keyText);
 if (!res.ok) {
   writeAudit({ keyId: res.ok === false ? (res.keyId ?? null) : null, route: 'MCP stdio connect', status: 401, detail: { error: res.code } });
-  console.error(`Bureau MCP: the API key was refused (${res.code === 'REVOKED' ? 'revoked' : 'invalid'}).`);
+  console.error(`Tally MCP: the API key was refused (${res.code === 'REVOKED' ? 'revoked' : 'invalid'}).`);
   process.exit(1);
 }
 const keyId = res.key.id;
@@ -53,7 +54,7 @@ const server = buildMcpServer({
 
 const transport = new StdioServerTransport();
 await server.connect(transport);
-console.error(`Bureau MCP server ready (key ${res.key.prefix}, ${res.key.scopes.length} scopes).`);
+console.error(`Tally MCP server ready (key ${res.key.prefix}, ${res.key.scopes.length} scopes).`);
 
 const shutdown = async () => {
   await server.close().catch(() => {});

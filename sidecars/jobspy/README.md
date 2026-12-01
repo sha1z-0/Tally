@@ -1,7 +1,7 @@
 # JobSpy sidecar
 
 A tiny Python CLI around [python-jobspy](https://github.com/speedyapply/JobSpy) that
-Bureau's scout (`server/scout/jobspy.ts`) spawns to read **public guest search
+Tally's scout (`server/scout/jobspy.ts`) spawns to read **public guest search
 results** from LinkedIn, Indeed, Glassdoor, Google Jobs, ZipRecruiter, Bayt and
 Naukri. It never logs in, never applies, and never stores cookies.
 
@@ -13,7 +13,7 @@ Naukri. It never logs in, never applies, and never stores cookies.
     bash scripts/setup-sidecar.sh
 
 Both create `sidecars/jobspy/.venv` (gitignored) and install `requirements.txt`.
-If Python or the venv is missing, Bureau reports the `jobspy` source as
+If Python or the venv is missing, Tally reports the `jobspy` source as
 `unavailable` and the rest of the scan carries on.
 
 ## Protocol
@@ -33,7 +33,7 @@ Request fields: `sites`, `search_term`, `location`, `results_wanted` (≤ 200),
 ## Limits worth knowing (from JobSpy's docs)
 
 - LinkedIn rate-limits guest search early (around the 10th page from one IP);
-  Bureau keeps LinkedIn requests small and spaced, and proxies are optional.
-- Every site caps out near 1,000 results per search; Bureau asks for far fewer
+  Tally keeps LinkedIn requests small and spaced, and proxies are optional.
+- Every site caps out near 1,000 results per search; Tally asks for far fewer
   and rotates search terms (campaign roles × locations) instead.
 - Indeed accepts only one of `hours_old` and `is_remote`; the CLI prefers freshness.

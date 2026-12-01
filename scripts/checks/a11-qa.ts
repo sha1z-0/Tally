@@ -1,3 +1,4 @@
+import { envVar } from '../../server/env.ts';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -110,7 +111,7 @@ export default async function a11({ check, section, pending, sharedBrowser }: Ha
       for (const p of ['/ats/..%2f..%2fpackage.json', '/ats/../../package.json', '/ats/%2e%2e/%2e%2e/package.json', '/ats/..\\..\\package.json']) {
         const r = await fetch(fx.url(p));
         const body = await r.text();
-        assert.ok(r.status === 404 || !body.includes('"name": "bureau"'), `${p} → ${r.status}`);
+        assert.ok(r.status === 404 || !body.includes('"name": "tally"'), `${p} → ${r.status}`);
       }
     });
     await check('records a valid multipart submission with the uploaded PDF', async () => {
@@ -350,8 +351,8 @@ export default async function a11({ check, section, pending, sharedBrowser }: Ha
     await assert.rejects(structured({ task: 'critic', system: REPLAY_SYSTEM, content: REPLAY_BAD_CONTENT, schema: CriticResultSchema }), /REPLAY_INVALID|does not match/);
   });
   await check('a missing recording names task and hash, is listed, and dumps the request for hand-recording', async () => {
-    const dump = fs.mkdtempSync(path.join(path.dirname(process.env.BUREAU_DATA_DIR!), 'dump-'));
-    process.env.BUREAU_REPLAY_DUMP = dump;
+    const dump = fs.mkdtempSync(path.join(path.dirname(envVar('DATA_DIR')!), 'dump-'));
+    process.env.TALLY_REPLAY_DUMP = dump;
     const content = `missing ${crypto.randomUUID()}`;
     const hash = replayHash('match', REPLAY_SYSTEM, content);
     try {
@@ -361,7 +362,7 @@ export default async function a11({ check, section, pending, sharedBrowser }: Ha
       assert.equal(req.content, content);
       assert.ok(req.outputFormat, 'dump carries the output schema');
     } finally {
-      delete process.env.BUREAU_REPLAY_DUMP;
+      delete process.env.TALLY_REPLAY_DUMP;
     }
   });
   await check('recordings on disk are well-formed (task/hash match their path)', () => {
@@ -404,7 +405,7 @@ export default async function a11({ check, section, pending, sharedBrowser }: Ha
         ['GET', '/api/v1/../v1/__probe', {}],
         ['GET', '/api/v1/./__probe', {}],
         ['GET', '//api/v1/__probe', {}],
-        ['GET', '/api/v1/__probe?x=1', { cookie: 'bureau_sid=forged' }],
+        ['GET', '/api/v1/__probe?x=1', { cookie: 'tally_sid=forged' }],
         ['POST', '/mcp/__probe', {}],
         ['POST', '/%6dcp/__probe', {}],
       ] as const) {
@@ -462,7 +463,7 @@ export default async function a11({ check, section, pending, sharedBrowser }: Ha
       'file:///etc/passwd',
       'http://metadata.google.internal/',
       'http://printer.local/',
-      'http://bureau.localhost/',
+      'http://tally.localhost/',
     ]) {
       await assert.rejects(safeFetch(u, { timeoutMs: 2000 }), /BLOCKED|BAD_URL|private|local|Only http|credentials|not a valid/i, u);
     }
@@ -578,9 +579,9 @@ export default async function a11({ check, section, pending, sharedBrowser }: Ha
   });
   await check('the container image is headless-ready (Chromium path, non-root user, data volume, health check)', () => {
     const df = fs.readFileSync(path.join(ROOT, 'Dockerfile'), 'utf8');
-    for (const must of ['chromium', 'BUREAU_CHROME_PATH', '/opt/google/chrome/chrome', 'USER bureau', 'VOLUME ["/data"]', 'HEALTHCHECK', 'tini']) assert.ok(df.includes(must), must);
+    for (const must of ['chromium', 'TALLY_CHROME_PATH', '/opt/google/chrome/chrome', 'USER tally', 'VOLUME ["/data"]', 'HEALTHCHECK', 'tini']) assert.ok(df.includes(must), must);
     const dc = fs.readFileSync(path.join(ROOT, 'docker-compose.yml'), 'utf8');
-    for (const must of ['BUREAU_MASTER_KEY', 'BUREAU_ALLOWED_ORIGINS', 'BUREAU_COOKIE_SECURE', 'BUREAU_HOST: 127.0.0.1', 'shm_size']) assert.ok(dc.includes(must), must);
+    for (const must of ['TALLY_MASTER_KEY', 'TALLY_ALLOWED_ORIGINS', 'TALLY_COOKIE_SECURE', 'TALLY_HOST: 127.0.0.1', 'shm_size']) assert.ok(dc.includes(must), must);
   });
 
   // Surfaces that land with A07/A08/A09/A03. Each lights up when its export exists.

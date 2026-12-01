@@ -20,7 +20,7 @@ export interface ParsedCommand {
   raw: string;
 }
 
-/** "/pause@BureauBot  Spring push" → { cmd: 'pause', args: 'Spring push' }. Null when it is not a command. */
+/** "/pause@TallyBot  Spring push" → { cmd: 'pause', args: 'Spring push' }. Null when it is not a command. */
 export function parseCommand(text: string, botUsername?: string | null): ParsedCommand | null {
   const t = text.trim();
   const m = /^\/([A-Za-z_]+)(?:@([A-Za-z0-9_]+))?(?:\s+([\s\S]*))?$/.exec(t);
@@ -52,7 +52,7 @@ export interface CommandHandlers {
 }
 
 export const HELP = [
-  '<b>Bureau commands</b>',
+  '<b>Tally commands</b>',
   '/status: what is running',
   '/today: today so far',
   '/pause &lt;campaign&gt; and /resume &lt;campaign&gt;',

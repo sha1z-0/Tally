@@ -150,7 +150,7 @@ const SOURCE_LABELS: Record<string, string> = {
 const LONG_FORM = /\?$|^(why|what|how|describe|tell|explain|share|please (describe|tell|explain|share|provide)|give|list|briefly|in a few|anything else|additional information|is there anything)/i;
 export const ATTESTATION = /\b(authori[sz]ed to work|eligible to work|right to work|work permit|sponsor|visa|citizen|convicted|criminal|felony|clearance|non ?compete|at least 18|over 18|background check|drug (test|screen)|legally)\b/i;
 /**
- * Promises about how the application itself was written ("only my own words", "no AI"). Bureau's letters are drafted
+ * Promises about how the application itself was written ("only my own words", "no AI"). Tally's letters are drafted
  * with Claude, so it never makes them: like an attestation, only the owner's own saved answer can.
  */
 export const AUTHORSHIP = /\b(own words|plagiari\w*|use of (ai|artificial intelligence|chatgpt|generative)|(ai|machine)[- ]generated|generated content|without (the )?(use|help) of (ai|artificial))\b/i;
@@ -621,7 +621,7 @@ export async function mapFieldsWith(fields: FormField[], packet: ApplicationPack
       if (wantsLetter && packet?.letterPdfPath) return val(f, 'file', 'letter', packet.letterPdfPath, 0.97);
       if (wantsCv && packet?.cvPdfPath) return val(f, 'file', 'cv', packet.cvPdfPath, 0.97);
       if (!packet) return null;
-      return optional(`Bureau has no "${f.label}" document to upload.`);
+      return optional(`Tally has no "${f.label}" document to upload.`);
     }
 
     // 2. Voluntary self-identification: the owner's own saved answer when they chose to give one, else decline.
@@ -642,8 +642,8 @@ export async function mapFieldsWith(fields: FormField[], packet: ApplicationPack
       return f.required ? val(f, 'generated', `eeo:${e?.key ?? 'decline'}`, 'Prefer not to say', 0.8, { synKey: e?.key }) : null;
     }
 
-    // 3. Sensitive data: never entered by Bureau.
-    if (e?.source === 'never') return optional(`Bureau never enters "${f.label}". It needs you.`);
+    // 3. Sensitive data: never entered by Tally.
+    if (e?.source === 'never') return optional(`Tally never enters "${f.label}". It needs you.`);
 
     // 4. Consent / certification boxes. "I certify that I am authorised to work in…" is a legal attestation, not
     // consent: it falls through to the attestation rules below, which take only the owner's own saved answer.
